@@ -697,4 +697,5 @@
         <item>10 秒</item>
     </string-array>
     <string name="log_empty">暂无日志</string>
+    <string name="ssh_skip_host_key_verification">跳过主机密钥验证</string>
 </resources>

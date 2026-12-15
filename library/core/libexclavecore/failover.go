@@ -77,6 +77,11 @@ type failoverGroup struct {
 	lastRound      time.Time
 	allDeadRetries int
 	retryTimer     *time.Timer
+
+	// Round 26: held while deciding to mark members of this balancer dead, so two members whose
+	// failure probes end at the same moment can not each see the other alive and both be marked
+	// (which left no alive member, the state Round 25 promised never to cause)
+	decideMu sync.Mutex
 }
 
 type failoverMember struct {
@@ -340,12 +345,22 @@ func (f *balancerFailover) probeMemberAfterFailure(m *failoverMember, message st
 		}
 		return
 	}
-	if !f.anotherMemberAlive(observer, m) {
+	if !f.markDeadUnlessLast(observer, m, "real traffic failed ("+message+"), then "+reason) {
 		// marking it would leave no member: find out whether any member answers at all
 		f.startRound(m.group, true, "the last alive member failed")
-		return
 	}
-	f.markDead(observer, m, "real traffic failed ("+message+"), then "+reason)
+}
+
+// markDeadUnlessLast marks the member dead unless no other member of its balancer would be left
+// alive; false when it did not mark it.
+func (f *balancerFailover) markDeadUnlessLast(observer *observatory.Observer, m *failoverMember, reason string) bool {
+	m.group.decideMu.Lock()
+	defer m.group.decideMu.Unlock()
+	if !f.anotherMemberAlive(observer, m) {
+		return false
+	}
+	f.markDead(observer, m, reason)
+	return true
 }
 
 func (f *balancerFailover) anotherMemberAlive(observer *observatory.Observer, m *failoverMember) bool {
@@ -502,6 +517,8 @@ func (f *balancerFailover) round(g *failoverGroup, why string) {
 		g.retryTimer = nil
 	}
 	f.mu.Unlock()
+	g.decideMu.Lock()
+	defer g.decideMu.Unlock()
 	for i, m := range g.members {
 		r := results[i]
 		if r.alive {
@@ -525,7 +542,7 @@ func (f *balancerFailover) observer(tag string) *observatory.Observer {
 }
 
 func (f *balancerFailover) statuses(observer *observatory.Observer) []*observatory.OutboundStatus {
-	report, err := observer.GetObservation(nil)
+	report, err := observer.GetObservation(context.TODO())
 	if err != nil {
 		return nil
 	}

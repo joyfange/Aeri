@@ -212,6 +212,7 @@ object DataStore : OnPreferenceDataStoreChangeListener {
     var pprofServer by configurationStore.string(Key.PPROF_SERVER)
     var goDebug by configurationStore.string(Key.GODEBUG)
     var environmentVariables by configurationStore.string(Key.ENVIRONMENT_VARIABLES)
+    var lastStartupFailed by configurationStore.boolean(Key.LAST_STARTUP_FAILED)
     var enablePcap by configurationStore.boolean(Key.ENABLE_PCAP)
     var allowAppsBypassVpn by configurationStore.boolean(Key.ALLOW_APPS_BYPASS_VPN)
     var acquireWakeLock by configurationStore.boolean(Key.ACQUIRE_WAKE_LOCK)
@@ -415,7 +416,6 @@ object DataStore : OnPreferenceDataStoreChangeListener {
     var serverMuxConcurrency by profileCacheStore.stringToInt(Key.SERVER_MUX_CONCURRENCY) { 8 }
     var serverMuxPacketEncoding by profileCacheStore.string(Key.SERVER_MUX_PACKET_ENCODING)
 
-    var serverAuthType by profileCacheStore.stringToInt(Key.SERVER_AUTH_TYPE)
     var serverUploadSpeed by profileCacheStore.stringToLong(Key.SERVER_UPLOAD_SPEED)
     var serverDownloadSpeed by profileCacheStore.stringToLong(Key.SERVER_DOWNLOAD_SPEED)
     var serverProtocolVersion by profileCacheStore.stringToInt(Key.SERVER_PROTOCOL)
@@ -442,6 +442,7 @@ object DataStore : OnPreferenceDataStoreChangeListener {
     var serverAnyTLSDisableReuse by profileCacheStore.boolean(Key.SERVER_ANYTLS_DISABLE_REUSE)
     var serverServerNameToVerify by profileCacheStore.string(Key.SERVER_SERVER_NAME_TO_VERIFY)
     var serverHysteria2OmitMaxDatagramFrameSize by profileCacheStore.boolean(Key.SERVER_HYSTERIA2_OMIT_MAX_DATAGRAM_FRAME_SIZE)
+    var serverSSHSkipHostKeyVerification by profileCacheStore.boolean(Key.SERVER_SSH_SKIP_HOST_KEY_VERIFICATION)
     var serverSSHKeepaliveInterval by profileCacheStore.stringToIntIfExists(Key.SERVER_SSH_KEEPALIVE_INTERVAL)
 
     var serverHTTPConnectUDP by profileCacheStore.boolean(Key.SERVER_HTTP_CONNECT_UDP)

@@ -1252,18 +1252,44 @@ fun parseV2RayOutbound(outbound: JsonObject): List<AbstractBean> {
                     sshBean.username = it
                 }
                 settings.getString("publicKey")?.also {
-                    sshBean.publicKey = it
+                    // for old exclave-core compatibility
+                    try {
+                        val hostKeys = mutableListOf<String>()
+                        val keys = Libexclavecore.parseSSHAuthorizedKeys(it.toByteArray())
+                        for (i in 0..<keys.count()) {
+                            hostKeys.add(keys.getStringAt(i))
+                        }
+                        if (hostKeys.isNotEmpty()) {
+                            sshBean.hostKey = hostKeys.joinToString("\n")
+                        }
+                    } catch (_: Exception) {}
+                    if (sshBean.hostKey.isNullOrEmpty()) {
+                        sshBean.skipHostKeyVerification = true
+                    }
+                }
+                settings.getString("hostKey")?.also {
+                    try {
+                        val hostKeys = mutableListOf<String>()
+                        val keys = Libexclavecore.parseSSHAuthorizedKeys(it.toByteArray())
+                        for (i in 0..<keys.count()) {
+                            hostKeys.add(keys.getStringAt(i))
+                        }
+                        if (hostKeys.isNotEmpty()) {
+                            sshBean.hostKey = hostKeys.joinToString("\n")
+                        }
+                    } catch (_: Exception) {}
+                    if (sshBean.hostKey.isNullOrEmpty()) {
+                        sshBean.skipHostKeyVerification = settings.getBoolean("skipHostKeyVerification") ?: false
+                    }
                 }
                 settings.getString("password")?.also {
-                    sshBean.authType = SSHBean.AUTH_TYPE_PASSWORD
                     sshBean.password = it
                 }
                 settings.getString("privateKey")?.also {
-                    sshBean.authType = SSHBean.AUTH_TYPE_PUBLIC_KEY
                     sshBean.privateKey = it
-                    settings.getString("privateKeyPassphrase")?.also { privateKeyPassphrase ->
-                        sshBean.privateKeyPassphrase = privateKeyPassphrase
-                    }
+                }
+                settings.getString("privateKeyPassphrase")?.also {
+                    sshBean.privateKeyPassphrase = it
                 }
             }
             return listOf(sshBean)
