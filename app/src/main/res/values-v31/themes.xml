@@ -36,6 +36,10 @@
         <item name="colorOnSurfaceInverse">@color/m3_dynamic_inverse_on_surface</item>
         <item name="colorMaterial100">@color/m3_dynamic_primary</item>
         <item name="colorMaterial300">@color/m3_dynamic_primary_container</item>
+        <!-- round 28: neutral latency tiers, tinted to the wallpaper primary at run time -->
+        <item name="latencyFastColor">@color/latency_default_fast</item>
+        <item name="latencyMediumColor">@color/latency_default_medium</item>
+        <item name="latencySlowColor">@color/latency_default_slow</item>
     </style>
 
     <style name="Theme.SagerNet.Dialog.Dynamic">

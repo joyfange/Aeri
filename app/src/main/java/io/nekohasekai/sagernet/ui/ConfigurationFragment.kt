@@ -857,7 +857,7 @@ class ConfigurationFragment @JvmOverloads constructor(
                     }
                     1 -> {
                         binding.profileStatus.text = getString(R.string.available, profile.ping)
-                        binding.profileStatus.setTextColor(requireContext().getColour(R.color.material_green_500))
+                        binding.profileStatus.setTextColor(LatencyColors(requireContext()).of(profile.ping))
                     }
                     2 -> {
                         binding.profileStatus.text = profile.error
@@ -1993,12 +1993,12 @@ class ConfigurationFragment @JvmOverloads constructor(
                     else -> View.GONE
                 }
                 if (empty) return
-                // Round 25: the original Exclave colours again (ConfigurationFragment upstream): an available
-                // node's latency in material_green_500 whatever its value, 不可用 / errors in material_red_500,
+                // Round 28: an available node's latency in the colour theme's tier colour (LatencyColors:
+                // < 200 ms / 200-499 ms / >= 500 ms), 不可用 / errors in material_red_500 as upstream,
                 // anything else in textColorSecondary; the pill keeps a light tint of the same colour
                 when (proxyEntity.status) {
                     1 -> {
-                        val c = colors.available
+                        val c = colors.latency(proxyEntity.ping)
                         profileStatus.setTextColor(c)
                         profileStatus.backgroundTintList = ColorStateList.valueOf(ColorUtils.setAlphaComponent(c, 0x24))
                     }
@@ -2054,7 +2054,9 @@ class ConfigurationFragment @JvmOverloads constructor(
                     }
                     proxyEntity.status == 1 -> {
                         profileStatus.text = getString(R.string.available, proxyEntity.ping)
-                        profileStatus.setTextColor(requireContext().getColour(R.color.material_green_500))
+                        profileStatus.setTextColor(
+                            (cardColors ?: NodeCardColors(view.context).also { cardColors = it }).latency(proxyEntity.ping)
+                        )
                     }
                     proxyEntity.status == 2 -> {
                         profileStatus.text = proxyEntity.error
@@ -2325,8 +2327,34 @@ class NodeCardColors(context: android.content.Context) {
     val error = context.getColorAttr(androidx.appcompat.R.attr.colorError)
     val errorContainer = context.getColorAttr(com.google.android.material.R.attr.colorErrorContainer)
     val onErrorContainer = context.getColorAttr(com.google.android.material.R.attr.colorOnErrorContainer)
-    // Round 25: latency colours as in the original Exclave (no speed tiers, same by day and night)
-    val available = context.getColour(R.color.material_green_500)
+    // Round 28: latency tiers of the colour theme; 不可用 / errors stay upstream's material_red_500
+    private val latencyColors = LatencyColors(context)
+    fun latency(ping: Int) = latencyColors.of(ping)
     val unavailable = context.getColour(R.color.material_red_500)
     val secondaryText = context.getColorAttr(android.R.attr.textColorSecondary)
+}
+
+/**
+ * Round 28: latency tier colours of the current colour theme (theme attrs latencyFastColor /
+ * latencyMediumColor / latencySlowColor, values in colors_latency.xml, day and night sets): fast under
+ * 200 ms, medium 200-499 ms, slow from 500 ms. 动态取色 (Material You) has the neutral set, tinted
+ * towards the wallpaper's primary here.
+ */
+class LatencyColors(context: android.content.Context) {
+    private val dynamic = io.nekohasekai.sagernet.utils.Theme.currentTheme() == io.nekohasekai.sagernet.utils.Theme.DYNAMIC
+    private fun resolve(context: android.content.Context, attr: Int, fallback: Int): Int {
+        val value = android.util.TypedValue()
+        val color = if (context.theme.resolveAttribute(attr, value, true)) context.getColorAttr(attr)
+        else context.getColour(fallback)
+        return if (dynamic) com.google.android.material.color.MaterialColors.harmonizeWithPrimary(context, color) else color
+    }
+    private val fast = resolve(context, R.attr.latencyFastColor, R.color.latency_default_fast)
+    private val medium = resolve(context, R.attr.latencyMediumColor, R.color.latency_default_medium)
+    private val slow = resolve(context, R.attr.latencySlowColor, R.color.latency_default_slow)
+
+    fun of(ping: Int) = when {
+        ping < 200 -> fast
+        ping < 500 -> medium
+        else -> slow
+    }
 }

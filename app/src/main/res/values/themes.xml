@@ -9,6 +9,10 @@
          Theme.MaterialComponents, so Material Components widget styles keep resolving) with
          Material 3 color roles per color theme and Re-NekoBox typography / shapes. -->
     <style name="Base.Theme.SagerNet" parent="Platform.Theme.SagerNet">
+        <!-- round 28: latency tiers, neutral set (each colour theme sets its own) -->
+        <item name="latencyFastColor">@color/latency_default_fast</item>
+        <item name="latencyMediumColor">@color/latency_default_medium</item>
+        <item name="latencySlowColor">@color/latency_default_slow</item>
         <item name="actionBarStyle">@style/Widget.Material3.ActionBar.Solid</item>
         <item name="actionModeCloseDrawable">@drawable/ic_navigation_close</item>
         <item name="colorButtonNormal">?colorAccent</item>
@@ -98,6 +102,10 @@
     </style>
 
     <style name="Base.Theme.SagerNet.Dialog" parent="Theme.Material3.DayNight.Dialog.Alert">
+        <!-- round 28: latency tiers, neutral set (each colour theme sets its own) -->
+        <item name="latencyFastColor">@color/latency_default_fast</item>
+        <item name="latencyMediumColor">@color/latency_default_medium</item>
+        <item name="latencySlowColor">@color/latency_default_slow</item>
         <item name="android:navigationBarColor">?colorPrimaryDark</item>
         <item name="actionBarStyle">@style/Widget.Material3.ActionBar.Solid</item>
         <item name="actionModeCloseDrawable">@drawable/ic_navigation_close</item>
@@ -219,6 +227,9 @@
         <item name="colorOutlineVariant">@color/m3_pink_outline_variant</item>
         <item name="colorMaterial100">@color/m3_pink_primary</item>
         <item name="colorMaterial300">@color/m3_pink_primary_container</item>
+        <item name="latencyFastColor">@color/latency_pink_fast</item>
+        <item name="latencyMediumColor">@color/latency_pink_medium</item>
+        <item name="latencySlowColor">@color/latency_pink_slow</item>
     </style>
     <style name="Theme.SagerNet.Dialog" parent="Base.Theme.SagerNet.Dialog">
         <item name="colorPrimary">@color/m3_pink_primary</item>
@@ -316,6 +327,9 @@
         <item name="accentOrTextPrimary">?android:textColorPrimary</item>
         <item name="primaryOrTextSecondary">?android:textColorSecondary</item>
         <item name="primaryOrTextPrimary">?android:textColorPrimary</item>
+        <item name="latencyFastColor">@color/latency_black_fast</item>
+        <item name="latencyMediumColor">@color/latency_black_medium</item>
+        <item name="latencySlowColor">@color/latency_black_slow</item>
     </style>
 
     <style name="Theme.SagerNet.LightBlack">
@@ -383,6 +397,9 @@
         <item name="accentOrTextPrimary">?android:textColorPrimary</item>
         <item name="primaryOrTextSecondary">?android:textColorSecondary</item>
         <item name="primaryOrTextPrimary">?android:textColorPrimary</item>
+        <item name="latencyFastColor">@color/latency_light_black_fast</item>
+        <item name="latencyMediumColor">@color/latency_light_black_medium</item>
+        <item name="latencySlowColor">@color/latency_light_black_slow</item>
     </style>
 
     <style name="Theme.SagerNet.Dialog.Black">
@@ -548,6 +565,9 @@
         <item name="colorOutlineVariant">@color/m3_reneko_outline_variant</item>
         <item name="colorMaterial100">@color/m3_reneko_primary</item>
         <item name="colorMaterial300">@color/m3_reneko_primary_container</item>
+        <item name="latencyFastColor">@color/latency_reneko_fast</item>
+        <item name="latencyMediumColor">@color/latency_reneko_medium</item>
+        <item name="latencySlowColor">@color/latency_reneko_slow</item>
     </style>
     <style name="Theme.SagerNet.Red">
         <item name="colorPrimary">@color/m3_red_primary</item>
@@ -584,6 +604,9 @@
         <item name="colorOutlineVariant">@color/m3_red_outline_variant</item>
         <item name="colorMaterial100">@color/m3_red_primary</item>
         <item name="colorMaterial300">@color/m3_red_primary_container</item>
+        <item name="latencyFastColor">@color/latency_red_fast</item>
+        <item name="latencyMediumColor">@color/latency_red_medium</item>
+        <item name="latencySlowColor">@color/latency_red_slow</item>
     </style>
     <style name="Theme.SagerNet.Purple">
         <item name="colorPrimary">@color/m3_purple_primary</item>
@@ -620,6 +643,9 @@
         <item name="colorOutlineVariant">@color/m3_purple_outline_variant</item>
         <item name="colorMaterial100">@color/m3_purple_primary</item>
         <item name="colorMaterial300">@color/m3_purple_primary_container</item>
+        <item name="latencyFastColor">@color/latency_purple_fast</item>
+        <item name="latencyMediumColor">@color/latency_purple_medium</item>
+        <item name="latencySlowColor">@color/latency_purple_slow</item>
     </style>
     <style name="Theme.SagerNet.DeepPurple">
         <item name="colorPrimary">@color/m3_deep_purple_primary</item>
@@ -656,6 +682,9 @@
         <item name="colorOutlineVariant">@color/m3_deep_purple_outline_variant</item>
         <item name="colorMaterial100">@color/m3_deep_purple_primary</item>
         <item name="colorMaterial300">@color/m3_deep_purple_primary_container</item>
+        <item name="latencyFastColor">@color/latency_deep_purple_fast</item>
+        <item name="latencyMediumColor">@color/latency_deep_purple_medium</item>
+        <item name="latencySlowColor">@color/latency_deep_purple_slow</item>
     </style>
     <style name="Theme.SagerNet.Indigo">
         <item name="colorPrimary">@color/m3_indigo_primary</item>
@@ -692,6 +721,9 @@
         <item name="colorOutlineVariant">@color/m3_indigo_outline_variant</item>
         <item name="colorMaterial100">@color/m3_indigo_primary</item>
         <item name="colorMaterial300">@color/m3_indigo_primary_container</item>
+        <item name="latencyFastColor">@color/latency_indigo_fast</item>
+        <item name="latencyMediumColor">@color/latency_indigo_medium</item>
+        <item name="latencySlowColor">@color/latency_indigo_slow</item>
     </style>
     <style name="Theme.SagerNet.Blue">
         <item name="colorPrimary">@color/m3_blue_primary</item>
@@ -728,6 +760,9 @@
         <item name="colorOutlineVariant">@color/m3_blue_outline_variant</item>
         <item name="colorMaterial100">@color/m3_blue_primary</item>
         <item name="colorMaterial300">@color/m3_blue_primary_container</item>
+        <item name="latencyFastColor">@color/latency_blue_fast</item>
+        <item name="latencyMediumColor">@color/latency_blue_medium</item>
+        <item name="latencySlowColor">@color/latency_blue_slow</item>
     </style>
     <style name="Theme.SagerNet.LightBlue">
         <item name="colorPrimary">@color/m3_light_blue_primary</item>
@@ -764,6 +799,9 @@
         <item name="colorOutlineVariant">@color/m3_light_blue_outline_variant</item>
         <item name="colorMaterial100">@color/m3_light_blue_primary</item>
         <item name="colorMaterial300">@color/m3_light_blue_primary_container</item>
+        <item name="latencyFastColor">@color/latency_light_blue_fast</item>
+        <item name="latencyMediumColor">@color/latency_light_blue_medium</item>
+        <item name="latencySlowColor">@color/latency_light_blue_slow</item>
     </style>
     <style name="Theme.SagerNet.Cyan">
         <item name="colorPrimary">@color/m3_cyan_primary</item>
@@ -800,6 +838,9 @@
         <item name="colorOutlineVariant">@color/m3_cyan_outline_variant</item>
         <item name="colorMaterial100">@color/m3_cyan_primary</item>
         <item name="colorMaterial300">@color/m3_cyan_primary_container</item>
+        <item name="latencyFastColor">@color/latency_cyan_fast</item>
+        <item name="latencyMediumColor">@color/latency_cyan_medium</item>
+        <item name="latencySlowColor">@color/latency_cyan_slow</item>
     </style>
     <style name="Theme.SagerNet.Teal">
         <item name="colorPrimary">@color/m3_teal_primary</item>
@@ -836,6 +877,9 @@
         <item name="colorOutlineVariant">@color/m3_teal_outline_variant</item>
         <item name="colorMaterial100">@color/m3_teal_primary</item>
         <item name="colorMaterial300">@color/m3_teal_primary_container</item>
+        <item name="latencyFastColor">@color/latency_teal_fast</item>
+        <item name="latencyMediumColor">@color/latency_teal_medium</item>
+        <item name="latencySlowColor">@color/latency_teal_slow</item>
     </style>
     <style name="Theme.SagerNet.Green">
         <item name="colorPrimary">@color/m3_green_primary</item>
@@ -872,6 +916,9 @@
         <item name="colorOutlineVariant">@color/m3_green_outline_variant</item>
         <item name="colorMaterial100">@color/m3_green_primary</item>
         <item name="colorMaterial300">@color/m3_green_primary_container</item>
+        <item name="latencyFastColor">@color/latency_green_fast</item>
+        <item name="latencyMediumColor">@color/latency_green_medium</item>
+        <item name="latencySlowColor">@color/latency_green_slow</item>
     </style>
     <style name="Theme.SagerNet.LightGreen">
         <item name="colorPrimary">@color/m3_light_green_primary</item>
@@ -908,6 +955,9 @@
         <item name="colorOutlineVariant">@color/m3_light_green_outline_variant</item>
         <item name="colorMaterial100">@color/m3_light_green_primary</item>
         <item name="colorMaterial300">@color/m3_light_green_primary_container</item>
+        <item name="latencyFastColor">@color/latency_light_green_fast</item>
+        <item name="latencyMediumColor">@color/latency_light_green_medium</item>
+        <item name="latencySlowColor">@color/latency_light_green_slow</item>
     </style>
     <style name="Theme.SagerNet.Lime">
         <item name="colorPrimary">@color/m3_lime_primary</item>
@@ -944,6 +994,9 @@
         <item name="colorOutlineVariant">@color/m3_lime_outline_variant</item>
         <item name="colorMaterial100">@color/m3_lime_primary</item>
         <item name="colorMaterial300">@color/m3_lime_primary_container</item>
+        <item name="latencyFastColor">@color/latency_lime_fast</item>
+        <item name="latencyMediumColor">@color/latency_lime_medium</item>
+        <item name="latencySlowColor">@color/latency_lime_slow</item>
     </style>
     <style name="Theme.SagerNet.Yellow">
         <item name="colorPrimary">@color/m3_yellow_primary</item>
@@ -980,6 +1033,9 @@
         <item name="colorOutlineVariant">@color/m3_yellow_outline_variant</item>
         <item name="colorMaterial100">@color/m3_yellow_primary</item>
         <item name="colorMaterial300">@color/m3_yellow_primary_container</item>
+        <item name="latencyFastColor">@color/latency_yellow_fast</item>
+        <item name="latencyMediumColor">@color/latency_yellow_medium</item>
+        <item name="latencySlowColor">@color/latency_yellow_slow</item>
     </style>
     <style name="Theme.SagerNet.Amber">
         <item name="colorPrimary">@color/m3_amber_primary</item>
@@ -1016,6 +1072,9 @@
         <item name="colorOutlineVariant">@color/m3_amber_outline_variant</item>
         <item name="colorMaterial100">@color/m3_amber_primary</item>
         <item name="colorMaterial300">@color/m3_amber_primary_container</item>
+        <item name="latencyFastColor">@color/latency_amber_fast</item>
+        <item name="latencyMediumColor">@color/latency_amber_medium</item>
+        <item name="latencySlowColor">@color/latency_amber_slow</item>
     </style>
     <style name="Theme.SagerNet.Orange">
         <item name="colorPrimary">@color/m3_orange_primary</item>
@@ -1052,6 +1111,9 @@
         <item name="colorOutlineVariant">@color/m3_orange_outline_variant</item>
         <item name="colorMaterial100">@color/m3_orange_primary</item>
         <item name="colorMaterial300">@color/m3_orange_primary_container</item>
+        <item name="latencyFastColor">@color/latency_orange_fast</item>
+        <item name="latencyMediumColor">@color/latency_orange_medium</item>
+        <item name="latencySlowColor">@color/latency_orange_slow</item>
     </style>
     <style name="Theme.SagerNet.DeepOrange">
         <item name="colorPrimary">@color/m3_deep_orange_primary</item>
@@ -1088,6 +1150,9 @@
         <item name="colorOutlineVariant">@color/m3_deep_orange_outline_variant</item>
         <item name="colorMaterial100">@color/m3_deep_orange_primary</item>
         <item name="colorMaterial300">@color/m3_deep_orange_primary_container</item>
+        <item name="latencyFastColor">@color/latency_deep_orange_fast</item>
+        <item name="latencyMediumColor">@color/latency_deep_orange_medium</item>
+        <item name="latencySlowColor">@color/latency_deep_orange_slow</item>
     </style>
     <style name="Theme.SagerNet.Brown">
         <item name="colorPrimary">@color/m3_brown_primary</item>
@@ -1124,6 +1189,9 @@
         <item name="colorOutlineVariant">@color/m3_brown_outline_variant</item>
         <item name="colorMaterial100">@color/m3_brown_primary</item>
         <item name="colorMaterial300">@color/m3_brown_primary_container</item>
+        <item name="latencyFastColor">@color/latency_brown_fast</item>
+        <item name="latencyMediumColor">@color/latency_brown_medium</item>
+        <item name="latencySlowColor">@color/latency_brown_slow</item>
     </style>
     <style name="Theme.SagerNet.Grey">
         <item name="colorPrimary">@color/m3_grey_primary</item>
@@ -1160,6 +1228,9 @@
         <item name="colorOutlineVariant">@color/m3_grey_outline_variant</item>
         <item name="colorMaterial100">@color/m3_grey_primary</item>
         <item name="colorMaterial300">@color/m3_grey_primary_container</item>
+        <item name="latencyFastColor">@color/latency_grey_fast</item>
+        <item name="latencyMediumColor">@color/latency_grey_medium</item>
+        <item name="latencySlowColor">@color/latency_grey_slow</item>
     </style>
     <style name="Theme.SagerNet.BlueGrey">
         <item name="colorPrimary">@color/m3_blue_grey_primary</item>
@@ -1196,6 +1267,9 @@
         <item name="colorOutlineVariant">@color/m3_blue_grey_outline_variant</item>
         <item name="colorMaterial100">@color/m3_blue_grey_primary</item>
         <item name="colorMaterial300">@color/m3_blue_grey_primary_container</item>
+        <item name="latencyFastColor">@color/latency_blue_grey_fast</item>
+        <item name="latencyMediumColor">@color/latency_blue_grey_medium</item>
+        <item name="latencySlowColor">@color/latency_blue_grey_slow</item>
     </style>
     <style name="Theme.SagerNet.Dialog.ReNeko">
         <item name="colorPrimary">@color/m3_reneko_primary</item>

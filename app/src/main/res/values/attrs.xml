@@ -24,4 +24,8 @@
     <attr name="prefBadgeColor" format="color" />
     <attr name="prefBadgeIconColor" format="color" />
     <attr name="prefCategoryColor" format="color" />
+    <!-- round 28, latency tiers of the node list (per colour theme, colors_latency.xml) -->
+    <attr name="latencyFastColor" format="color" />
+    <attr name="latencyMediumColor" format="color" />
+    <attr name="latencySlowColor" format="color" />
 </resources>
