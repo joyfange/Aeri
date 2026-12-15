@@ -443,13 +443,21 @@ class AssetsActivity : ThemedActivity() {
         val digest = checksum.trim().split(Regex("\\s+")).firstOrNull()
             ?.takeIf { it.length == 64 }?.hexToByteArray()
             ?: error("invalid checksum file $url.sha256sum")
-        // the tag is only the version shown; without it the file's date is shown
+        // the tag is only the version shown; without it the file's date is shown.
+        // Round 27: taken from where github.com/<repo>/releases/latest redirects to, i.e. the same
+        // release releases/latest/download serves (the newest one that is not a pre-release or a
+        // draft). The releases feed used before lists pre-releases too, so its newest entry could
+        // be a pre-release whose tag was then saved for the stable file.
         val tag = try {
-            val feed = client.newRequest().apply {
-                setURL("https://github.com/$repo/releases.atom")
-            }.execute().contentString
-            Regex("/releases/tag/([^\"<>/?#]+)").find(feed)?.groupValues?.get(1)
+            val response = client.newRequest().apply {
+                setURL("https://github.com/$repo/releases/latest")
+                setMethod("HEAD")
+            }.execute()
+            response.closeBody()
+            Regex("/releases/tag/([^/?#]+)/?$").find(response.getFinalURL().substringBefore('?').substringBefore('#'))
+                ?.groupValues?.get(1)?.let { android.net.Uri.decode(it) }?.takeIf { it.isNotBlank() }
         } catch (e: Exception) {
+            if (e is kotlinx.coroutines.CancellationException) throw e
             Logs.w(e)
             null
         }

@@ -59,6 +59,8 @@ type HTTPResponse interface {
 	WriteTo(path string) error
 	// CloseBody drops the body without reading it, e.g. when only the headers are needed.
 	CloseBody()
+	// GetFinalURL is the URL the response came from, after any redirects were followed.
+	GetFinalURL() string
 }
 
 var (
@@ -207,6 +209,13 @@ func (h *httpResponse) GetContentString() (string, error) {
 
 func (h *httpResponse) CloseBody() {
 	_ = h.Body.Close()
+}
+
+func (h *httpResponse) GetFinalURL() string {
+	if h.Response.Request == nil || h.Response.Request.URL == nil {
+		return ""
+	}
+	return h.Response.Request.URL.String()
 }
 
 func (r *httpResponse) GetHeader(key string) string {

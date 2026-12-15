@@ -121,9 +121,12 @@ class SagerNet : Application(),
             env["GODEBUG"] = DataStore.goDebug
         }
         if (DataStore.environmentVariables.isNotEmpty()) {
-            for (variable in DataStore.environmentVariables.split("\n")) {
+            for (line in DataStore.environmentVariables.split("\n")) {
+                // Round 27: a pasted "\r\n" list kept the "\r" in every value, and a line starting
+                // with "=" gave an empty name, which Os.setenv rejects (EINVAL) with a crash at start-up
+                val variable = line.removeSuffix("\r")
                 val pos = variable.indexOf('=')
-                if (pos < 0) continue
+                if (pos <= 0) continue
                 val key = variable.substring(0, pos)
                 val value = if (pos == variable.length - 1) "" else variable.substring(pos + 1)
                 env[key] = value

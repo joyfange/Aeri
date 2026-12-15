@@ -509,10 +509,9 @@ class MainActivity : ThemedActivity(),
 
     /** @param message shown instead of the generic reload hint, e.g. "已创建 2 条路由" */
     fun ruleCreated(message: String? = null) {
-        navigation.menu.findItem(R.id.nav_route).isChecked = true
-        supportFragmentManager.beginTransaction()
-            .replace(R.id.fragment_holder, RouteFragment())
-            .commitAllowingStateLoss()
+        // Round 27: goes through displayFragmentWithId like a drawer pick. A plain replace() left
+        // currentPage pointing at the removed page and also dropped the kept, hidden 配置 page.
+        displayFragmentWithId(R.id.nav_route)
         if (SagerNet.started) {
             snackbar(message ?: getString(R.string.restart)).setAction(R.string.apply_now) {
                 SagerNet.reloadService()
