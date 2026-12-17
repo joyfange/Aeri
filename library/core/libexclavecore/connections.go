@@ -51,8 +51,8 @@ type trackedConn struct {
 	destination string
 	start       int64
 
-	uplink   uint64
-	downlink uint64
+	uplink   atomic.Int64
+	downlink atomic.Int64
 	end      int64
 
 	access  *commonlog.AccessMessage
@@ -94,8 +94,8 @@ func (c *trackedConn) snapshot() *Connection {
 		Outbound:    c.outbound,
 		Start:       c.start,
 		End:         atomic.LoadInt64(&c.end),
-		Uplink:      int64(atomic.LoadUint64(&c.uplink)),
-		Downlink:    int64(atomic.LoadUint64(&c.downlink)),
+		Uplink:      c.uplink.Load(),
+		Downlink:    c.downlink.Load(),
 	}
 }
 

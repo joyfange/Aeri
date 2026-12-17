@@ -54,7 +54,14 @@ data class RuleEntity(
     }
 
     fun isProxyRule(): Boolean {
-        return !(domains.isNotEmpty() && ip.isNotEmpty()) && outbound == 0L
+        // round 29: a rule sending traffic to a specific profile or balancer (outbound > 0) is
+        // proxied too, so its domains must be resolved remotely as well
+        return !(domains.isNotEmpty() && ip.isNotEmpty()) && outbound >= 0L
+    }
+
+    /** round 29: a plain Direct rule made of rule sets (and optionally its own domains/IPs) */
+    fun isRuleSetBypassRule(): Boolean {
+        return ruleSets.isNotBlank() && !(domains.isNotEmpty() && ip.isNotEmpty()) && port.isEmpty() && sourcePort.isEmpty() && network.isEmpty() && source.isEmpty() && protocol.isEmpty() && attrs.isEmpty() && outbound == -1L && packages.isEmpty() && customPackageNames.isEmpty() && ssid.isEmpty() && networkType.isEmpty()
     }
 
     fun displayName(): String {
@@ -100,8 +107,9 @@ data class RuleEntity(
             0L -> app.getString(R.string.route_proxy)
             -1L -> app.getString(R.string.route_bypass)
             -2L -> app.getString(R.string.route_block)
+            // round 29: a deleted profile is shown as such, not as "Proxy"
             else -> ProfileManager.getProfile(outbound)?.displayName()
-                ?: app.getString(R.string.route_proxy)
+                ?: app.getString(R.string.route_outbound_deleted)
         }
     }
 

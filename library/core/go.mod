@@ -1,8 +1,8 @@
 module libexclavecore
 
-go 1.27
+go 1.27.4
 
-require github.com/exclavenetwork/libexclavecore v0.0.0-20261214144035-1e7b0071b32c
+require github.com/exclavenetwork/libexclavecore v0.0.0-20261215160448-86b99624a2e2
 
 require (
 	filippo.io/age v1.4.0 // indirect
@@ -14,8 +14,8 @@ require (
 	github.com/apernet/quic-go v0.65.1-0.20261109005002-2895f039137a // indirect
 	github.com/dgryski/go-camellia v0.0.0-20191119043421-69a8a13fb23d // indirect
 	github.com/dgryski/go-metro v0.0.0-20261008173524-5059e0b1da03 // indirect
-	github.com/enfein/mieru/v3 v3.40.0 // indirect
-	github.com/exclavenetwork/exclave-core/v5 v5.50.1-0.20261214143859-ce81d68b80d9 // indirect
+	github.com/enfein/mieru/v3 v3.41.0 // indirect
+	github.com/exclavenetwork/exclave-core/v5 v5.50.1-0.20261215132706-5abb521c0fd5 // indirect
 	github.com/exclavenetwork/go-stun v0.1.7-0.20261116063833-c0f093f1db98 // indirect
 	github.com/exclavenetwork/hysteria/core/v2 v2.14.0-2 // indirect
 	github.com/exclavenetwork/hysteria/extras/v2 v2.14.0-2 // indirect
@@ -45,7 +45,7 @@ require (
 	github.com/sagernet/sing v0.9.7-0.20261214002419-ed0a126fcbb2 // indirect
 	github.com/sagernet/sing-mux v0.3.10-0.20261130041420-bc4e03cf6f04 // indirect
 	github.com/sagernet/sing-quic v0.7.2-0.20261207120018-a512d1004402 // indirect
-	github.com/sagernet/sing-shadowsocks v0.2.9-0.20261114055504-854fa8eed597 // indirect
+	github.com/sagernet/sing-shadowsocks v0.2.9-0.20261213145502-4f499931b16e // indirect
 	github.com/sagernet/sing-shadowsocks2 v0.2.2-0.20261130040933-46f0d2cda3d6 // indirect
 	github.com/sagernet/sing-snell v0.0.0-20261130040758-408285b2f496 // indirect
 	github.com/sagernet/smux v1.5.50-sing-box-mod.1 // indirect
@@ -54,11 +54,11 @@ require (
 	github.com/v2fly/ss-bloomring v0.0.0-20210312155135-28617310f63e // indirect
 	github.com/v2fly/struc v0.0.0-20241227015403-8e8fa1badfd6 // indirect
 	github.com/xtaci/smux v1.5.63 // indirect
-	github.com/xtaci/xlib-go v1.0.7 // indirect
+	github.com/xtaci/xlib-go v1.0.8 // indirect
 	github.com/yosida95/uritemplate/v3 v3.0.2 // indirect
 	go4.org/netipx v0.0.0-20260823151212-3075585bcbeb // indirect
 	golang.org/x/crypto v0.61.0 // indirect
-	golang.org/x/exp v0.0.0-20250911091902-df9299821621 // indirect
+	golang.org/x/exp v0.0.0-20261214193729-c46b427933ef // indirect
 	golang.org/x/mobile v0.0.0-20261210021432-8278c22f72ca // indirect
 	golang.org/x/net v0.65.0 // indirect
 	golang.org/x/sys v0.51.0 // indirect
@@ -66,17 +66,14 @@ require (
 	golang.org/x/time v0.16.0 // indirect
 	golang.zx2c4.com/wintun v0.0.0-20230126152724-0fa3db229ce2 // indirect
 	golang.zx2c4.com/wireguard v0.0.0-20261024220952-b3bc704ef0ee // indirect
-	google.golang.org/genproto/googleapis/rpc v0.0.0-20260921155816-b14227669459 // indirect
+	google.golang.org/genproto/googleapis/rpc v0.0.0-20261214173527-5f09e1c32006 // indirect
 	google.golang.org/grpc v1.86.0 // indirect
 	google.golang.org/protobuf v1.36.12 // indirect
-	gvisor.dev/gvisor v0.0.0-20250503011706-39ed1f5ac29c // indirect
+	gvisor.dev/gvisor v0.0.0-20261211183550-f1f2ead70338 // indirect
 	lukechampine.com/blake3 v1.5.3 // indirect
 )
 
-// workaround https://github.com/google/gvisor/commit/868dfbce4fd59f03145e2bc5ac0b585917c371fa
-replace gvisor.dev/gvisor => gvisor.dev/gvisor v0.0.0-20250429202743-3a608a52255d
-
-// Patched copy of github.com/exclavenetwork/libexclavecore (1e7b0071b32c, round 26; was 8d7866a7daf1) that adds
+// Patched copy of github.com/exclavenetwork/libexclavecore (86b99624a2e2, round 29; was 1e7b0071b32c) that adds
 // per-connection tracking for the Traffic page. See libexclavecore/connections.go.
 replace github.com/exclavenetwork/libexclavecore => ./libexclavecore
 

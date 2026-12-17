@@ -137,6 +137,7 @@
     <string name="cleartext_http_warning">純文字 HTTP 流量並不安全</string>
     <string name="error_title">錯誤</string>
     <string name="no_proxies_found">此連接不包含任何代理</string>
+    <string name="subscription_returned_web_page">訂閱伺服器回傳的是網頁而非節點，可能依 User-Agent 攔截了用戶端。請在訂閱設定中自訂 User-Agent（例如 v2rayN 或 ClashMeta）。</string>
     <!-- plugin -->
     <string name="plugin">外掛程式</string>
     <string name="plugin_configure">設定……</string>
@@ -430,4 +431,6 @@
     <string name="insecure_warn">安全性建議</string>
     <string name="require_socks">啟用 SOCKS5 傳入伺服器</string>
     <string name="log_empty">暫無日誌</string>
+    <string name="route_outbound_missing">已忽略 %s：它指定的出站設定已不存在</string>
+    <string name="route_outbound_deleted">已刪除的設定</string>
 </resources>

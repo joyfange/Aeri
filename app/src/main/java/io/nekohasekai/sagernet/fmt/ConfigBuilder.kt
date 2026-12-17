@@ -242,18 +242,38 @@ fun buildV2RayConfig(
                 beansMap.keys.toList()
             }
 
+            // round 29: a group balancer skips what it cannot hold (chains, other balancers, v2ray
+            // custom configs, the group's own front/landing proxy) instead of failing; a list
+            // balancer was built by hand, so it still reports them
+            val isGroupBalancer = balancerBean!!.type != BalancerBean.TYPE_LIST
+            val groupHops = if (isGroupBalancer) {
+                SagerDatabase.groupDao.getById(balancerBean!!.groupId)?.let { setOf(it.frontProxy, it.landingProxy) } ?: emptySet()
+            } else {
+                emptySet()
+            }
+
             // For balancer, we don't add landing proxy here
             // It will be handled in buildChain() function
             for (proxyId in memberIds) {
                 val item = beansMap[proxyId] ?: continue
                 if (item.id == id) continue
-                when (item.type) {
-                    ProxyEntity.TYPE_BALANCER -> error("balancer in balancer is not supported")
-                    ProxyEntity.TYPE_CHAIN -> error("proxy chain in balancer is not supported")
-                    ProxyEntity.TYPE_CONFIG -> if (item.configBean!!.type == "v2ray") error("custom config in balancer is not supported")
+                if (isGroupBalancer) {
+                    if (item.id in groupHops) continue
+                    when (item.type) {
+                        ProxyEntity.TYPE_BALANCER, ProxyEntity.TYPE_CHAIN -> continue
+                        ProxyEntity.TYPE_CONFIG -> if (item.configBean!!.type == "v2ray") continue
+                    }
+                } else {
+                    when (item.type) {
+                        ProxyEntity.TYPE_BALANCER -> error("balancer in balancer is not supported")
+                        ProxyEntity.TYPE_CHAIN -> error("proxy chain in balancer is not supported")
+                        ProxyEntity.TYPE_CONFIG -> if (item.configBean!!.type == "v2ray") error("custom config in balancer is not supported")
+                    }
                 }
                 beanList.add(item)
             }
+            // round 29: an empty balancer would close every connection while showing Connected
+            if (beanList.isEmpty()) error("${displayName()}: balancer has no usable member")
             return beanList
         }
         val list = resolveChainRecursively().asReversed()
@@ -2449,6 +2469,13 @@ fun buildV2RayConfig(
                     continue
                 }
             }
+            // round 29: a rule whose profile was deleted (e.g. renamed by a subscription refresh)
+            // is skipped with an alert instead of failing the whole start
+            val ruleOut = rule.outbound
+            if (ruleOut > 0L && ruleOut != proxy.id && !tagMap.containsKey(ruleOut) && !balancerMap.containsKey(ruleOut)) {
+                alerts.add(Alerts.ROUTE_ALERT_OUTBOUND_MISSING to rule.displayName())
+                continue
+            }
             val makeRule = { RoutingObject.RuleObject().apply {
                 type = "field"
                 if (uidList.isNotEmpty()) {
@@ -2557,14 +2584,23 @@ fun buildV2RayConfig(
             }
             val ruleSetDomains = ruleSets.flatMap { it.domains }.distinct()
             val ruleSetIPs = ruleSets.flatMap { it.ips }.distinct()
-            if (ruleSetDomains.isNotEmpty()) {
+            // round 29: the rule's own domains and IPs are alternatives of the sets too, so each
+            // goes with its own kind only, and they still apply when no set could be loaded
+            val own = makeRule()
+            if (ruleSets.isEmpty()) {
+                if (own.domains != null || own.ip != null) routing.rules.add(own)
+                continue
+            }
+            if (ruleSetDomains.isNotEmpty() || own.domains != null) {
                 routing.rules.add(makeRule().apply {
                     domains = (domains ?: emptyList()) + ruleSetDomains
+                    ip = null
                 })
             }
-            if (ruleSetIPs.isNotEmpty()) {
+            if (ruleSetIPs.isNotEmpty() || own.ip != null) {
                 routing.rules.add(makeRule().apply {
                     ip = (ip ?: emptyList()) + ruleSetIPs
+                    domains = null
                 })
             }
         }
@@ -2773,6 +2809,15 @@ fun buildV2RayConfig(
                     if (bypassRule.domains.isNotEmpty()) {
                         bypassDomain.addAll(bypassRule.domains.listByLineOrComma())
                     }
+                }
+                // round 29: Direct rules written with rule sets get the direct DNS too
+                for (bypassRule in extraRules.filter { it.isRuleSetBypassRule() }) {
+                    if (bypassRule.domains.isNotEmpty()) {
+                        bypassDomain.addAll(bypassRule.domains.listByLineOrComma())
+                    }
+                    RuleSetManager.parseUrls(bypassRule.ruleSets)
+                        .mapNotNull { RuleSetManager.load(it, wait = !forExport) }
+                        .forEach { bypassDomain.addAll(it.domains) }
                 }
             }
             val remoteDNSDomainList = DataStore.remoteDNSDomainList

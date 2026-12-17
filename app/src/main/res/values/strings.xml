@@ -251,6 +251,7 @@
     <string name="cleartext_http_warning">Cleartext HTTP traffic is insecure</string>
     <string name="error_title">Error</string>
     <string name="no_proxies_found">No proxy found in the link</string>
+    <string name="subscription_returned_web_page">The subscription server returned a web page instead of nodes, probably filtering by User-Agent. Set a custom User-Agent (e.g. v2rayN or ClashMeta) in the subscription settings.</string>
     <string name="no_proxies_found_in_subscription">No proxy found in the subscription</string>
     <string name="no_proxies_found_in_file">No proxy found in the file</string>
     <string name="no_proxies_found_in_clipboard">No proxy found in the clipboard</string>
@@ -701,6 +702,8 @@
     <string name="route_rule_sets">Rule sets (.srs / .json)</string>
     <string name="route_rule_sets_message">One sing-box rule set per line: a URL of a binary (.srs) or JSON source rule set, or local:name (imported with \"Add local rule set\" below). Its domain and IP entries are added to this rule; remote sets are refreshed every 24 hours (downloaded through the proxy while it is running).</string>
     <string name="route_rule_set_unavailable">Ignored %s because its rule set could not be downloaded or parsed</string>
+    <string name="route_outbound_missing">Ignored %s because its outbound profile no longer exists</string>
+    <string name="route_outbound_deleted">Deleted profile</string>
     <string name="route_wizard_save">Save</string>
     <!-- round 7b -->
     <string name="apply_now">Apply now</string>

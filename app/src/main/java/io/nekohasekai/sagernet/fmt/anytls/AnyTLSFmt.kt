@@ -40,6 +40,11 @@ fun parseAnyTLS(url: String): AnyTLSBean {
         link.queryParameter("insecure")?.takeIf { it == "1" }?.also {
             allowInsecure = true
         }
+        link.queryParameter("pcs")?.takeIf { it.isNotEmpty() }?.also { pcs ->
+            val hashes = pcs.split(",").mapNotNull { h -> h.trim().ifEmpty { null }?.replace(":", "")?.replace("-", "")?.lowercase() }
+            require(hashes.all { h -> h.hexToByteArray().size == 32 }) { "invalid pcs" }
+            pinnedPeerCertificateSha256 = hashes.joinToString("\n")
+        }
         if (link.queryParameter("security") == "reality") {
             // invented by unknown person, unfortunately widely adopted
             security = "reality"

@@ -663,6 +663,9 @@ class MainActivity : ThemedActivity(),
             Alerts.ROUTE_ALERT_RULE_SET_UNAVAILABLE -> {
                 Toast.makeText(this, getString(R.string.route_rule_set_unavailable, routeName), Toast.LENGTH_LONG).show()
             }
+            Alerts.ROUTE_ALERT_OUTBOUND_MISSING -> {
+                Toast.makeText(this, getString(R.string.route_outbound_missing, routeName), Toast.LENGTH_LONG).show()
+            }
         }
     }
 

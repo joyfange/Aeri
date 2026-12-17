@@ -76,6 +76,14 @@ fun parseHysteria2(rawURL: String): Hysteria2Bean {
             require(pinSHA256.hexToByteArray().size == 32) { "invalid pinSHA256" }
             pinnedPeerCertificateSha256 = pinSHA256
         }
+        if (pinnedPeerCertificateSha256.isNullOrEmpty()) {
+            // `pcs` (comma separated, colons allowed) as exported by v2rayN-style panels
+            link.queryParameter("pcs")?.takeIf { it.isNotEmpty() }?.also { pcs ->
+                val hashes = pcs.split(",").mapNotNull { h -> h.trim().ifEmpty { null }?.replace(":", "")?.replace("-", "")?.lowercase() }
+                require(hashes.all { h -> h.hexToByteArray().size == 32 }) { "invalid pcs" }
+                pinnedPeerCertificateSha256 = hashes.joinToString("\n")
+            }
+        }
         link.queryParameter("obfs")?.also {
             when (it) {
                 "" -> {}

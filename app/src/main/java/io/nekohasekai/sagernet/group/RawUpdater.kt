@@ -67,28 +67,43 @@ object RawUpdater : GroupUpdater() {
             proxies = contentText?.let { parseRaw(contentText) }
                 ?: error(app.getString(R.string.no_proxies_found_in_subscription))
         } else {
-            val response = Libexclavecore.newHttpClient().apply {
-                if (SagerNet.started && DataStore.startedProfile > 0) {
-                    useUDS(SagerNet.deviceStorage.noBackupFilesDir.toString() + "/ipc.sock")
-                }
-            }.newRequest().apply {
-                setURL(subscription.link)
-                if (subscription.customUserAgent.isNotEmpty()) {
-                    setUserAgent(subscription.customUserAgent)
-                } else {
-                    setUserAgent(USER_AGENT)
-                }
-                if (subscription.httpHeaders.isNotEmpty()) {
-                    for (header in subscription.httpHeaders.replace("\r\n", "\n").split("\n")) {
-                        if (header.isEmpty()) continue
-                        if (!header.contains(":")) error("invalid http header")
-                        setHeader(header.substringBefore(":"), header.substringAfter(":").trimStart())
+            var response = fetchSubscription(subscription, subscription.customUserAgent.ifEmpty { USER_AGENT })
+            var parsed = parseRaw(response.contentString)
+            if (parsed.isNullOrEmpty() && subscription.customUserAgent.isEmpty()) {
+                // Some providers answer unknown clients (our default UA) with a decoy web page instead
+                // of the nodes. Retry with widely accepted client UAs and remember the one that worked.
+                val uaKey = UA_FALLBACK_KEY_PREFIX + Integer.toHexString(subscription.link.hashCode())
+                val remembered = DataStore.configurationStore.getString(uaKey) ?: ""
+                val candidates = (listOf(remembered) + FALLBACK_USER_AGENTS).filter { it.isNotEmpty() }.distinct()
+                for (ua in candidates) {
+                    val retry = try {
+                        fetchSubscription(subscription, ua)
+                    } catch (e: Exception) {
+                        Logs.w(e)
+                        continue
+                    }
+                    val retryParsed = try {
+                        parseRaw(retry.contentString)
+                    } catch (e: Exception) {
+                        Logs.w(e)
+                        null
+                    }
+                    if (!retryParsed.isNullOrEmpty()) {
+                        response = retry
+                        parsed = retryParsed
+                        if (remembered != ua) DataStore.configurationStore.putString(uaKey, ua)
+                        break
                     }
                 }
-            }.execute()
-
-            proxies = parseRaw(response.contentString)
-                ?: error(app.getString(R.string.no_proxies_found))
+            }
+            if (parsed == null) {
+                val body = response.contentString.trimStart().take(64).lowercase()
+                if (body.startsWith("<!doctype html") || body.startsWith("<html")) {
+                    error(app.getString(R.string.subscription_returned_web_page))
+                }
+                error(app.getString(R.string.no_proxies_found))
+            }
+            proxies = parsed ?: error(app.getString(R.string.no_proxies_found))
 
             var subscriptionUserinfo = response.getHeader("Subscription-Userinfo")
             if (subscriptionUserinfo.isEmpty()) {
@@ -248,6 +263,26 @@ object RawUpdater : GroupUpdater() {
             userInterface.onUpdateSuccess(proxyGroup, changed, added, updated, deleted, duplicate)
         }
     }
+
+    private const val UA_FALLBACK_KEY_PREFIX = "subscriptionUserAgentFallback."
+    private val FALLBACK_USER_AGENTS = listOf("v2rayN/7.0", "ClashMeta", "sing-box")
+
+    private fun fetchSubscription(subscription: SubscriptionBean, userAgent: String) =
+        Libexclavecore.newHttpClient().apply {
+            if (SagerNet.started && DataStore.startedProfile > 0) {
+                useUDS(SagerNet.deviceStorage.noBackupFilesDir.toString() + "/ipc.sock")
+            }
+        }.newRequest().apply {
+            setURL(subscription.link)
+            setUserAgent(userAgent)
+            if (subscription.httpHeaders.isNotEmpty()) {
+                for (header in subscription.httpHeaders.replace("\r\n", "\n").split("\n")) {
+                    if (header.isEmpty()) continue
+                    if (!header.contains(":")) error("invalid http header")
+                    setHeader(header.substringBefore(":"), header.substringAfter(":").trimStart())
+                }
+            }
+        }.execute()
 
     private const val FALLBACK_KEY_PREFIX = "subscriptionUserinfoFallback."
     private const val FALLBACK_RETRY_INTERVAL = 7 * 24 * 60 * 60 * 1000L

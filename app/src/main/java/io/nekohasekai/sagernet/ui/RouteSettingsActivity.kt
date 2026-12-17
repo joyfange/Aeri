@@ -165,7 +165,7 @@ class RouteSettingsActivity(
 
     fun needSave(): Boolean {
         if (!dirty) return false
-        if (DataStore.routePackages.isEmpty() && DataStore.routeCustomPackageNameOrUid.isEmpty() && DataStore.routeDomain.isEmpty() && DataStore.routeIP.isEmpty() && DataStore.routePort.isEmpty() && DataStore.routeSourcePort.isEmpty() && DataStore.routeNetwork.isEmpty() && DataStore.routeSource.isEmpty() && DataStore.routeProtocol.isEmpty() && DataStore.routeAttrs.isEmpty() && DataStore.routeNetworkType.isEmpty() && DataStore.routeRuleSets.isBlank()) {
+        if (DataStore.routePackages.isEmpty() && DataStore.routeCustomPackageNameOrUid.isEmpty() && DataStore.routeDomain.isEmpty() && DataStore.routeIP.isEmpty() && DataStore.routePort.isEmpty() && DataStore.routeSourcePort.isEmpty() && DataStore.routeNetwork.isEmpty() && DataStore.routeSource.isEmpty() && DataStore.routeProtocol.isEmpty() && DataStore.routeAttrs.isEmpty() && DataStore.routeNetworkType.isEmpty() && DataStore.routeSSID.isEmpty() && DataStore.routeRuleSets.isBlank()) {
             return false
         }
         return true

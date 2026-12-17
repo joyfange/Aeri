@@ -33,9 +33,9 @@ import (
 	"github.com/exclavenetwork/libexclavecore/tun"
 )
 
-var _ tun.Tun = (*SystemTun)(nil)
+var _ tun.Tun = (*systemTun)(nil)
 
-type SystemTun struct {
+type systemTun struct {
 	dev          int32
 	mtu          int32
 	handler      tun.Handler
@@ -47,8 +47,8 @@ type SystemTun struct {
 	tcpForwarder *tcpForwarder
 }
 
-func New(dev, mtu int32, handler tun.Handler, addr4, addr6 netip.Addr, enableIPv6, discardICMP bool, discardIPv6 func() bool) (*SystemTun, error) {
-	t := &SystemTun{
+func New(dev, mtu int32, handler tun.Handler, addr4, addr6 netip.Addr, enableIPv6, discardICMP bool, discardIPv6 func() bool) (*systemTun, error) {
+	t := &systemTun{
 		dev:         dev,
 		mtu:         mtu,
 		handler:     handler,
@@ -67,7 +67,7 @@ func New(dev, mtu int32, handler tun.Handler, addr4, addr6 netip.Addr, enableIPv
 	return t, nil
 }
 
-func (t *SystemTun) dispatchLoop() {
+func (t *systemTun) dispatchLoop() {
 	cache := buf.NewWithSize(t.mtu)
 	defer func() {
 		cache.Release()
@@ -91,7 +91,7 @@ func (t *SystemTun) dispatchLoop() {
 	}
 }
 
-func (t *SystemTun) writeRawPacket(pkt *stack.PacketBuffer) tcpip.Error {
+func (t *systemTun) writeRawPacket(pkt *stack.PacketBuffer) tcpip.Error {
 	views := pkt.AsSlices()
 	iovecs := make([]unix.Iovec, len(views))
 	for i, v := range views {
@@ -103,17 +103,20 @@ func (t *SystemTun) writeRawPacket(pkt *stack.PacketBuffer) tcpip.Error {
 	return nil
 }
 
-func (t *SystemTun) writeBuffer(bytes []byte) tcpip.Error {
+func (t *systemTun) writeBuffer(bytes []byte) tcpip.Error {
 	if errno := rawfile.NonBlockingWrite(int(t.dev), bytes); errno != 0 {
 		return tcpip.TranslateErrno(errno)
 	}
 	return nil
 }
 
-func (t *SystemTun) deliverPacket(cache *buf.Buffer, packet []byte) bool {
+func (t *systemTun) deliverPacket(cache *buf.Buffer, packet []byte) bool {
 	switch header.IPVersion(packet) {
 	case header.IPv4Version:
 		ipHdr := header.IPv4(packet)
+		if !ipHdr.IsValid(len(packet)) {
+			return false
+		}
 		switch ipHdr.TransportProtocol() {
 		case header.TCPProtocolNumber:
 			t.tcpForwarder.processIPv4(ipHdr, ipHdr.Payload())
@@ -129,11 +132,15 @@ func (t *SystemTun) deliverPacket(cache *buf.Buffer, packet []byte) bool {
 		}
 	case header.IPv6Version:
 		ipHdr := header.IPv6(packet)
+		if !ipHdr.IsValid(len(packet)) {
+			return false
+		}
 		discardIPv6 := false
 		if t.discardIPv6 != nil {
 			discardIPv6 = t.discardIPv6()
 		}
-		switch ipHdr.TransportProtocol() {
+		transportProtocol, _ := ipHdr.TryParseTransportProtocol()
+		switch transportProtocol {
 		case header.TCPProtocolNumber:
 			if discardIPv6 {
 				newError("discarded IPv6 to ", ipHdr.DestinationAddress()).AtInfo().WriteToLog()
@@ -148,17 +155,26 @@ func (t *SystemTun) deliverPacket(cache *buf.Buffer, packet []byte) bool {
 			t.processIPv6UDP(cache, ipHdr, ipHdr.Payload())
 			return true
 		case header.ICMPv6ProtocolNumber:
-			if discardIPv6 || t.discardICMP {
+			if t.discardICMP {
 				newError("discarded ICMPv6 to ", ipHdr.DestinationAddress()).AtInfo().WriteToLog()
 				return false
 			}
+			if discardIPv6 {
+				newError("discarded IPv6 to ", ipHdr.DestinationAddress()).AtInfo().WriteToLog()
+				return false
+			}
 			t.processICMPv6(ipHdr, ipHdr.Payload())
+		default:
+			if discardIPv6 {
+				newError("discarded IPv6").AtInfo().WriteToLog()
+				return false
+			}
 		}
 	}
 	return false
 }
 
-func (t *SystemTun) Close() error {
+func (t *systemTun) Close() error {
 	t.tcpForwarder.Close()
 	return nil
 }

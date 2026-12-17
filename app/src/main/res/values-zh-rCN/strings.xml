@@ -139,6 +139,7 @@
     <string name="cleartext_http_warning">明文 HTTP 流量并不安全</string>
     <string name="error_title">错误</string>
     <string name="no_proxies_found">未在此链接内找到服务器配置</string>
+    <string name="subscription_returned_web_page">订阅服务器返回的是网页而不是节点，可能按 User-Agent 拦截了客户端。请在订阅设置里自定义 User-Agent（如 v2rayN 或 ClashMeta）。</string>
     <!-- plugin -->
     <string name="plugin">插件</string>
     <string name="plugin_configure">设置……</string>
@@ -658,6 +659,8 @@
     <string name="route_rule_sets">规则集 (.srs / .json)</string>
     <string name="route_rule_sets_message">每行一个 sing-box 规则集：二进制 (.srs) 或 JSON 源格式的链接，或 local:文件名（用下方“添加本地规则集”导入）。其中的域名与 IP 条目会并入本路由；远程规则集每 24 小时更新一次（代理运行时经代理下载）。</string>
     <string name="route_rule_set_unavailable">已忽略 %s：规则集无法下载或解析</string>
+    <string name="route_outbound_missing">已忽略 %s：它指定的出站配置已不存在</string>
+    <string name="route_outbound_deleted">已删除的配置</string>
     <string name="route_wizard_save">保存</string>
     <!-- round 7b -->
     <string name="apply_now">立即应用</string>

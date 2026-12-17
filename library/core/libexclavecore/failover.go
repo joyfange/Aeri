@@ -42,6 +42,7 @@ import (
 	"github.com/exclavenetwork/exclave-core/v5/app/observatory"
 	v2log "github.com/exclavenetwork/exclave-core/v5/common/log"
 	v2net "github.com/exclavenetwork/exclave-core/v5/common/net"
+	"github.com/exclavenetwork/exclave-core/v5/features"
 	"github.com/exclavenetwork/exclave-core/v5/transport/internet/tagged"
 )
 
@@ -99,8 +100,11 @@ type failoverMember struct {
 type balancerFailover struct {
 	instance *V2RayInstance
 	core     *core.Instance
-	ctx      context.Context
-	cancel   context.CancelFunc
+	// Round 29: copied once at creation; Close() sets instance.observatory to nil while probe
+	// goroutines may still be reading it, which was a data race
+	observatory features.TaggedFeatures
+	ctx         context.Context
+	cancel      context.CancelFunc
 
 	mu           sync.Mutex
 	groups       []*failoverGroup
@@ -113,11 +117,12 @@ type balancerFailover struct {
 func newBalancerFailover(instance *V2RayInstance) *balancerFailover {
 	ctx, cancel := context.WithCancel(context.Background())
 	return &balancerFailover{
-		instance: instance,
-		core:     instance.core,
-		ctx:      ctx,
-		cancel:   cancel,
-		members:  make(map[string]*failoverMember),
+		instance:    instance,
+		core:        instance.core,
+		observatory: instance.observatory,
+		ctx:         ctx,
+		cancel:      cancel,
+		members:     make(map[string]*failoverMember),
 	}
 }
 
@@ -530,10 +535,10 @@ func (f *balancerFailover) round(g *failoverGroup, why string) {
 }
 
 func (f *balancerFailover) observer(tag string) *observatory.Observer {
-	if f.instance.observatory == nil {
+	if f.observatory == nil {
 		return nil
 	}
-	feature, err := f.instance.observatory.GetFeaturesByTag(tag)
+	feature, err := f.observatory.GetFeaturesByTag(tag)
 	if err != nil {
 		return nil
 	}
