@@ -61,6 +61,8 @@ object Key {
     const val UI_BACKGROUND_DIM = "uiBackgroundDim"
     const val UI_BACKGROUND_FOCUS_X = "uiBackgroundFocusX"
     const val UI_BACKGROUND_FOCUS_Y = "uiBackgroundFocusY"
+    // round 33: how strongly the animated background shows, percent
+    const val UI_BACKGROUND_INTENSITY = "uiBackgroundIntensity"
     const val APP_LANGUAGE = "appLanguage"
     const val SERVICE_MODE = "serviceMode"
     const val MODE_VPN = "vpn"

@@ -54,6 +54,7 @@ import io.nekohasekai.sagernet.ui.appearance.AnimatedBackgroundView
 import io.nekohasekai.sagernet.ui.appearance.Appearance
 import io.nekohasekai.sagernet.ui.appearance.HapticTouch
 import io.nekohasekai.sagernet.ui.appearance.SkinImages
+import io.nekohasekai.sagernet.SagerNet
 import android.view.MotionEvent
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.Fragment
@@ -248,7 +249,10 @@ abstract class ThemedActivity : AppCompatActivity {
                 imageDim = Appearance.backgroundDim(DataStore.uiBackgroundDim, night),
                 focusX = DataStore.uiBackgroundFocusX,
                 focusY = DataStore.uiBackgroundFocusY,
+                intensity = DataStore.uiBackgroundIntensity,
             )
+            // round 33: quieter while connected; MainActivity follows the service state from here on
+            view.setConnected(SagerNet.started, animate = false)
             content.addView(
                 view, 0,
                 FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)

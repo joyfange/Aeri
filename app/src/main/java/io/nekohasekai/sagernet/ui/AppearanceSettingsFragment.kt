@@ -353,6 +353,25 @@ class AppearanceSettingsFragment : PreferenceFragmentCompat() {
             }
             true
         }
+        // round 33: strength of the animated background (not used under an image)
+        val intensity = findPreference<Preference>(Key.UI_BACKGROUND_INTENSITY)!!
+        val intensityNow = DataStore.uiBackgroundIntensity.coerceIn(0, 100)
+        intensity.isEnabled = type != Appearance.BackgroundType.NONE && image == null
+        intensity.summary = when {
+            type == Appearance.BackgroundType.NONE && image == null -> getString(R.string.ui_background_pick_first)
+            image != null -> getString(R.string.skin_background_image_overrides)
+            else -> getString(R.string.skin_background_intensity_desc, intensityNow)
+        }
+        intensity.setOnPreferenceClickListener {
+            AppearanceDialogs.showScaleDialog(
+                requireContext(), R.drawable.ic_round_animation, R.string.skin_background_intensity,
+                R.string.skin_background_intensity_dialog_desc, intensityNow, 0, 100,
+            ) {
+                DataStore.uiBackgroundIntensity = it
+                recreateActivity()
+            }
+            true
+        }
         randomInterval.isVisible = type == Appearance.BackgroundType.RANDOM && image == null
         parallax.isEnabled = !none && image == null
         seasonal.isEnabled = !none && image == null

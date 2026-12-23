@@ -368,6 +368,9 @@ class SkinPreviewView @JvmOverloads constructor(
             // let backgrounds that build up over time (particles, fireworks) get going
             repeat(STILL_FRAME_STEPS) { renderer.step(16f) }
             renderer.draw(canvas, fw.toFloat(), fh.toFloat(), STILL_FRAME_TIME, 0f, 0f)
+            // round 33: the background's strength, as the app fades it
+            val strength = skin.backgroundIntensity.coerceIn(0, 100)
+            if (strength < 100) canvas.drawColor(ColorUtils.setAlphaComponent(colors.surface, (100 - strength) * 255 / 100))
             bitmap
         } catch (e: Throwable) {
             Logs.w(e)

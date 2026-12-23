@@ -18,6 +18,11 @@
         app:icon="@drawable/ic_round_layers"
         app:key="uiBackgroundDim"
         app:title="@string/skin_background_dim" />
+    <!-- round 33: strength of the animated background -->
+    <Preference
+        app:icon="@drawable/ic_round_animation"
+        app:key="uiBackgroundIntensity"
+        app:title="@string/skin_background_intensity" />
     <io.nekohasekai.sagernet.widget.SimpleMenuPreference
         app:defaultValue="ON_LAUNCH"
         app:entries="@array/ui_random_interval_entries"

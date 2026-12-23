@@ -19,6 +19,7 @@
 
 package io.nekohasekai.sagernet.ui.appearance
 
+import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Bitmap
@@ -80,7 +81,41 @@ class AnimatedBackgroundView(
     /** round 33: the focus point of the image, percent */
     private val focusX: Int = 50,
     private val focusY: Int = 50,
+    /** round 33: strength of the animated background, percent */
+    private val intensity: Int = 100,
 ) : View(context), SensorEventListener {
+
+    /**
+     * Round 33: 0 = disconnected, 1 = the proxy is connected. While connected the animated background
+     * shows at half its strength and moves at half speed, and an image's scrim is 10 points higher;
+     * the change is animated ([setConnected]).
+     */
+    private var quiet = 0f
+    private var quietAnimator: ValueAnimator? = null
+    private val windowColor = context.getColorAttr(android.R.attr.colorBackground)
+    private val fadePaint = Paint().apply { color = windowColor }
+
+    fun setConnected(connected: Boolean, animate: Boolean) {
+        val target = if (connected) 1f else 0f
+        quietAnimator?.cancel()
+        quietAnimator = null
+        if (!animate || !isAttachedToWindow) {
+            quiet = target
+            invalidate()
+            return
+        }
+        if (quiet == target) return
+        quietAnimator = ValueAnimator.ofFloat(quiet, target).apply {
+            duration = QUIET_DURATION_MS
+            interpolator = android.view.animation.DecelerateInterpolator()
+            addUpdateListener {
+                quiet = it.animatedValue as Float
+                // the animated background redraws itself every frame; an image needs a redraw
+                if (!running) invalidate()
+            }
+            start()
+        }
+    }
 
     private val surfaceColor = context.getColorAttr(com.google.android.material.R.attr.colorSurface)
     /** round 33: the scrim over the image, its alpha changing with [quiet] (Round 33 task 4) */
@@ -119,6 +154,8 @@ class AnimatedBackgroundView(
     }
 
     override fun onDetachedFromWindow() {
+        quietAnimator?.cancel()
+        quietAnimator = null
         running = false
         stopSensor()
         super.onDetachedFromWindow()
@@ -200,9 +237,9 @@ class AnimatedBackgroundView(
         if (image != null) {
             if (!image.isRecycled && width > 0 && height > 0) {
                 canvas.drawBitmap(image, SkinImages.coverMatrix(image, width.toFloat(), height.toFloat(), focusX, focusY), imagePaint)
-                val dim = imageDim.coerceIn(0, 100)
-                if (dim > 0) {
-                    dimPaint.alpha = (dim * 255 + 50) / 100
+                val dim = (imageDim + QUIET_DIM_EXTRA * quiet).coerceIn(0f, 100f)
+                if (dim > 0f) {
+                    dimPaint.alpha = (dim * 255f / 100f).toInt().coerceIn(0, 255)
                     canvas.drawPaint(dimPaint)
                 }
             }
@@ -212,9 +249,11 @@ class AnimatedBackgroundView(
         val now = SystemClock.uptimeMillis()
         val delta = if (lastFrame == 0L) 0f else (now - lastFrame).coerceIn(0L, 64L).toFloat()
         lastFrame = now
-        time = (time + delta) % ANIMATED_TIME_WRAP_MS
+        // round 33: half speed while connected (the parallax spring keeps real time)
+        val scaled = delta * (1f - QUIET_SPEED_CUT * quiet)
+        time = (time + scaled) % ANIMATED_TIME_WRAP_MS
         if (delta > 0f) {
-            renderer.step(delta)
+            renderer.step(scaled)
             stepSpring(delta)
         }
         val w = width.toFloat()
@@ -224,6 +263,12 @@ class AnimatedBackgroundView(
             canvas.clipRect(0f, 0f, w, h)
             renderer.draw(canvas, w, h, time, tiltX, tiltY)
             canvas.restore()
+            // round 33: strength, and half of it while connected: fade towards the window color
+            val strength = intensity.coerceIn(0, 100) / 100f * (1f - QUIET_STRENGTH_CUT * quiet)
+            if (strength < 1f) {
+                fadePaint.alpha = ((1f - strength) * 255f).toInt().coerceIn(0, 255)
+                canvas.drawRect(0f, 0f, w, h, fadePaint)
+            }
         }
         if (running) postInvalidateOnAnimation()
     }
@@ -231,6 +276,11 @@ class AnimatedBackgroundView(
     companion object {
         private const val TILT_TARGET_THRESHOLD = 0.02f
         private const val ANIMATED_TIME_WRAP_MS = 3_600_000f
+        // round 33: connected = quieter
+        private const val QUIET_DURATION_MS = 900L
+        private const val QUIET_STRENGTH_CUT = 0.5f
+        private const val QUIET_SPEED_CUT = 0.5f
+        private const val QUIET_DIM_EXTRA = 10f
         private const val SPRING_STIFFNESS = 200f
         // 2 * dampingRatio(0.5) * sqrt(stiffness)
         private val SPRING_DAMPING = 2f * 0.5f * sqrt(SPRING_STIFFNESS)

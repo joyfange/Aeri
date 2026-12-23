@@ -66,6 +66,8 @@ data class Skin(
     /** Round 33: the focus point of the image, percent (50/50 = center) */
     val backgroundFocusX: Int = 50,
     val backgroundFocusY: Int = 50,
+    /** Round 33: strength of the animated background, percent */
+    val backgroundIntensity: Int = 100,
 ) {
 
     /** true when both hold the same appearance (id and name aside) */
@@ -83,7 +85,8 @@ data class Skin(
         backgroundImage == other.backgroundImage &&
         backgroundDim == other.backgroundDim &&
         backgroundFocusX == other.backgroundFocusX &&
-        backgroundFocusY == other.backgroundFocusY
+        backgroundFocusY == other.backgroundFocusY &&
+        backgroundIntensity == other.backgroundIntensity
 
     fun toJson(): JSONObject = JSONObject().apply {
         put("schemaVersion", schemaVersion)
@@ -104,6 +107,7 @@ data class Skin(
         put("backgroundDim", backgroundDim)
         put("backgroundFocusX", backgroundFocusX)
         put("backgroundFocusY", backgroundFocusY)
+        put("backgroundIntensity", backgroundIntensity)
     }
 
     companion object {
@@ -138,6 +142,7 @@ object BuiltinSkins {
         cardOpacity: Int,
         dynamicColor: Boolean,
         nightTheme: Int,
+        backgroundIntensity: Int = 100,
         seasonalThemes: Boolean = false,
     ) = Skin(
         id = Skin.BUILTIN_PREFIX + name,
@@ -155,6 +160,7 @@ object BuiltinSkins {
         backgroundParallax = true,
         cardOpacity = cardOpacity,
         seasonalThemes = seasonalThemes,
+        backgroundIntensity = backgroundIntensity,
     )
 
     private const val FOLLOW = 0
@@ -177,19 +183,23 @@ object BuiltinSkins {
             Appearance.PaletteStyle.Neutral, "0", false, Appearance.BackgroundType.NONE, 100, false, FOLLOW),
         // #67C7C4 muted teal -> Cyan
         builtin("amoled", R.string.skin_builtin_amoled, Theme.CYAN, 0xFF67C7C4.toInt(),
-            Appearance.PaletteStyle.TonalSpot, "0.5", true, Appearance.BackgroundType.SPACE, 92, false, DARK),
+            Appearance.PaletteStyle.TonalSpot, "0.5", true, Appearance.BackgroundType.SPACE, 92, false, DARK,
+            backgroundIntensity = 60),
         // #7A9BB5 misty blue (hue 207) -> Light Blue
         builtin("glass", R.string.skin_builtin_glass, Theme.LIGHT_BLUE, 0xFF7A9BB5.toInt(),
-            Appearance.PaletteStyle.TonalSpot, "0", false, Appearance.BackgroundType.CIRCLES, 90, false, FOLLOW),
+            Appearance.PaletteStyle.TonalSpot, "0", false, Appearance.BackgroundType.CIRCLES, 90, false, FOLLOW,
+            backgroundIntensity = 50),
         // #8B7FA8 grey violet -> Deep Purple
         builtin("cyber", R.string.skin_builtin_cyber, Theme.DEEP_PURPLE, 0xFF8B7FA8.toInt(),
-            Appearance.PaletteStyle.TonalSpot, "0", false, Appearance.BackgroundType.MESH, 92, false, DARK),
+            Appearance.PaletteStyle.TonalSpot, "0", false, Appearance.BackgroundType.MESH, 92, false, DARK,
+            backgroundIntensity = 55),
         // #A08C6A paper tan -> Brown
         builtin("paper", R.string.skin_builtin_paper, Theme.BROWN, 0xFFA08C6A.toInt(),
             Appearance.PaletteStyle.Neutral, "0", false, Appearance.BackgroundType.NONE, 100, false, LIGHT),
         // #7D8F69 sage -> Light Green
         builtin("forest", R.string.skin_builtin_forest, Theme.LIGHT_GREEN, 0xFF7D8F69.toInt(),
-            Appearance.PaletteStyle.Neutral, "0", false, Appearance.BackgroundType.RINGS, 94, false, FOLLOW),
+            Appearance.PaletteStyle.Neutral, "0", false, Appearance.BackgroundType.RINGS, 94, false, FOLLOW,
+            backgroundIntensity = 45),
     )
 
     fun byId(id: String) = all.firstOrNull { it.id == id }

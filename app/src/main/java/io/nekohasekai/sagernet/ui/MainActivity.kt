@@ -536,6 +536,8 @@ class MainActivity : ThemedActivity(),
 
         binding.fab.changeState(state, this.state, animate)
         binding.stats.changeState(state)
+        // round 33: the background turns quieter while connected (eased, no jump)
+        backgroundView?.setConnected(started, animate)
         if (msg != null) snackbar(msg).show()
         this.state = state
 

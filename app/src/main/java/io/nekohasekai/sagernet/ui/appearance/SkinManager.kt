@@ -88,6 +88,7 @@ object SkinManager {
         backgroundDim = DataStore.uiBackgroundDim.let { if (it < 0) Appearance.BACKGROUND_DIM_AUTO else it.coerceAtMost(Appearance.BACKGROUND_DIM_MAX) },
         backgroundFocusX = DataStore.uiBackgroundFocusX.coerceIn(0, 100),
         backgroundFocusY = DataStore.uiBackgroundFocusY.coerceIn(0, 100),
+        backgroundIntensity = DataStore.uiBackgroundIntensity.coerceIn(0, 100),
     )
 
     /**
@@ -122,6 +123,7 @@ object SkinManager {
         DataStore.uiBackgroundDim = skin.backgroundDim
         DataStore.uiBackgroundFocusX = skin.backgroundFocusX
         DataStore.uiBackgroundFocusY = skin.backgroundFocusY
+        DataStore.uiBackgroundIntensity = skin.backgroundIntensity.coerceIn(0, 100)
     }
 
     /** the skin applied last, while the settings still match it; null = 自定义 */
@@ -396,6 +398,7 @@ object SkinManager {
             },
             backgroundFocusX = int("backgroundFocusX", 50).coerceIn(0, 100),
             backgroundFocusY = int("backgroundFocusY", 50).coerceIn(0, 100),
+            backgroundIntensity = int("backgroundIntensity", 100).coerceIn(0, 100),
         )
     }
 

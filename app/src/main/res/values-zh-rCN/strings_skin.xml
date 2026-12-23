@@ -80,4 +80,7 @@
     <string name="skin_background_dim_auto">自动，当前 %1$d%%</string>
     <string name="skin_background_dim_desc">背景图片上叠加 %1$d%% 的表面色</string>
     <string name="skin_background_dim_dialog_desc">背景图片上叠加的表面色比例：越高文字越清楚，越低图片越明显。</string>
+    <string name="skin_background_intensity">背景强度</string>
+    <string name="skin_background_intensity_desc">%1$d%%，连接后自动减半</string>
+    <string name="skin_background_intensity_dialog_desc">动态背景显示的强度。代理连接后会自动减半并放慢，断开后恢复。</string>
 </resources>

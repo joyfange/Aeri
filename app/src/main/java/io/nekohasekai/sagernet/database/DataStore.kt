@@ -172,6 +172,8 @@ object DataStore : OnPreferenceDataStoreChangeListener {
     /** round 33: the point of the background image kept in view when it is cropped, percent */
     var uiBackgroundFocusX by configurationStore.int(Key.UI_BACKGROUND_FOCUS_X) { 50 }
     var uiBackgroundFocusY by configurationStore.int(Key.UI_BACKGROUND_FOCUS_Y) { 50 }
+    /** round 33: strength of the animated background, 0..100 percent */
+    var uiBackgroundIntensity by configurationStore.int(Key.UI_BACKGROUND_INTENSITY) { 100 }
     var serviceMode by configurationStore.string(Key.SERVICE_MODE) { Key.MODE_VPN }
 
     var domainStrategy by configurationStore.string(Key.DOMAIN_STRATEGY) { "AsIs" }

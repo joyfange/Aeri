@@ -80,4 +80,7 @@
     <string name="skin_background_dim_auto">Automatic, now %1$d%%</string>
     <string name="skin_background_dim_desc">%1$d%% of the surface color over the image</string>
     <string name="skin_background_dim_dialog_desc">How much surface color covers the background image: higher keeps text clearer, lower shows more of the image.</string>
+    <string name="skin_background_intensity">Background strength</string>
+    <string name="skin_background_intensity_desc">%1$d%%, halved while connected</string>
+    <string name="skin_background_intensity_dialog_desc">How strongly the animated background shows. While the proxy is connected it is halved and slowed down, and back when disconnected.</string>
 </resources>
