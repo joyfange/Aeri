@@ -129,7 +129,21 @@ class FloatingToolbar @JvmOverloads constructor(
      * screen's right edge, and nested sub menus opened against that edge.
      */
     @SuppressLint("RestrictedApi")
+    // 完整方案: the action icons at 22dp
+    private val iconSize = (22 * density).toInt()
+
+    private fun sizeMenuIcons() {
+        val menu = menu
+        for (i in 0 until menu.size()) {
+            val item = menu.getItem(i)
+            val icon = item.icon ?: continue
+            if (icon !is SizedDrawable) item.icon = SizedDrawable(icon, iconSize)
+        }
+        overflowIcon?.let { if (it !is SizedDrawable) overflowIcon = SizedDrawable(it, iconSize) }
+    }
+
     private fun hookMenuButtons() {
+        sizeMenuIcons()
         for (i in 0 until childCount) {
             val menuView = getChildAt(i) as? ActionMenuView ?: continue
             for (j in 0 until menuView.childCount) {
