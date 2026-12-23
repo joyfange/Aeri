@@ -35,6 +35,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import io.nekohasekai.sagernet.ui.appearance.Appearance
 import io.nekohasekai.sagernet.ui.appearance.AppearanceDialogs
 import io.nekohasekai.sagernet.ui.appearance.ColorExtraction
+import io.nekohasekai.sagernet.ui.appearance.SkinManager
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.app.ActivityCompat
 import androidx.core.os.LocaleListCompat
@@ -118,6 +119,15 @@ class SettingsPreferenceFragment : PreferenceFragmentCompat() {
         val customization = findPreference<Preference>(Key.UI_PAGE_CUSTOMIZATION)!!
         val background = findPreference<Preference>(Key.UI_PAGE_BACKGROUND)!!
         val scale = findPreference<Preference>(Key.UI_PAGE_SCALE)!!
+        // round 31: 皮肤, the current skin's name or 自定义
+        val skins = findPreference<Preference>(Key.UI_PAGE_SKINS)!!
+        skins.summary = try {
+            SkinManager.currentSkin()?.let { SkinManager.displayName(requireContext(), it) }
+                ?: getString(R.string.skin_custom)
+        } catch (e: Exception) {
+            Logs.w(e)
+            getString(R.string.skin_custom)
+        }
         val custom = DataStore.uiCustomColor
         customization.summary = when {
             Appearance.dynamicColor -> getString(R.string.ui_dynamic_colors)
@@ -131,7 +141,7 @@ class SettingsPreferenceFragment : PreferenceFragmentCompat() {
         } else {
             getString(R.string.ui_scale_entry_desc, Appearance.displayScalePercent, Appearance.fontScalePercent)
         }
-        for (entry in listOf(customization, background, scale)) {
+        for (entry in listOf(skins, customization, background, scale)) {
             entry.setOnPreferenceClickListener {
                 parentFragmentManager.fragments.filterIsInstance<SettingsFragment>().lastOrNull()
                     ?.openPage(entry.key)

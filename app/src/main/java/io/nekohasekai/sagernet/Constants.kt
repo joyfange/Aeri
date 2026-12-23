@@ -52,6 +52,9 @@ object Key {
     const val UI_PAGE_CUSTOMIZATION = "uiPageCustomization"
     const val UI_PAGE_BACKGROUND = "uiPageBackground"
     const val UI_PAGE_SCALE = "uiPageScale"
+    // round 31: 皮肤 (the skin last applied, only a marker) and its gallery page
+    const val UI_CURRENT_SKIN_ID = "uiCurrentSkinId"
+    const val UI_PAGE_SKINS = "uiPageSkins"
     const val APP_LANGUAGE = "appLanguage"
     const val SERVICE_MODE = "serviceMode"
     const val MODE_VPN = "vpn"

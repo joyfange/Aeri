@@ -23,6 +23,7 @@ import android.os.Bundle
 import android.view.View
 import androidx.activity.OnBackPressedCallback
 import androidx.core.view.GravityCompat
+import io.nekohasekai.sagernet.Key
 import io.nekohasekai.sagernet.R
 
 class SettingsFragment : ToolbarFragment(R.layout.layout_config_settings) {
@@ -44,10 +45,14 @@ class SettingsFragment : ToolbarFragment(R.layout.layout_config_settings) {
 
         // an appearance change recreates the activity: a sub page that was open is restored with it
         val restoredPage = if (savedInstanceState != null) {
-            parentFragmentManager.findFragmentById(R.id.settings) as? AppearanceSettingsFragment
+            when (val page = parentFragmentManager.findFragmentById(R.id.settings)) {
+                is AppearanceSettingsFragment -> page.page
+                is SkinGalleryFragment -> Key.UI_PAGE_SKINS // round 31
+                else -> null
+            }
         } else null
         if (restoredPage != null) {
-            showChrome(restoredPage.page)
+            showChrome(restoredPage)
         } else {
             showChrome(null)
             parentFragmentManager.beginTransaction()
@@ -62,7 +67,10 @@ class SettingsFragment : ToolbarFragment(R.layout.layout_config_settings) {
     fun openPage(page: String) {
         if (!isAdded || view == null) return
         parentFragmentManager.beginTransaction()
-            .replace(R.id.settings, AppearanceSettingsFragment.newInstance(page))
+            .replace(
+                R.id.settings,
+                if (page == Key.UI_PAGE_SKINS) SkinGalleryFragment() else AppearanceSettingsFragment.newInstance(page),
+            )
             .commitAllowingStateLoss()
         showChrome(page)
     }

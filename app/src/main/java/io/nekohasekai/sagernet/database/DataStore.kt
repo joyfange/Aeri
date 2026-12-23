@@ -163,6 +163,8 @@ object DataStore : OnPreferenceDataStoreChangeListener {
     var uiFontScale by configurationStore.int(Key.UI_FONT_SCALE) { 100 }
     /** round 17: percent opacity (30..100) of cards and rows while a dynamic background is shown */
     var uiCardOpacity by configurationStore.int(Key.UI_CARD_OPACITY) { 100 }
+    /** round 31: id of the skin last applied ("" = none); the appearance keys are the real state */
+    var uiCurrentSkinId by configurationStore.string(Key.UI_CURRENT_SKIN_ID) { "" }
     var serviceMode by configurationStore.string(Key.SERVICE_MODE) { Key.MODE_VPN }
 
     var domainStrategy by configurationStore.string(Key.DOMAIN_STRATEGY) { "AsIs" }

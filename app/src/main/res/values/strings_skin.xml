@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Round 31: 皮肤 (ui/appearance/Skin.kt, SkinManager.kt, ui/SkinGalleryFragment.kt) -->
+<resources>
+    <string name="skin_title">Skins</string>
+    <string name="skin_custom">Custom</string>
+    <string name="skin_entry_desc">Built-in and saved looks, share codes</string>
+    <string name="skin_builtin_minimal">Minimal White</string>
+    <string name="skin_builtin_amoled">Deep Black</string>
+    <string name="skin_builtin_glass">Liquid Glass</string>
+    <string name="skin_builtin_cyber">Cyber Neon</string>
+    <string name="skin_builtin_paper">Paper</string>
+    <string name="skin_builtin_forest">Forest</string>
+    <string name="skin_builtin_lava">Lava</string>
+    <string name="skin_builtin_dynamic">Wallpaper Colors</string>
+    <string name="skin_current_look">Current look: %1$s</string>
+    <string name="skin_current_custom_hint">Changing any appearance setting turns the current look into Custom.</string>
+    <string name="skin_section_builtin">Built-in skins</string>
+    <string name="skin_section_mine">My skins</string>
+    <string name="skin_mine_empty">No saved skins yet.</string>
+    <string name="skin_save_current">Save current look as skin</string>
+    <string name="skin_save_current_short">Save current</string>
+    <string name="skin_import">Import skin</string>
+    <string name="skin_name_title">Skin name</string>
+    <string name="skin_default_name">My skin %1$d</string>
+    <string name="skin_imported_name">Imported skin</string>
+    <string name="skin_saved">Saved “%1$s”</string>
+    <string name="skin_action_apply">Apply</string>
+    <string name="skin_action_rename">Rename</string>
+    <string name="skin_action_export">Export share code</string>
+    <string name="skin_action_delete">Delete</string>
+    <string name="skin_delete_confirm">Delete the skin “%1$s”? The current appearance stays as it is.</string>
+    <string name="skin_export_title">Export “%1$s”</string>
+    <string name="skin_export_copy">Copy code</string>
+    <string name="skin_export_file">Save as file</string>
+    <string name="skin_copied">Share code copied</string>
+    <string name="skin_exported">Skin saved to the file</string>
+    <string name="skin_export_failed">Could not write the file: %1$s</string>
+    <string name="skin_import_paste">Paste share code</string>
+    <string name="skin_import_file">Choose file</string>
+    <string name="skin_import_code_hint">EXSKIN1:…</string>
+    <string name="skin_imported">Imported and applied “%1$s”</string>
+    <string name="skin_import_failed">Import failed: %1$s</string>
+    <string name="skin_error_too_many">You can keep at most %1$d skins. Delete one first.</string>
+    <string name="skin_error_too_large">The skin is too large (share codes up to 8192 characters, files up to 64 KB).</string>
+    <string name="skin_error_prefix">This is not a skin share code (it must start with EXSKIN1:).</string>
+    <string name="skin_error_format">The skin data is damaged or not in the skin format.</string>
+    <string name="skin_error_version">This skin needs a newer version of the app (skin format %1$d).</string>
+    <string name="skin_error_field">The skin has an invalid value for “%1$s”.</string>
+    <string name="skin_dynamic_needs_12">Wallpaper colors need Android 12; the default colors are used.</string>
+    <string name="skin_seed_needs_12">Before Android 12 the closest preset color theme is used.</string>
+</resources>

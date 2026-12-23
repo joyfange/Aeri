@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Round 31: 皮肤 (ui/appearance/Skin.kt, SkinManager.kt, ui/SkinGalleryFragment.kt) -->
+<resources>
+    <string name="skin_title">皮肤</string>
+    <string name="skin_custom">自定义</string>
+    <string name="skin_entry_desc">内置与保存的外观，分享码</string>
+    <string name="skin_builtin_minimal">极简白</string>
+    <string name="skin_builtin_amoled">深邃黑</string>
+    <string name="skin_builtin_glass">液态玻璃</string>
+    <string name="skin_builtin_cyber">赛博霓虹</string>
+    <string name="skin_builtin_paper">纸感米白</string>
+    <string name="skin_builtin_forest">森系绿</string>
+    <string name="skin_builtin_lava">熔岩</string>
+    <string name="skin_builtin_dynamic">壁纸取色</string>
+    <string name="skin_current_look">当前外观：%1$s</string>
+    <string name="skin_current_custom_hint">改动任一外观设置后，当前外观会变为「自定义」。</string>
+    <string name="skin_section_builtin">内置皮肤</string>
+    <string name="skin_section_mine">我的皮肤</string>
+    <string name="skin_mine_empty">还没有保存的皮肤。</string>
+    <string name="skin_save_current">保存当前外观为皮肤</string>
+    <string name="skin_save_current_short">保存当前</string>
+    <string name="skin_import">导入皮肤</string>
+    <string name="skin_name_title">皮肤名称</string>
+    <string name="skin_default_name">我的皮肤 %1$d</string>
+    <string name="skin_imported_name">导入的皮肤</string>
+    <string name="skin_saved">已保存「%1$s」</string>
+    <string name="skin_action_apply">应用</string>
+    <string name="skin_action_rename">重命名</string>
+    <string name="skin_action_export">导出分享码</string>
+    <string name="skin_action_delete">删除</string>
+    <string name="skin_delete_confirm">删除皮肤「%1$s」？当前外观不会改变。</string>
+    <string name="skin_export_title">导出「%1$s」</string>
+    <string name="skin_export_copy">复制分享码</string>
+    <string name="skin_export_file">保存为文件</string>
+    <string name="skin_copied">分享码已复制</string>
+    <string name="skin_exported">皮肤已保存到文件</string>
+    <string name="skin_export_failed">无法写入文件：%1$s</string>
+    <string name="skin_import_paste">粘贴分享码</string>
+    <string name="skin_import_file">选择文件</string>
+    <string name="skin_import_code_hint">EXSKIN1:…</string>
+    <string name="skin_imported">已导入并应用「%1$s」</string>
+    <string name="skin_import_failed">导入失败：%1$s</string>
+    <string name="skin_error_too_many">最多保存 %1$d 个皮肤，请先删除一个。</string>
+    <string name="skin_error_too_large">皮肤数据过大（分享码最多 8192 个字符，文件最多 64 KB）。</string>
+    <string name="skin_error_prefix">这不是皮肤分享码（应以 EXSKIN1: 开头）。</string>
+    <string name="skin_error_format">皮肤数据已损坏或格式不对。</string>
+    <string name="skin_error_version">这个皮肤需要更新版本的应用（皮肤格式 %1$d）。</string>
+    <string name="skin_error_field">皮肤里「%1$s」的值不合法。</string>
+    <string name="skin_dynamic_needs_12">壁纸取色需要 Android 12，当前使用默认配色。</string>
+    <string name="skin_seed_needs_12">Android 12 以下使用最接近的预设配色。</string>
+</resources>
