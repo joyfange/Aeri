@@ -62,4 +62,24 @@
     <string name="skin_code_no_image">Share codes do not carry the background image. Use “Save as file” to include it.</string>
     <string name="skin_exists">“%1$s” is already here, applied it.</string>
     <string name="skin_image_error_format">This image format is not supported. Please use JPG, PNG or WebP.</string>
+    <string name="skin_match_title">Match the image</string>
+    <string name="skin_match_colors">Color from the image</string>
+    <string name="skin_match_style">Palette</string>
+    <string name="skin_match_style_fidelity">True to the image</string>
+    <string name="skin_match_style_tonal">Soft</string>
+    <string name="skin_match_night">Light or dark</string>
+    <string name="skin_match_night_follow">System</string>
+    <string name="skin_match_night_light">Light</string>
+    <string name="skin_match_night_dark">Dark</string>
+    <string name="skin_match_dim">Scrim %1$d%%</string>
+    <string name="skin_match_focus">Focus point</string>
+    <string name="skin_match_hint" formatted="false">Applying also sets card opacity to 92%. Everything can be changed later.</string>
+    <string name="skin_match_apply">Apply match</string>
+    <string name="skin_match_image_only">Image only</string>
+    <string name="skin_match_applied">Applied. You can save this look as a skin on the Skins page.</string>
+    <string name="skin_background_image_adjust">Adjust the match</string>
+    <string name="skin_background_dim">Background scrim</string>
+    <string name="skin_background_dim_auto">Automatic, now %1$d%%</string>
+    <string name="skin_background_dim_desc">%1$d%% of the surface color over the image</string>
+    <string name="skin_background_dim_dialog_desc">How much surface color covers the background image: higher keeps text clearer, lower shows more of the image.</string>
 </resources>

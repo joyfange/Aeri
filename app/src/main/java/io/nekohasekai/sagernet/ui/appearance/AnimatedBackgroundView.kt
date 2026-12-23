@@ -75,7 +75,16 @@ class AnimatedBackgroundView(
     private val parallax: Boolean,
     /** round 32: a still background image (center crop), shown instead of an animated background */
     private val image: Bitmap? = null,
+    /** round 33: percent of surface color over the image */
+    private val imageDim: Int = 0,
+    /** round 33: the focus point of the image, percent */
+    private val focusX: Int = 50,
+    private val focusY: Int = 50,
 ) : View(context), SensorEventListener {
+
+    private val surfaceColor = context.getColorAttr(com.google.android.material.R.attr.colorSurface)
+    /** round 33: the scrim over the image, its alpha changing with [quiet] (Round 33 task 4) */
+    private val dimPaint = Paint().apply { color = surfaceColor }
 
     private val renderer: BackgroundRenderer? = if (image != null) null else
         Backgrounds.create(type, BackgroundPalette.of(context), resources.displayMetrics.density)
@@ -190,7 +199,12 @@ class AnimatedBackgroundView(
         super.onDraw(canvas)
         if (image != null) {
             if (!image.isRecycled && width > 0 && height > 0) {
-                canvas.drawBitmap(image, SkinImages.coverMatrix(image, width.toFloat(), height.toFloat()), imagePaint)
+                canvas.drawBitmap(image, SkinImages.coverMatrix(image, width.toFloat(), height.toFloat(), focusX, focusY), imagePaint)
+                val dim = imageDim.coerceIn(0, 100)
+                if (dim > 0) {
+                    dimPaint.alpha = (dim * 255 + 50) / 100
+                    canvas.drawPaint(dimPaint)
+                }
             }
             return
         }

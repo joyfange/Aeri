@@ -338,15 +338,42 @@ object SkinImages {
         }
     }
 
-    /** [bitmap] scaled to cover [width] x [height] (center crop), for drawing */
-    fun coverMatrix(bitmap: Bitmap, width: Float, height: Float): Matrix {
+    /**
+     * [bitmap] scaled to cover [width] x [height]; Round 33: cropped around the focus point
+     * ([focusX], [focusY] in percent of the image, 50/50 = center crop), for drawing
+     */
+    fun coverMatrix(bitmap: Bitmap, width: Float, height: Float, focusX: Int = 50, focusY: Int = 50): Matrix {
         val scale = max(width / bitmap.width, height / bitmap.height)
+        val fx = focusX.coerceIn(0, 100) / 100f
+        val fy = focusY.coerceIn(0, 100) / 100f
         return Matrix().apply {
             setScale(scale, scale)
             postTranslate(
-                ((width - bitmap.width * scale) / 2f).roundToInt().toFloat(),
-                ((height - bitmap.height * scale) / 2f).roundToInt().toFloat(),
+                ((width - bitmap.width * scale) * fx).roundToInt().toFloat(),
+                ((height - bitmap.height * scale) * fy).roundToInt().toFloat(),
             )
+        }
+    }
+
+    /** Round 33: what the match panel proposes from an image */
+    class Analysis(val colors: List<Int>, val luminance: Double) {
+        val bright get() = luminance >= 0.5
+    }
+
+    /** the seed color candidates (best first) and the mean relative luminance of an image */
+    fun analyze(hash: String): Analysis? {
+        val bitmap = decode(hash, 256) ?: return null
+        return try {
+            val pixels = IntArray(bitmap.width * bitmap.height)
+            bitmap.getPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
+            var sum = 0.0
+            for (pixel in pixels) sum += androidx.core.graphics.ColorUtils.calculateLuminance(pixel or 0xFF000000.toInt())
+            Analysis(ColorExtraction.fromPixels(pixels, 3), if (pixels.isEmpty()) 0.5 else sum / pixels.size)
+        } catch (e: Exception) {
+            Logs.w(e)
+            null
+        } finally {
+            bitmap.recycle()
         }
     }
 

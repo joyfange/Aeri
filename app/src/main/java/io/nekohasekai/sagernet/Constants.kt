@@ -57,6 +57,10 @@ object Key {
     const val UI_PAGE_SKINS = "uiPageSkins"
     // round 32: hash of the background image (ui/appearance/SkinImages.kt), "" = none
     const val UI_BACKGROUND_IMAGE = "uiBackgroundImage"
+    // round 33: the scrim over the background image (-1 = by night mode) and its focus point
+    const val UI_BACKGROUND_DIM = "uiBackgroundDim"
+    const val UI_BACKGROUND_FOCUS_X = "uiBackgroundFocusX"
+    const val UI_BACKGROUND_FOCUS_Y = "uiBackgroundFocusY"
     const val APP_LANGUAGE = "appLanguage"
     const val SERVICE_MODE = "serviceMode"
     const val MODE_VPN = "vpn"

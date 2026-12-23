@@ -300,6 +300,15 @@ object Appearance {
      */
     fun backgroundImage(): String? = DataStore.uiBackgroundImage.takeIf { it.isNotEmpty() && SkinImages.exists(it) }
 
+    const val BACKGROUND_DIM_AUTO = -1
+    const val BACKGROUND_DIM_MAX = 80
+    const val BACKGROUND_DIM_LIGHT = 25
+    const val BACKGROUND_DIM_DARK = 35
+
+    /** Round 33: the scrim over a background image in percent; -1 (auto) = 25 light, 35 dark */
+    fun backgroundDim(value: Int, dark: Boolean): Int =
+        if (value < 0) (if (dark) BACKGROUND_DIM_DARK else BACKGROUND_DIM_LIGHT) else value.coerceIn(0, BACKGROUND_DIM_MAX)
+
     /** something is drawn behind the screens (an image or an animated background) */
     fun hasBackground() = backgroundImage() != null || backgroundType != BackgroundType.NONE
 

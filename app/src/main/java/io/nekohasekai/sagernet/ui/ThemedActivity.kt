@@ -240,7 +240,15 @@ abstract class ThemedActivity : AppCompatActivity {
             val image = Appearance.backgroundImage()?.let { SkinImages.backgroundBitmap(it) }
             val background = if (image != null) Appearance.BackgroundType.NONE else Appearance.activeBackground()
             if (image == null && background == Appearance.BackgroundType.NONE) return
-            val view = AnimatedBackgroundView(this, background, DataStore.uiBackgroundParallax, image)
+            val night = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+                android.content.res.Configuration.UI_MODE_NIGHT_YES
+            val view = AnimatedBackgroundView(
+                this, background, DataStore.uiBackgroundParallax, image,
+                // round 33: the scrim and focus point of the background image
+                imageDim = Appearance.backgroundDim(DataStore.uiBackgroundDim, night),
+                focusX = DataStore.uiBackgroundFocusX,
+                focusY = DataStore.uiBackgroundFocusY,
+            )
             content.addView(
                 view, 0,
                 FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)

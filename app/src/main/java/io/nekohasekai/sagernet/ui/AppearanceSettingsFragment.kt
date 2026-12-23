@@ -43,6 +43,7 @@ import io.nekohasekai.sagernet.ktx.onMainDispatcher
 import io.nekohasekai.sagernet.ktx.runOnDefaultDispatcher
 import io.nekohasekai.sagernet.ui.appearance.Appearance
 import io.nekohasekai.sagernet.ui.appearance.AppearanceDialogs
+import io.nekohasekai.sagernet.ui.appearance.BackgroundMatch
 import io.nekohasekai.sagernet.ui.appearance.ColorExtraction
 import io.nekohasekai.sagernet.ui.appearance.SkinImportException
 import io.nekohasekai.sagernet.ui.appearance.SkinImages
@@ -141,11 +142,14 @@ class AppearanceSettingsFragment : PreferenceFragmentCompat() {
         Toast.makeText(context, R.string.ui_reading_image, Toast.LENGTH_SHORT).show()
         runOnDefaultDispatcher {
             val result = runCatching { SkinImages.importPicked(app, uri) }
+            // round 33: what goes with the image, worked out before the panel opens
+            val analysis = result.getOrNull()?.let { hash ->
+                SkinImages.thumbnail(hash)
+                SkinImages.analyze(hash)
+            }
             onMainDispatcher {
                 result.onSuccess { hash ->
-                    DataStore.uiBackgroundImage = hash
-                    SkinImages.collectGarbage(SkinManager.listUserSkins())
-                    if (isAdded) recreateActivity()
+                    if (isAdded) showMatch(hash, analysis, imageOnly = true) else SkinImages.collectGarbage(SkinManager.listUserSkins())
                 }.onFailure { e ->
                     Logs.w(e)
                     val message = (e as? SkinImportException)?.message(app) ?: app.getString(R.string.ui_failed_read_image)
@@ -153,6 +157,39 @@ class AppearanceSettingsFragment : PreferenceFragmentCompat() {
                 }
             }
         }
+    }
+
+    /**
+     * Round 33: the match panel for a background image: 应用搭配 writes the proposed look, 只换背景图
+     * only the image ([imageOnly], after a pick), cancel drops a picked image that is not used.
+     */
+    private fun showMatch(hash: String, analysis: SkinImages.Analysis?, imageOnly: Boolean) {
+        val context = requireContext()
+        val initial = if (imageOnly) BackgroundMatch.propose(context, analysis) else BackgroundMatch.Choice(
+            seed = DataStore.uiCustomColor.takeIf { it != 0 } ?: BackgroundMatch.propose(context, analysis).seed,
+            style = Appearance.paletteStyle,
+            night = DataStore.nightTheme,
+            dim = Appearance.backgroundDim(DataStore.uiBackgroundDim, Theme.usingNightMode()),
+            focusX = DataStore.uiBackgroundFocusX,
+            focusY = DataStore.uiBackgroundFocusY,
+        )
+        BackgroundMatch.show(
+            context, hash, analysis, initial,
+            onApply = { choice ->
+                BackgroundMatch.apply(hash, choice)
+                SkinImages.collectGarbage(SkinManager.listUserSkins())
+                Toast.makeText(context, R.string.skin_match_applied, Toast.LENGTH_LONG).show()
+                if (isAdded) recreateActivity()
+            },
+            onImageOnly = if (!imageOnly) null else {
+                {
+                    DataStore.uiBackgroundImage = hash
+                    SkinImages.collectGarbage(SkinManager.listUserSkins())
+                    if (isAdded) recreateActivity()
+                }
+            },
+            onCancel = { SkinImages.collectGarbage(SkinManager.listUserSkins()) },
+        )
     }
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
@@ -274,9 +311,19 @@ class AppearanceSettingsFragment : PreferenceFragmentCompat() {
                 MaterialAlertDialogBuilder(requireContext())
                     .setTitle(R.string.skin_background_image)
                     .setItems(
-                        arrayOf(getString(R.string.skin_background_image_change), getString(R.string.skin_background_image_remove))
+                        arrayOf(
+                            getString(R.string.skin_background_image_adjust),
+                            getString(R.string.skin_background_image_change),
+                            getString(R.string.skin_background_image_remove),
+                        )
                     ) { _, which ->
                         if (which == 0) {
+                            // round 33: the match panel for the image already set
+                            runOnDefaultDispatcher {
+                                val analysis = SkinImages.analyze(image)
+                                onMainDispatcher { if (isAdded) showMatch(image, analysis, imageOnly = false) }
+                            }
+                        } else if (which == 1) {
                             pickBackground.launch("image/*")
                         } else {
                             DataStore.uiBackgroundImage = ""
@@ -286,6 +333,23 @@ class AppearanceSettingsFragment : PreferenceFragmentCompat() {
                     }
                     .setNegativeButton(R.string.ui_cancel, null)
                     .show()
+            }
+            true
+        }
+        // round 33: the scrim over the image
+        val backgroundDim = findPreference<Preference>(Key.UI_BACKGROUND_DIM)!!
+        backgroundDim.isVisible = image != null
+        val dimNow = Appearance.backgroundDim(DataStore.uiBackgroundDim, Theme.usingNightMode())
+        backgroundDim.summary = if (DataStore.uiBackgroundDim < 0) {
+            getString(R.string.skin_background_dim_auto, dimNow)
+        } else getString(R.string.skin_background_dim_desc, dimNow)
+        backgroundDim.setOnPreferenceClickListener {
+            AppearanceDialogs.showScaleDialog(
+                requireContext(), R.drawable.ic_round_layers, R.string.skin_background_dim,
+                R.string.skin_background_dim_dialog_desc, dimNow, 0, Appearance.BACKGROUND_DIM_MAX,
+            ) {
+                DataStore.uiBackgroundDim = it
+                recreateActivity()
             }
             true
         }

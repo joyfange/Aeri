@@ -337,7 +337,15 @@ class SkinPreviewView @JvmOverloads constructor(
                 val fw = (width * scale).toInt().coerceAtLeast(1)
                 val fh = (height * scale).toInt().coerceAtLeast(1)
                 Bitmap.createBitmap(fw, fh, Bitmap.Config.RGB_565).also { bitmap ->
-                    Canvas(bitmap).drawBitmap(image, SkinImages.coverMatrix(image, fw.toFloat(), fh.toFloat()), framePaint)
+                    val canvas = Canvas(bitmap)
+                    canvas.drawBitmap(
+                        image,
+                        SkinImages.coverMatrix(image, fw.toFloat(), fh.toFloat(), skin.backgroundFocusX, skin.backgroundFocusY),
+                        framePaint,
+                    )
+                    // round 33: the scrim, as the app draws it
+                    val dim = Appearance.backgroundDim(skin.backgroundDim, colors.dark)
+                    if (dim > 0) canvas.drawColor(ColorUtils.setAlphaComponent(colors.surface, (dim * 255 + 50) / 100))
                 }
             } catch (e: Throwable) {
                 Logs.w(e)

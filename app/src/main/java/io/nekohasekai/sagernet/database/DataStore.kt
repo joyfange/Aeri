@@ -167,6 +167,11 @@ object DataStore : OnPreferenceDataStoreChangeListener {
     var uiCurrentSkinId by configurationStore.string(Key.UI_CURRENT_SKIN_ID) { "" }
     /** round 32: hash of the background image shown instead of the animated background, "" = none */
     var uiBackgroundImage by configurationStore.string(Key.UI_BACKGROUND_IMAGE) { "" }
+    /** round 33: percent of surface color over the background image, 0..80; -1 = 25 light / 35 dark */
+    var uiBackgroundDim by configurationStore.int(Key.UI_BACKGROUND_DIM) { -1 }
+    /** round 33: the point of the background image kept in view when it is cropped, percent */
+    var uiBackgroundFocusX by configurationStore.int(Key.UI_BACKGROUND_FOCUS_X) { 50 }
+    var uiBackgroundFocusY by configurationStore.int(Key.UI_BACKGROUND_FOCUS_Y) { 50 }
     var serviceMode by configurationStore.string(Key.SERVICE_MODE) { Key.MODE_VPN }
 
     var domainStrategy by configurationStore.string(Key.DOMAIN_STRATEGY) { "AsIs" }

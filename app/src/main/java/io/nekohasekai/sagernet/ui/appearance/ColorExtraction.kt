@@ -55,6 +55,13 @@ object ColorExtraction {
         val pixels = IntArray(bitmap.width * bitmap.height)
         bitmap.getPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
         bitmap.recycle()
+        return fromPixels(pixels, maxColors)
+    }
+
+    /** Round 33: the seed colors of already decoded pixels (QuantizerCelebi + Score) */
+    @SuppressLint("RestrictedApi")
+    fun fromPixels(pixels: IntArray, maxColors: Int): List<Int> {
+        if (pixels.isEmpty()) return emptyList()
         val quantized = QuantizerCelebi.quantize(pixels, 128)
         return Score.score(quantized, maxColors).distinct()
     }

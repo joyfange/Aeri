@@ -85,6 +85,9 @@ object SkinManager {
         cardOpacity = Appearance.cardOpacityPercent,
         seasonalThemes = DataStore.uiSeasonalThemes,
         backgroundImage = Appearance.backgroundImage() ?: "",
+        backgroundDim = DataStore.uiBackgroundDim.let { if (it < 0) Appearance.BACKGROUND_DIM_AUTO else it.coerceAtMost(Appearance.BACKGROUND_DIM_MAX) },
+        backgroundFocusX = DataStore.uiBackgroundFocusX.coerceIn(0, 100),
+        backgroundFocusY = DataStore.uiBackgroundFocusY.coerceIn(0, 100),
     )
 
     /**
@@ -116,6 +119,9 @@ object SkinManager {
         DataStore.uiCardOpacity = skin.cardOpacity.coerceIn(Appearance.CARD_OPACITY_MIN, Appearance.CARD_OPACITY_MAX)
         DataStore.uiSeasonalThemes = skin.seasonalThemes
         DataStore.uiBackgroundImage = skin.backgroundImage.takeIf { SkinImages.exists(it) } ?: ""
+        DataStore.uiBackgroundDim = skin.backgroundDim
+        DataStore.uiBackgroundFocusX = skin.backgroundFocusX
+        DataStore.uiBackgroundFocusY = skin.backgroundFocusY
     }
 
     /** the skin applied last, while the settings still match it; null = 自定义 */
@@ -384,6 +390,12 @@ object SkinManager {
             seasonalThemes = boolean("seasonalThemes", true),
             // an image comes only with a package or a stored skin, never from a hash in a share code
             backgroundImage = if (keepImage) string("backgroundImage", "").takeIf { SkinImages.isHash(it) } ?: "" else "",
+            // round 33: missing in older skins and share codes -> the defaults
+            backgroundDim = int("backgroundDim", Appearance.BACKGROUND_DIM_AUTO).let {
+                if (it < 0) Appearance.BACKGROUND_DIM_AUTO else it.coerceAtMost(Appearance.BACKGROUND_DIM_MAX)
+            },
+            backgroundFocusX = int("backgroundFocusX", 50).coerceIn(0, 100),
+            backgroundFocusY = int("backgroundFocusY", 50).coerceIn(0, 100),
         )
     }
 
