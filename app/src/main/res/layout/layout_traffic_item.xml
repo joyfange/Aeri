@@ -1,32 +1,45 @@
 <?xml version="1.0" encoding="utf-8"?>
-
+<!-- Round 37: a compact app row of 流量 (was a tall card with 18sp text and two stat lines): 18dp
+     corners, 12dp inside, a 36dp icon, the app in 15sp with its package in 11sp, a 40dp ⋮; under them
+     one line with TCP / UDP at the start and ↑ / ↓ at the end (11sp, tabular numbers). -->
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/content"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_margin="4dp"
+    android:layout_marginStart="16dp"
+    android:layout_marginLeft="16dp"
+    android:layout_marginTop="5dp"
+    android:layout_marginEnd="16dp"
+    android:layout_marginRight="16dp"
+    android:layout_marginBottom="5dp"
     android:clickable="true"
-    android:focusable="true">
+    android:focusable="true"
+    app:cardCornerRadius="18dp"
+    app:cardElevation="0dp">
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:orientation="vertical">
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="12dp"
+        android:paddingLeft="12dp"
+        android:paddingTop="10dp"
+        android:paddingEnd="4dp"
+        android:paddingRight="4dp"
+        android:paddingBottom="10dp">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="4dp"
             android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:padding="12dp">
+            android:orientation="horizontal">
 
             <ImageView
                 android:id="@+id/icon"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
                 android:importantForAccessibility="no"
                 android:scaleType="fitCenter"
                 tools:src="@android:drawable/sym_def_app_icon" />
@@ -34,69 +47,63 @@
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="16dp"
-                android:layout_marginTop="4dp"
-                android:layout_marginEnd="8dp"
-                android:layout_marginBottom="4dp"
+                android:layout_marginStart="12dp"
+                android:layout_marginLeft="12dp"
                 android:layout_weight="1"
                 android:orientation="vertical">
 
                 <TextView
                     android:id="@+id/label"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:ellipsize="end"
-                    android:textColor="?android:attr/textColorSecondary"
-                    android:textSize="18sp"
+                    android:fontFamily="sans-serif-medium"
+                    android:maxLines="1"
+                    android:textColor="?attr/colorOnSurface"
+                    android:textSize="15sp"
                     tools:text="Package label" />
 
                 <TextView
                     android:id="@+id/desc"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:breakStrategy="high_quality"
                     android:ellipsize="end"
-                    android:textColor="?android:attr/textColorTertiary"
-                    android:textSize="12sp"
+                    android:maxLines="1"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textSize="11sp"
                     tools:text="com.package.name (10000)" />
-
             </LinearLayout>
 
-            <LinearLayout
+            <FrameLayout
                 android:id="@+id/menu"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="top"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/more"
                 android:focusable="true">
 
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:padding="12dp">
-
-                    <androidx.appcompat.widget.AppCompatImageView
-                        android:id="@+id/menuIcon"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        app:srcCompat="@drawable/ic_baseline_more_vert_24" />
-                </LinearLayout>
-
-            </LinearLayout>
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:id="@+id/menuIcon"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:layout_gravity="center"
+                    app:srcCompat="@drawable/ic_baseline_more_vert_24"
+                    app:tint="?attr/colorOnSurfaceVariant" />
+            </FrameLayout>
         </LinearLayout>
 
         <TextView
             android:id="@+id/route_summary"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:layout_marginEnd="8dp"
+            android:layout_marginRight="8dp"
             android:ellipsize="end"
-            android:maxLines="2"
-            android:paddingStart="12dp"
-            android:paddingEnd="12dp"
-            android:paddingBottom="6dp"
-            android:textAppearance="?android:attr/textAppearanceSmall"
-            android:textColor="?colorAccent"
+            android:maxLines="1"
+            android:textColor="?attr/colorPrimary"
             android:textDirection="locale"
+            android:textSize="11sp"
             android:visibility="gone"
             tools:text="Proxy · Node / Direct"
             tools:visibility="visible" />
@@ -104,63 +111,59 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:paddingStart="12dp"
-            android:paddingEnd="8dp"
-            android:paddingBottom="4dp">
+            android:layout_marginTop="6dp"
+            android:layout_marginEnd="8dp"
+            android:layout_marginRight="8dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
             <TextView
                 android:id="@+id/tcp_connections"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:textAppearance="?android:attr/textAppearanceSmall"
-                android:textColor="?android:attr/textColorSecondary"
-                android:textDirection="locale"
-                tools:text="1 TCP connection" />
-
-            <TextView
-                android:id="@+id/traffic_uplink"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:textAppearance="?android:attr/textAppearanceSmall"
-                android:textColor="?android:attr/textColorSecondary"
+                android:maxLines="1"
+                android:textColor="?attr/colorOnSurfaceVariant"
                 android:textDirection="locale"
-                tools:text="@string/traffic_uplink" />
-
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:paddingStart="12dp"
-            android:paddingEnd="8dp"
-            android:paddingBottom="12dp">
+                android:textSize="11sp"
+                tools:text="1 TCP" />
 
             <TextView
                 android:id="@+id/udp_connections"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:layout_marginLeft="10dp"
                 android:layout_weight="1"
-                android:textAppearance="?android:attr/textAppearanceSmall"
-                android:textColor="?android:attr/textColorSecondary"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="?attr/colorOnSurfaceVariant"
                 android:textDirection="locale"
-                tools:text="1 UDP connection" />
+                android:textSize="11sp"
+                tools:text="1 UDP" />
+
+            <TextView
+                android:id="@+id/traffic_uplink"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFeatureSettings="tnum"
+                android:maxLines="1"
+                android:textColor="?attr/colorOnSurface"
+                android:textDirection="locale"
+                android:textSize="11sp"
+                tools:text="1 MB | 2 KB/s ↑" />
 
             <TextView
                 android:id="@+id/traffic_downlink"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:textAppearance="?android:attr/textAppearanceSmall"
-                android:textColor="?android:attr/textColorSecondary"
+                android:layout_marginStart="10dp"
+                android:layout_marginLeft="10dp"
+                android:fontFeatureSettings="tnum"
+                android:maxLines="1"
+                android:textColor="?attr/colorOnSurface"
                 android:textDirection="locale"
-                tools:text="@string/traffic_downlink" />
-
+                android:textSize="11sp"
+                tools:text="9 MB | 20 KB/s ↓" />
         </LinearLayout>
-
     </LinearLayout>
-
 </com.google.android.material.card.MaterialCardView>

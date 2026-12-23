@@ -2095,12 +2095,6 @@ class ConfigurationFragment @JvmOverloads constructor(
                         cornerRadius = 9 * chip.resources.displayMetrics.density
                         setColor(colors.selectedOutline)
                     }
-                    if (columns > 1) {
-                        val clear = if (isStarted) {
-                            (chip.paint.measureText(chip.text.toString()) + chip.paddingLeft + chip.paddingRight).toInt() + dp2px(6)
-                        } else 0
-                        profileName.setPaddingRelative(0, 0, clear, 0)
-                    }
                 }
                 if (columns > 1) profileCheck?.isVisible = false
                 profileName.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL),
@@ -2159,6 +2153,20 @@ class ConfigurationFragment @JvmOverloads constructor(
             /** Round 35: protocol · transport · port (VLESS · REALITY · 443) */
             private fun detailLine(proxyEntity: ProxyEntity): String {
                 val bean = proxyEntity.requireBean()
+                // round 37: a load balancer says what it balances (it showed only its type and dashes)
+                if (bean is io.nekohasekai.sagernet.fmt.internal.BalancerBean) {
+                    val parts = arrayListOf(proxyEntity.displayType())
+                    bean.strategy?.takeIf { it.isNotBlank() }?.let { parts.add(it) }
+                    if (bean.type == io.nekohasekai.sagernet.fmt.internal.BalancerBean.TYPE_GROUP) {
+                        parts.add(view.context.getString(R.string.balancer_by_group))
+                    } else {
+                        parts.add(view.context.getString(R.string.nodes_count, bean.proxies?.size ?: 0))
+                    }
+                    return parts.joinToString(" · ")
+                }
+                if (bean is io.nekohasekai.sagernet.fmt.internal.ChainBean) {
+                    return proxyEntity.displayType() + " · " + view.context.getString(R.string.nodes_count, bean.proxies?.size ?: 0)
+                }
                 val parts = arrayListOf(proxyEntity.displayType())
                 if (bean is io.nekohasekai.sagernet.fmt.v2ray.StandardV2RayBean) {
                     when {
@@ -2194,7 +2202,11 @@ class ConfigurationFragment @JvmOverloads constructor(
                 showAddress(proxyEntity)
 
                 when {
-                    proxyEntity.status <= 0 -> profileStatus.text = "—"
+                    // round 37: 未测 in words instead of a dash (read as a stray line on the cards)
+                    proxyEntity.status <= 0 -> {
+                        profileStatus.setText(R.string.latency_untested)
+                        profileStatus.setTextColor(view.context.getColorAttr(com.google.android.material.R.attr.colorOnSurfaceVariant))
+                    }
                     proxyEntity.status == 1 -> {
                         // round 36: the number in 17sp, a small "ms"
                         profileStatus.text = android.text.SpannableString("${proxyEntity.ping} ms").apply {
@@ -2205,7 +2217,9 @@ class ConfigurationFragment @JvmOverloads constructor(
                         )
                     }
                     proxyEntity.status == 2 -> {
-                        profileStatus.text = proxyEntity.error
+                        // round 37: a short 错误 on the card, the message in the tooltip
+                        profileStatus.setText(R.string.latency_error)
+                        androidx.appcompat.widget.TooltipCompat.setTooltipText(profileStatus, proxyEntity.error)
                         profileStatus.setTextColor(requireContext().getColour(R.color.material_red_500))
                     }
                     proxyEntity.status == 3 -> {
@@ -2316,7 +2330,8 @@ class ConfigurationFragment @JvmOverloads constructor(
                 trafficDown.isVisible = false
                 // round 36: the total under the latency, with its unit (⇅ 14.5 GB), only when there is some
                 trafficText.text = if (tx + rx == 0L) "" else "⇅ " + FormatFileSizeCompat.formatFileSize(view.context, tx + rx, useIECUnit)
-                trafficText.isVisible = false // 完整方案: the cards show no traffic
+                // round 37: the traffic is back on every card (asked for after the 完整方案 build)
+                trafficText.isVisible = tx + rx != 0L
                 trafficBlock.isGone = true
             }
 
@@ -2331,7 +2346,7 @@ class ConfigurationFragment @JvmOverloads constructor(
                 trafficBlock.isGone = true
                 profileType.text = if (address.isEmpty()) detailLine(proxyEntity) else proxyEntity.displayType() + " · " + address
                 // 完整方案: the grid's 16dp line is protocol · port
-                if (columns > 1 && address.isEmpty()) {
+                if (columns > 1 && address.isEmpty() && proxyEntity.requireBean() !is io.nekohasekai.sagernet.fmt.internal.InternalBean) {
                     val port = proxyEntity.requireBean().serverPort?.takeIf { it > 0 }
                     profileType.text = if (port == null) proxyEntity.displayType() else proxyEntity.displayType() + " · " + port
                 }

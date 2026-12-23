@@ -133,7 +133,8 @@ class StatsBar @JvmOverloads constructor(
     fun slideIn() = dockBehavior.slideIn(this)
 
     /** Move the dock out of the way (e.g. the end of a list is reached). */
-    fun slideOut() = dockBehavior.slideOut(this)
+    @Suppress("unused")
+    fun slideOut() = Unit // round 37: the connect bar is fixed (it slid away at the list end)
 
     private fun animateColors(background: Int, text: Int, subText: Int) {
         colorAnimator?.cancel()

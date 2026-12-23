@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 完整方案: a node card of the grid, fixed 104dp (a row is always equal), 18dp corners, 14dp
+<!-- Round 37: 110dp: a 16dp row for 使用中 above the name, the name 40dp (two lines at 1.15), the
+     protocol 16dp, the bottom row 22dp with the latency, the signal bars and the traffic at the end.
+     完整方案: a node card of the grid, fixed 104dp (a row is always equal), 18dp corners, 14dp
      inside at the sides and 10dp at top and bottom, three fixed zones with no empty half: the name
      44dp (15sp semibold, up to two lines, 1.3 line height, balanced breaks, shrinking to 14sp before
      it is cut), the protocol line 16dp (11sp, protocol · port), the bottom row 24dp (the latency in
@@ -11,7 +13,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/content"
     android:layout_width="match_parent"
-    android:layout_height="104dp"
+    android:layout_height="110dp"
     android:layout_marginTop="5dp"
     android:layout_marginBottom="5dp"
     android:clickable="true"
@@ -30,35 +32,59 @@
             android:layout_height="match_parent"
             android:focusable="true"
             android:orientation="vertical"
-            android:paddingStart="14dp"
-            android:paddingLeft="14dp"
-            android:paddingTop="10dp"
-            android:paddingEnd="14dp"
-            android:paddingRight="14dp"
-            android:paddingBottom="10dp">
+            android:paddingStart="12dp"
+            android:paddingLeft="12dp"
+            android:paddingTop="8dp"
+            android:paddingEnd="12dp"
+            android:paddingRight="12dp"
+            android:paddingBottom="8dp">
+
+            <!-- Round 37: 使用中 on its own 16dp row above the name (it pushed the name onto a
+                 second line next to it) -->
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="16dp">
+
+                <TextView
+                    android:id="@+id/profile_in_use"
+                    android:layout_gravity="center_vertical|start"
+                    android:layout_width="wrap_content"
+                    android:layout_height="16dp"
+                    android:gravity="center"
+                    android:maxLines="1"
+                    android:paddingStart="7dp"
+                    android:paddingLeft="7dp"
+                    android:paddingEnd="7dp"
+                    android:paddingRight="7dp"
+                    android:text="@string/node_in_use"
+                    android:textColor="?attr/colorOnPrimary"
+                    android:textSize="10sp"
+                    android:visibility="gone"
+                    tools:visibility="visible" />
+            </FrameLayout>
 
             <LinearLayout
                 android:id="@+id/container"
                 android:layout_width="match_parent"
-                android:layout_height="60dp"
+                android:layout_height="56dp"
                 android:orientation="vertical">
 
                 <TextView
                     android:id="@+id/profile_name"
                     android:layout_width="match_parent"
-                    android:layout_height="44dp"
+                    android:layout_height="40dp"
                     android:breakStrategy="balanced"
                     android:ellipsize="end"
                     android:fontFamily="sans-serif-medium"
                     android:gravity="center_vertical|start"
                     android:hyphenationFrequency="none"
                     android:includeFontPadding="false"
-                    android:lineSpacingMultiplier="1.3"
+                    android:lineSpacingMultiplier="1.15"
                     android:maxLines="2"
                     android:textColor="?attr/colorOnSurface"
                     android:textSize="15sp"
                     app:autoSizeMaxTextSize="15sp"
-                    app:autoSizeMinTextSize="14sp"
+                    app:autoSizeMinTextSize="13sp"
                     app:autoSizeStepGranularity="1sp"
                     app:autoSizeTextType="uniform"
                     tools:ignore="UnusedAttribute"
@@ -81,7 +107,7 @@
             <LinearLayout
                 android:id="@+id/latency_block"
                 android:layout_width="match_parent"
-                android:layout_height="24dp"
+                android:layout_height="22dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
@@ -114,28 +140,25 @@
                     android:visibility="gone"
                     app:indicatorSize="16dp"
                     app:trackThickness="2dp" />
+
+                <!-- round 37: the traffic back, at the end of the bottom row -->
+                <TextView
+                    android:id="@+id/traffic_text"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:layout_marginLeft="6dp"
+                    android:fontFeatureSettings="tnum"
+                    android:maxLines="1"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textSize="10sp"
+                    android:visibility="gone"
+                    tools:text="⇅ 14.5 GB"
+                    tools:visibility="visible" />
             </LinearLayout>
         </LinearLayout>
 
-        <TextView
-            android:id="@+id/profile_in_use"
-            android:layout_gravity="top|end"
-            android:layout_marginTop="8dp"
-            android:layout_marginEnd="8dp"
-            android:layout_marginRight="8dp"
-            android:layout_width="wrap_content"
-            android:layout_height="18dp"
-            android:gravity="center"
-            android:maxLines="1"
-            android:paddingStart="7dp"
-            android:paddingLeft="7dp"
-            android:paddingEnd="7dp"
-            android:paddingRight="7dp"
-            android:text="@string/node_in_use"
-            android:textColor="?attr/colorOnPrimary"
-            android:textSize="10sp"
-            android:visibility="gone"
-            tools:visibility="visible" />
+
     <!-- kept for the shared holder code -->
     <LinearLayout
         android:id="@+id/traffic_block"
@@ -145,11 +168,6 @@
 
         <TextView
             android:id="@+id/profile_address"
-            android:layout_width="0dp"
-            android:layout_height="0dp" />
-
-        <TextView
-            android:id="@+id/traffic_text"
             android:layout_width="0dp"
             android:layout_height="0dp" />
 

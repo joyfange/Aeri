@@ -128,7 +128,6 @@ class FloatingToolbar @JvmOverloads constructor(
      * opened an action's sub menu from the icon's start edge over the bar, so the + menu ran into the
      * screen's right edge, and nested sub menus opened against that edge.
      */
-    @SuppressLint("RestrictedApi")
     // 完整方案: the action icons at 22dp
     private val iconSize = (22 * density).toInt()
 
@@ -142,6 +141,7 @@ class FloatingToolbar @JvmOverloads constructor(
         overflowIcon?.let { if (it !is SizedDrawable) overflowIcon = SizedDrawable(it, iconSize) }
     }
 
+    @SuppressLint("RestrictedApi")
     private fun hookMenuButtons() {
         sizeMenuIcons()
         for (i in 0 until childCount) {
@@ -204,7 +204,10 @@ class FloatingToolbar @JvmOverloads constructor(
     private fun circle(canvas: Canvas, child: View, offsetX: Float = 0f) {
         val cx = offsetX + (child.left + child.right) / 2f
         val cy = height / 2f
-        val r = minOf(circleRadius, height / 2f)
+        // round 37: never wider than the button itself, so neighbours (4dp margins each) always keep
+        // at least 8dp between their circles; on a crowded bar the buttons got narrower than 44dp
+        // and the circles ran into each other
+        val r = minOf(circleRadius, height / 2f, child.width / 2f)
         canvas.drawCircle(cx, cy, r, fill)
         canvas.drawCircle(cx, cy, r - outline.strokeWidth / 2f, outline)
     }

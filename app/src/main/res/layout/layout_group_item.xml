@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Round 35 (界面重构): one glass card per group (20dp, 16dp inside, 10dp apart): the name in 17sp
+<!-- Round 37: every group card is the same size: the name on one line, the status line, one info
+     line (traffic · % · expiry for a subscription, 本地分组 otherwise) and the 6dp bar's row, kept
+     (invisible) where there is no bar. Round 35 (界面重构): one glass card per group (20dp, 16dp inside, 10dp apart): the name in 17sp
      semibold, the node count / last update, the subscription's traffic with a progress bar and its
      percentage (warning color above 80 %) and the expiry date, an 更新 pill at the end for
      subscriptions. Tap shows the group's nodes, long press opens 编辑 / 分享 / 清空. The edit and ⋮
@@ -44,7 +46,7 @@
                     android:layout_height="wrap_content"
                     android:ellipsize="end"
                     android:fontFamily="sans-serif-medium"
-                    android:maxLines="2"
+                    android:maxLines="1"
                     android:textColor="?attr/colorOnSurface"
                     android:textSize="17sp"
                     tools:text="@string/group_name" />
@@ -87,11 +89,12 @@
             android:id="@+id/group_traffic"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
+            android:layout_marginTop="8dp"
+            android:ellipsize="end"
             android:fontFeatureSettings="tnum"
+            android:maxLines="1"
             android:textColor="?attr/colorOnSurfaceVariant"
             android:textSize="12sp"
-            android:visibility="gone"
             tools:text="@string/subscription_traffic"
             tools:visibility="visible" />
 
@@ -101,7 +104,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:indeterminate="true"
-            android:visibility="gone"
+            android:visibility="invisible"
             app:indicatorColor="?colorPrimary"
             app:trackCornerRadius="3dp"
             app:trackThickness="6dp"

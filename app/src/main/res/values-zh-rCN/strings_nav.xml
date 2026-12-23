@@ -20,4 +20,9 @@
     <string name="speed_up_label">↑ 上行</string>
     <string name="speed_down_label">↓ 下行</string>
     <string name="me_backup_summary">导出与恢复节点、分组、路由和设置</string>
+    <string name="group_info_local">本地分组 · 手动添加的节点</string>
+    <string name="group_info_subscription">订阅 · 暂无流量信息</string>
+    <string name="latency_untested">未测</string>
+    <string name="latency_error">错误</string>
+    <string name="balancer_by_group">按分组</string>
 </resources>

@@ -21,4 +21,9 @@
     <string name="speed_up_label">↑ Up</string>
     <string name="speed_down_label">↓ Down</string>
     <string name="me_backup_summary">Export and restore nodes, groups, rules and settings</string>
+    <string name="group_info_local">Local group · nodes added by hand</string>
+    <string name="group_info_subscription">Subscription · no traffic info</string>
+    <string name="latency_untested">Untested</string>
+    <string name="latency_error">Error</string>
+    <string name="balancer_by_group">by group</string>
 </resources>

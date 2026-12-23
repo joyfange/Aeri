@@ -520,6 +520,14 @@ class GroupFragment : ToolbarFragment(R.layout.layout_group),
             popup.showWithIcons(anchor)
         }
 
+        /** round 37: the info line of a group with no subscription traffic, so every card is equal */
+        private fun localLine() {
+            groupTraffic.isVisible = true
+            groupTraffic.setText(if (proxyGroup.type == GroupType.SUBSCRIPTION) R.string.group_info_subscription else R.string.group_info_local)
+            groupStatus.setPadding(0)
+            subscriptionUpdateProgress.isInvisible = true
+        }
+
         fun bind(group: ProxyGroup) {
             proxyGroup = group
 
@@ -583,7 +591,7 @@ class GroupFragment : ToolbarFragment(R.layout.layout_group),
                 editButton.isGone = true
                 optionsButton.isGone = true
             } else {
-                subscriptionUpdateProgress.isVisible = false
+                subscriptionUpdateProgress.isInvisible = true // round 37: the row stays, all cards equal
                 updateButton.isVisible = group.type == GroupType.SUBSCRIPTION
                 editButton.isGone = group.ungrouped
             }
@@ -626,7 +634,7 @@ class GroupFragment : ToolbarFragment(R.layout.layout_group),
                 if (percent >= 0 && text.isNotEmpty()) text[0] = text[0] + " · " + percent + "%"
                 if (text.isNotEmpty()) {
                     groupTraffic.isVisible = true
-                    groupTraffic.text = text.joinToString("\n")
+                    groupTraffic.text = text.joinToString(" · ") // round 37: one line
                     groupStatus.setPadding(0)
                     if (proxyGroup.id !in GroupUpdater.updating && percent >= 0) {
                         subscriptionUpdateProgress.apply {
@@ -640,12 +648,10 @@ class GroupFragment : ToolbarFragment(R.layout.layout_group),
                         }
                     }
                 } else {
-                    groupTraffic.isVisible = false
-                    groupStatus.setPadding(0, 0, 0, dp2px(4))
+                    localLine()
                 }
             } else {
-                groupTraffic.isVisible = false
-                groupStatus.setPadding(0, 0, 0, dp2px(4))
+                localLine()
             }
 
             runOnDefaultDispatcher {

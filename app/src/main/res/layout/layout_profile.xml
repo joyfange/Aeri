@@ -40,6 +40,24 @@
                 android:layout_weight="1"
                 android:orientation="vertical">
 
+                <!-- round 37: 使用中 above the name -->
+                <TextView
+                    android:id="@+id/profile_in_use"
+                    android:layout_marginBottom="2dp"
+                    android:layout_width="wrap_content"
+                    android:layout_height="16dp"
+                    android:gravity="center"
+                    android:maxLines="1"
+                    android:paddingStart="7dp"
+                    android:paddingLeft="7dp"
+                    android:paddingEnd="7dp"
+                    android:paddingRight="7dp"
+                    android:text="@string/node_in_use"
+                    android:textColor="?attr/colorOnPrimary"
+                    android:textSize="10sp"
+                    android:visibility="gone"
+                    tools:visibility="visible" />
+
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -58,23 +76,7 @@
                         android:textSize="16sp"
                         tools:text="🇯🇵 日本 · ISP · Sony" />
 
-                    <TextView
-            android:id="@+id/profile_in_use"
-            android:layout_marginStart="6dp"
-            android:layout_marginLeft="6dp"
-            android:layout_width="wrap_content"
-            android:layout_height="18dp"
-            android:gravity="center"
-            android:maxLines="1"
-            android:paddingStart="7dp"
-            android:paddingLeft="7dp"
-            android:paddingEnd="7dp"
-            android:paddingRight="7dp"
-            android:text="@string/node_in_use"
-            android:textColor="?attr/colorOnPrimary"
-            android:textSize="10sp"
-            android:visibility="gone"
-            tools:visibility="visible" />
+
                 </LinearLayout>
 
                 <TextView
@@ -91,13 +93,19 @@
             </LinearLayout>
 
             <LinearLayout
-                android:id="@+id/latency_block"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="10dp"
                 android:layout_marginLeft="10dp"
-                android:gravity="center_vertical|end"
+                android:gravity="end"
                 android:minWidth="72dp"
+                android:orientation="vertical">
+
+            <LinearLayout
+                android:id="@+id/latency_block"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical|end"
                 android:orientation="horizontal">
 
                 <TextView
@@ -131,6 +139,21 @@
                     app:indicatorSize="16dp"
                     app:trackThickness="2dp" />
             </LinearLayout>
+
+                <!-- round 37: the traffic back, under the latency -->
+                <TextView
+                    android:id="@+id/traffic_text"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:fontFeatureSettings="tnum"
+                    android:maxLines="1"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textSize="11sp"
+                    android:visibility="gone"
+                    tools:text="⇅ 14.5 GB"
+                    tools:visibility="visible" />
+            </LinearLayout>
         </LinearLayout>
 
         <ImageView
@@ -154,11 +177,6 @@
 
         <TextView
             android:id="@+id/profile_address"
-            android:layout_width="0dp"
-            android:layout_height="0dp" />
-
-        <TextView
-            android:id="@+id/traffic_text"
             android:layout_width="0dp"
             android:layout_height="0dp" />
 
