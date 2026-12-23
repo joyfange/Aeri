@@ -1364,7 +1364,8 @@ class ConfigurationFragment @JvmOverloads constructor(
                 )
                 // round 15: cards 16dp from the screen edges like the tabs and the top bar
                 // (list cards have 12dp side margins, grid cards 4dp)
-                val side = dp2px(if (columns > 1) 12 else 4)
+                // round 34: 16dp page margins; grid cards have 5dp side margins (10dp between columns)
+                val side = dp2px(if (columns > 1) 11 else 16)
                 v.updatePadding(
                     left = bars.left + side,
                     right = bars.right + side,
@@ -1478,7 +1479,8 @@ class ConfigurationFragment @JvmOverloads constructor(
             ): ConfigurationHolder {
                 return ConfigurationHolder(
                     LayoutInflater.from(parent.context).inflate(
-                        if (viewType > 1) R.layout.layout_profile_grid else R.layout.layout_profile,
+                        // round 34: one card for the list and the grid
+                        R.layout.layout_profile,
                         parent,
                         false
                     )
@@ -1843,6 +1845,8 @@ class ConfigurationFragment @JvmOverloads constructor(
             val deleteButton: ImageView = view.findViewById(R.id.deleteIcon)
             // two-column card only: ⋮ menu holding edit / share / delete
             val moreButton: ImageView? = view.findViewById(R.id.more)
+            // round 34: the round region badge (flag, two letters or the protocol's first letter)
+            val profileBadge: TextView? = view.findViewById(R.id.profile_badge)
 
             fun bind(proxyEntity: ProxyEntity) {
                 val parent = parent ?: return
@@ -1929,19 +1933,41 @@ class ConfigurationFragment @JvmOverloads constructor(
                 shareButton.isGone = parent.select
 
                 moreButton?.let { more ->
-                    // two-column card: the action buttons stay hidden, the ⋮ menu offers them instead
+                    // round 34: list and grid alike, the action buttons stay hidden and the ⋮ menu
+                    // offers them
                     editButton.isGone = true
                     deleteButton.isGone = true
                     shareLayout.isGone = true
                     more.isGone = parent.select
                     more.setOnClickListener { anchor -> showMore(anchor) }
                 }
+                // round 34: a long press opens the same menu where it does not start a drag (only
+                // 自定义分组 cards can be reordered by a long press)
+                if (!parent.select && proxyGroup.type != GroupType.BASIC) {
+                    view.setOnLongClickListener { card ->
+                        Appearance.haptic(card)
+                        showMore(moreButton ?: card)
+                        true
+                    }
+                } else {
+                    view.setOnLongClickListener(null)
+                    view.isLongClickable = !parent.select && proxyGroup.type == GroupType.BASIC
+                }
 
-                // narrower action buttons in the two-column layout
-                val buttonPadding = dp2px(if (columns > 1) 5 else 12)
-                editButton.setPadding(buttonPadding, buttonPadding, buttonPadding, buttonPadding)
-                shareLayer.setPadding(buttonPadding, buttonPadding, buttonPadding, buttonPadding)
-                deleteButton.setPadding(buttonPadding, buttonPadding, buttonPadding, buttonPadding)
+                // round 34: grid cards 5dp from each other's sides, list cards none (page margin)
+                (view.layoutParams as? ViewGroup.MarginLayoutParams)?.let { lp ->
+                    val side = if (columns > 1) dp2px(5) else 0
+                    if (lp.leftMargin != side || lp.rightMargin != side) {
+                        lp.leftMargin = side
+                        lp.rightMargin = side
+                        lp.marginStart = side
+                        lp.marginEnd = side
+                        view.layoutParams = lp
+                    }
+                }
+                profileBadge?.let { badge ->
+                    badge.text = regionBadge(proxyEntity)
+                }
 
                 updateState(proxyEntity)
                 updateSelectionState(proxyEntity.id)
@@ -1954,9 +1980,14 @@ class ConfigurationFragment @JvmOverloads constructor(
 
                 // Re-NekoBox ProfileExpressiveCard (round 14): borderless surfaceContainer card, the selected
                 // node filled with primaryContainer (name in onPrimaryContainer, protocol pill in primary)
-                selectedView.visibility = View.INVISIBLE
+                // round 34: selected = primaryContainer glass, a 3dp primary bar at the start, bold name
+                selectedView.visibility = if (isSelected) View.VISIBLE else View.INVISIBLE
                 deleteButton.isEnabled = !isStarted
                 val colors = cardColors ?: NodeCardColors(view.context).also { cardColors = it }
+                profileName.typeface = if (isSelected) android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.BOLD)
+                else android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
+                profileBadge?.backgroundTintList = ColorStateList.valueOf(colors.badgeFill)
+                profileBadge?.setTextColor(colors.badgeText)
                 (view as? MaterialCardView)?.apply {
                     setCardBackgroundColor(if (isSelected) colors.selectedFill else colors.fill)
                     strokeColor = colors.outline
@@ -1969,14 +2000,15 @@ class ConfigurationFragment @JvmOverloads constructor(
                 )
             }
 
-            /** Round 14: segmented corners in the single-column list, uniform corners in the grid. */
+            /** Round 34: one corner size (24dp, all round) for list and grid cards. */
+            @Suppress("UNUSED_PARAMETER")
             fun applyShape(position: Int, count: Int) {
                 val card = view as? MaterialCardView ?: return
-                if (columns > 1) {
-                    val radius = card.resources.getDimension(R.dimen.card_corner_radius_small)
-                    if (card.radius != radius) card.radius = radius
-                } else {
-                    Segmented.apply(card, position, count)
+                val radius = card.resources.getDimension(R.dimen.card_corner_radius)
+                if (card.radius != radius || card.shapeAppearanceModel.topLeftCornerSize !=
+                    card.shapeAppearanceModel.bottomLeftCornerSize
+                ) {
+                    card.shapeAppearanceModel = card.shapeAppearanceModel.toBuilder().setAllCornerSizes(radius).build()
                 }
             }
 
@@ -1988,11 +2020,8 @@ class ConfigurationFragment @JvmOverloads constructor(
             private fun styleStatusPill(proxyEntity: ProxyEntity) {
                 val colors = cardColors ?: NodeCardColors(view.context).also { cardColors = it }
                 val empty = profileStatus.text.isNullOrEmpty()
-                profileStatus.visibility = when {
-                    !empty -> View.VISIBLE
-                    columns > 1 -> View.INVISIBLE
-                    else -> View.GONE
-                }
+                // round 34: the protocol badge holds the line, so an empty pill takes no room
+                profileStatus.visibility = if (empty) View.GONE else View.VISIBLE
                 if (empty) return
                 // Round 28: an available node's latency in the colour theme's tier colour (LatencyColors:
                 // < 200 ms / 200-499 ms / >= 500 ms), 不可用 / errors in material_red_500 as upstream,
@@ -2030,31 +2059,16 @@ class ConfigurationFragment @JvmOverloads constructor(
                     tx += stats.txTotal
                 }
 
-                val showTraffic = rx + tx != 0L
-                showTrafficTexts(showTraffic)
-                if (showTraffic) {
-                    setTraffic(tx, rx)
-                }
-
-                var address = proxyEntity.displayAddress()
-                if (proxyEntity.requireBean().name.isEmpty() || !parent.alwaysShowAddress) {
-                    address = ""
-                }
-                profileAddress.text = address
-                trafficBlock.isGone = (!showTraffic || proxyEntity.status <= 0) && address.isEmpty()
+                // round 34: ↑ ↓ on the protocol line only when there is traffic, the address line only
+                // when 总是显示地址 is on
+                showTraffic(tx, rx)
+                showAddress(proxyEntity)
 
                 when {
-                    proxyEntity.status <= 0 -> {
-                        if (showTraffic) {
-                            profileStatus.text = trafficSummary(tx, rx)
-                            profileStatus.setTextColor(requireContext().getColorAttr(android.R.attr.textColorSecondary))
-                            showTrafficTexts(false)
-                        } else {
-                            profileStatus.text = ""
-                        }
-                    }
+                    proxyEntity.status <= 0 -> profileStatus.text = ""
                     proxyEntity.status == 1 -> {
-                        profileStatus.text = getString(R.string.available, proxyEntity.ping)
+                        // round 34: a dot and the latency, in the tier color
+                        profileStatus.text = "● " + getString(R.string.available, proxyEntity.ping)
                         profileStatus.setTextColor(
                             (cardColors ?: NodeCardColors(view.context).also { cardColors = it }).latency(proxyEntity.ping)
                         )
@@ -2069,7 +2083,6 @@ class ConfigurationFragment @JvmOverloads constructor(
                     }
                 }
 
-                applyGridLines(proxyEntity, showTraffic, tx, rx)
                 styleStatusPill(proxyEntity)
 
                 profileStatus.isClickable = proxyEntity.status == 3
@@ -2144,7 +2157,7 @@ class ConfigurationFragment @JvmOverloads constructor(
             }
 
             fun updateTraffic(proxyEntity: ProxyEntity) {
-                val parent = parent ?: return
+                if (parent == null) return
                 if (!::entity.isInitialized) return
 
                 entity.stats = proxyEntity.stats
@@ -2158,65 +2171,42 @@ class ConfigurationFragment @JvmOverloads constructor(
                     tx += stats.txTotal
                 }
 
-                val showTraffic = rx + tx != 0L
-                showTrafficTexts(showTraffic)
-                if (showTraffic) {
-                    setTraffic(tx, rx)
-                }
+                showTraffic(tx, rx)
+                showAddress(proxyEntity)
+                if (proxyEntity.status <= 0) profileStatus.text = ""
+                styleStatusPill(proxyEntity)
+            }
 
+            private fun showTraffic(tx: Long, rx: Long) {
+                trafficDown.isVisible = false
+                if (tx + rx == 0L) {
+                    trafficText.text = ""
+                    trafficText.visibility = View.INVISIBLE // keeps the latency pill at the end
+                } else {
+                    trafficText.text = trafficSummary(tx, rx)
+                    trafficText.visibility = View.VISIBLE
+                }
+            }
+
+            private fun showAddress(proxyEntity: ProxyEntity) {
+                val parent = parent ?: return
                 var address = proxyEntity.displayAddress()
                 if (proxyEntity.requireBean().name.isEmpty() || !parent.alwaysShowAddress) {
                     address = ""
                 }
-
-                trafficBlock.isGone = (!showTraffic || proxyEntity.status <= 0) && address.isEmpty()
-
-                if (proxyEntity.status <= 0) {
-                    if (showTraffic) {
-                        profileStatus.text = trafficSummary(tx, rx)
-                        profileStatus.setTextColor(requireContext().getColorAttr(android.R.attr.textColorSecondary))
-                        showTrafficTexts(false)
-                    } else {
-                        profileStatus.text = ""
-                    }
-                }
-
-                applyGridLines(proxyEntity, showTraffic, tx, rx)
-                styleStatusPill(proxyEntity)
+                profileAddress.text = address
+                trafficBlock.isGone = address.isEmpty()
             }
 
             /**
-             * Two-column card: fixed lines (traffic on its own line, address only when enabled)
-             * so that both cards of a row have the same height and nothing is cut off.
+             * Round 34: what the round badge shows: the flag at the start of the name, else the
+             * region's two letters (a code or a place name in the name), else the protocol's first letter.
              */
-            private fun applyGridLines(proxyEntity: ProxyEntity, showTraffic: Boolean, tx: Long, rx: Long) {
-                if (columns <= 1) return
-                val parent = parent ?: return
-                trafficBlock.isVisible = true
-                profileAddress.isVisible = parent.alwaysShowAddress
-                showTrafficTexts(true)
-                if (showTraffic) {
-                    setTraffic(tx, rx)
-                } else {
-                    trafficText.text = ""
-                    trafficDown.text = ""
-                }
-                if (proxyEntity.status <= 0) profileStatus.text = ""
-                // round 17: the latency color is the pill's (styleStatusPill)
-            }
-
-            private fun showTrafficTexts(show: Boolean) {
-                trafficText.isVisible = show
-                trafficDown.isVisible = show
-            }
-
-            private fun setTraffic(tx: Long, rx: Long) {
-                trafficText.text = view.context.getString(
-                    R.string.traffic_up, FormatFileSizeCompat.formatFileSize(view.context, tx, useIECUnit)
-                )
-                trafficDown.text = view.context.getString(
-                    R.string.traffic_down, FormatFileSizeCompat.formatFileSize(view.context, rx, useIECUnit)
-                )
+            private fun regionBadge(proxyEntity: ProxyEntity): String {
+                val name = proxyEntity.displayName()
+                RegionBadge.flag(name)?.let { return it }
+                RegionBadge.code(name)?.let { return it }
+                return proxyEntity.displayType().firstOrNull { it.isLetterOrDigit() }?.uppercaseChar()?.toString() ?: "?"
             }
 
             /** one-line traffic for the status pill of a profile that was not tested */
@@ -2307,6 +2297,52 @@ class ConfigurationFragment @JvmOverloads constructor(
     }
 }
 
+/**
+ * Round 34: the region of a node from its name: a flag emoji at the start, an ISO code standing on its
+ * own (HK, US-01, [JP]) or a place name (香港, Tokyo).
+ */
+object RegionBadge {
+    private val CODES = setOf(
+        "HK", "TW", "MO", "CN", "JP", "KR", "SG", "US", "UK", "GB", "DE", "FR", "NL", "CA", "AU", "RU",
+        "IN", "TR", "IT", "ES", "SE", "CH", "PL", "BR", "AR", "MX", "TH", "VN", "MY", "PH", "ID", "AE",
+        "IE", "FI", "NO", "DK", "AT", "BE", "UA", "IL", "ZA", "NZ", "KZ", "PT", "CZ", "RO", "HU", "LU",
+    )
+    private val NAMES = listOf(
+        "香港" to "HK", "台湾" to "TW", "臺灣" to "TW", "澳门" to "MO", "日本" to "JP", "东京" to "JP",
+        "大阪" to "JP", "韩国" to "KR", "首尔" to "KR", "新加坡" to "SG", "狮城" to "SG", "美国" to "US",
+        "洛杉矶" to "US", "硅谷" to "US", "英国" to "UK", "伦敦" to "UK", "德国" to "DE", "法国" to "FR",
+        "荷兰" to "NL", "加拿大" to "CA", "澳大利亚" to "AU", "澳洲" to "AU", "俄罗斯" to "RU", "印度" to "IN",
+        "土耳其" to "TR", "意大利" to "IT", "西班牙" to "ES", "瑞典" to "SE", "瑞士" to "CH", "巴西" to "BR",
+        "泰国" to "TH", "越南" to "VN", "马来西亚" to "MY", "菲律宾" to "PH", "印尼" to "ID", "迪拜" to "AE",
+        "阿联酋" to "AE", "中国" to "CN",
+        "Hong Kong" to "HK", "Taiwan" to "TW", "Japan" to "JP", "Tokyo" to "JP", "Korea" to "KR",
+        "Singapore" to "SG", "United States" to "US", "America" to "US", "Germany" to "DE",
+        "France" to "FR", "Netherlands" to "NL", "Canada" to "CA", "Australia" to "AU", "Russia" to "RU",
+        "India" to "IN", "London" to "UK",
+    )
+    private val CODE_TOKEN = Regex("(?<![A-Za-z])([A-Z]{2})(?![A-Za-z])")
+
+    /** a flag (two regional indicator letters) at the start of [name] */
+    fun flag(name: String): String? {
+        val trimmed = name.trimStart()
+        if (trimmed.length < 4) return null
+        val first = trimmed.codePointAt(0)
+        val second = trimmed.codePointAt(Character.charCount(first))
+        fun regional(cp: Int) = cp in 0x1F1E6..0x1F1FF
+        if (!regional(first) || !regional(second)) return null
+        return String(Character.toChars(first)) + String(Character.toChars(second))
+    }
+
+    fun code(name: String): String? {
+        for ((place, code) in NAMES) if (name.contains(place, ignoreCase = true)) return code
+        CODE_TOKEN.findAll(name).forEach { match ->
+            val code = match.groupValues[1]
+            if (code in CODES) return code
+        }
+        return null
+    }
+}
+
 /** Node card colors (round 13, Re-NekoBox / Material 3 look), resolved from the theme once. */
 class NodeCardColors(context: android.content.Context) {
     // round 17 (卡片不透明度): see-through cards while a dynamic background is shown
@@ -2326,6 +2362,9 @@ class NodeCardColors(context: android.content.Context) {
     val pillFill = io.nekohasekai.sagernet.ui.appearance.Glass.tint(pillText, 12)
     private val primary = context.getColorAttr(R.attr.primaryOrTextPrimary)
     val selectedPillFill = io.nekohasekai.sagernet.ui.appearance.Glass.tint(primary, 14)
+    // round 34: the round region badge, primary 12 % with primary text
+    val badgeFill = io.nekohasekai.sagernet.ui.appearance.Glass.tint(primary, 12)
+    val badgeText = primary
     // round 34: the highlight outline of every glass surface (the XML stroke was cleared in code)
     val outline = io.nekohasekai.sagernet.ui.appearance.Glass.highlight(context)
     val outlineWidth = io.nekohasekai.sagernet.ui.appearance.Glass.strokeWidth(context).toInt().coerceAtLeast(1)
