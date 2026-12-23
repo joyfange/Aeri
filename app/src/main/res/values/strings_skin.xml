@@ -6,12 +6,10 @@
     <string name="skin_entry_desc">Built-in and saved looks, share codes</string>
     <string name="skin_builtin_minimal">Minimal White</string>
     <string name="skin_builtin_amoled">Deep Black</string>
-    <string name="skin_builtin_glass">Liquid Glass</string>
-    <string name="skin_builtin_cyber">Cyber Neon</string>
+    <string name="skin_builtin_glass">Misty Glass</string>
+    <string name="skin_builtin_cyber">Grey Violet Night</string>
     <string name="skin_builtin_paper">Paper</string>
-    <string name="skin_builtin_forest">Forest</string>
-    <string name="skin_builtin_lava">Lava</string>
-    <string name="skin_builtin_dynamic">Wallpaper Colors</string>
+    <string name="skin_builtin_forest">Sage</string>
     <string name="skin_current_look">Current look: %1$s</string>
     <string name="skin_current_custom_hint">Changing any appearance setting turns the current look into Custom.</string>
     <string name="skin_section_builtin">Built-in skins</string>

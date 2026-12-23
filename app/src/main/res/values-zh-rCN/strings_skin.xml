@@ -6,12 +6,10 @@
     <string name="skin_entry_desc">内置与保存的外观，分享码</string>
     <string name="skin_builtin_minimal">极简白</string>
     <string name="skin_builtin_amoled">深邃黑</string>
-    <string name="skin_builtin_glass">液态玻璃</string>
-    <string name="skin_builtin_cyber">赛博霓虹</string>
-    <string name="skin_builtin_paper">纸感米白</string>
-    <string name="skin_builtin_forest">森系绿</string>
-    <string name="skin_builtin_lava">熔岩</string>
-    <string name="skin_builtin_dynamic">壁纸取色</string>
+    <string name="skin_builtin_glass">雾蓝玻璃</string>
+    <string name="skin_builtin_cyber">灰紫夜</string>
+    <string name="skin_builtin_paper">纸感</string>
+    <string name="skin_builtin_forest">鼠尾草</string>
     <string name="skin_current_look">当前外观：%1$s</string>
     <string name="skin_current_custom_hint">改动任一外观设置后，当前外观会变为「自定义」。</string>
     <string name="skin_section_builtin">内置皮肤</string>
