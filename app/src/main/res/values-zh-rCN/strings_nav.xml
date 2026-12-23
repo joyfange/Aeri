@@ -13,4 +13,5 @@
     <string name="me_log_summary">内核与应用日志</string>
     <string name="me_traffic_summary">连接与按应用统计的流量</string>
     <string name="me_tools_summary">备份恢复、网络工具</string>
+    <string name="node_in_use">使用中</string>
 </resources>

@@ -14,4 +14,5 @@
     <string name="me_log_summary">Core and app logs</string>
     <string name="me_traffic_summary">Connections and traffic by app</string>
     <string name="me_tools_summary">Backup and restore, network tools</string>
+    <string name="node_in_use">In use</string>
 </resources>

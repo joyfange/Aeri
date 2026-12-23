@@ -1438,6 +1438,9 @@ class ConfigurationFragment @JvmOverloads constructor(
                 (holder as? ConfigurationHolder)?.applyShape(position, count)
             }
             configurationListView.setItemViewCacheSize(20)
+            // round 36: no change animations: a re-bound card cross-faded over its old self and cards
+            // seemed to overlap while scrolling
+            (configurationListView.itemAnimator as? androidx.recyclerview.widget.SimpleItemAnimator)?.supportsChangeAnimations = false
             configurationListView.setHasFixedSize(true)
             initialLoad = runOnDefaultDispatcher { adapter.reloadProfiles() }
 
@@ -1552,8 +1555,8 @@ class ConfigurationFragment @JvmOverloads constructor(
             ): ConfigurationHolder {
                 return ConfigurationHolder(
                     LayoutInflater.from(parent.context).inflate(
-                        // round 34: one card for the list and the grid
-                        R.layout.layout_profile,
+                        // round 36: a fixed 76dp row for the list, a fixed 108dp card for the grid
+                        if (viewType >= 2) R.layout.layout_profile_grid else R.layout.layout_profile,
                         parent,
                         false
                     )
@@ -1923,6 +1926,8 @@ class ConfigurationFragment @JvmOverloads constructor(
             val profileSignal: ImageView? = view.findViewById(R.id.profile_signal)
             val profileTesting: View? = view.findViewById(R.id.profile_testing)
             val profileCheck: ImageView? = view.findViewById(R.id.profile_check)
+            // round 36: 使用中 on the connected node
+            val profileInUse: TextView? = view.findViewById(R.id.profile_in_use)
 
             fun bind(proxyEntity: ProxyEntity) {
                 val parent = parent ?: return
@@ -2025,8 +2030,7 @@ class ConfigurationFragment @JvmOverloads constructor(
                     view.setOnLongClickListener(null)
                     view.isLongClickable = !parent.select && proxyGroup.type == GroupType.BASIC
                 }
-                // the grid shows the name on two lines
-                profileName.maxLines = if (columns > 1) 2 else 1
+
 
                 // round 34: grid cards 5dp from each other's sides, list cards none (page margin)
                 (view.layoutParams as? ViewGroup.MarginLayoutParams)?.let { lp ->
@@ -2062,6 +2066,13 @@ class ConfigurationFragment @JvmOverloads constructor(
                     strokeWidth = if (isSelected) colors.selectedOutlineWidth else colors.outlineWidth
                 }
                 profileCheck?.isVisible = isSelected
+                profileInUse?.let { chip ->
+                    chip.isVisible = isStarted
+                    if (chip.background == null) chip.background = android.graphics.drawable.GradientDrawable().apply {
+                        cornerRadius = 8 * chip.resources.displayMetrics.density
+                        setColor(io.nekohasekai.sagernet.ui.appearance.Glass.tint(colors.selectedOutline, 16))
+                    }
+                }
                 profileName.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL),
                     if (isSelected) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
                 profileName.setTextColor(if (isSelected) colors.selectedName else colors.name)
@@ -2155,7 +2166,10 @@ class ConfigurationFragment @JvmOverloads constructor(
                 when {
                     proxyEntity.status <= 0 -> profileStatus.text = "—"
                     proxyEntity.status == 1 -> {
-                        profileStatus.text = getString(R.string.available, proxyEntity.ping)
+                        // round 36: the number in 17sp, a small "ms"
+                        profileStatus.text = android.text.SpannableString("${proxyEntity.ping} ms").apply {
+                            setSpan(android.text.style.RelativeSizeSpan(0.65f), length - 2, length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                        }
                         profileStatus.setTextColor(
                             (cardColors ?: NodeCardColors(view.context).also { cardColors = it }).latency(proxyEntity.ping)
                         )
@@ -2270,10 +2284,10 @@ class ConfigurationFragment @JvmOverloads constructor(
 
             private fun showTraffic(tx: Long, rx: Long) {
                 trafficDown.isVisible = false
-                // round 35: a line of its own under the details, only when there is traffic
-                trafficText.text = if (tx + rx == 0L) "" else trafficSummary(tx, rx)
+                // round 36: the total under the latency, with its unit (⇅ 14.5 GB), only when there is some
+                trafficText.text = if (tx + rx == 0L) "" else "⇅ " + FormatFileSizeCompat.formatFileSize(view.context, tx + rx, useIECUnit)
                 trafficText.isVisible = tx + rx != 0L
-                trafficBlock.isGone = trafficText.text.isNullOrEmpty() && profileAddress.text.isNullOrEmpty()
+                trafficBlock.isGone = true
             }
 
             private fun showAddress(proxyEntity: ProxyEntity) {
@@ -2282,9 +2296,10 @@ class ConfigurationFragment @JvmOverloads constructor(
                 if (proxyEntity.requireBean().name.isEmpty() || !parent.alwaysShowAddress) {
                     address = ""
                 }
+                // round 36: the address takes the place of transport · port on the details line
                 profileAddress.text = address
-                profileAddress.isVisible = address.isNotEmpty()
-                trafficBlock.isGone = address.isEmpty() && trafficText.text.isNullOrEmpty()
+                trafficBlock.isGone = true
+                profileType.text = if (address.isEmpty()) detailLine(proxyEntity) else proxyEntity.displayType() + " · " + address
             }
 
             /** one-line traffic for the status pill of a profile that was not tested */
