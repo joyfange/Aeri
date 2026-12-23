@@ -210,6 +210,7 @@ class SkinPreviewView @JvmOverloads constructor(
     private var withBackground = false
     private val density = resources.displayMetrics.density
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val textPaint = android.text.TextPaint(Paint.ANTI_ALIAS_FLAG)
     private val framePaint = Paint(Paint.FILTER_BITMAP_FLAG)
     private val rect = RectF()
     private val clip = Path()
@@ -293,6 +294,17 @@ class SkinPreviewView @JvmOverloads constructor(
         // a primary outline and a check), the connect card with the round button in the middle, its
         // status line and speed pill, and the bottom navigation with 节点 selected
         val onSurface = colors.onSurface
+        // round 36: real words in the mini screen instead of bars standing for text
+        fun text(value: String, x: Float, baseline: Float, size: Float, color: Int, bold: Boolean = false,
+                 align: Paint.Align = Paint.Align.LEFT, maxWidth: Float = Float.MAX_VALUE) {
+            textPaint.textSize = size
+            textPaint.color = color
+            textPaint.isFakeBoldText = bold
+            textPaint.textAlign = align
+            var shown = value
+            while (shown.length > 1 && textPaint.measureText(shown) > maxWidth) shown = shown.dropLast(2) + "…"
+            canvas.drawText(shown, x, baseline, textPaint)
+        }
         fun bar(l: Float, t: Float, r: Float, b: Float, color: Int) {
             paint.style = Paint.Style.FILL
             paint.color = color
@@ -312,8 +324,8 @@ class SkinPreviewView @JvmOverloads constructor(
 
         // title and round buttons
         val titleTop = pad + 2f * unit
-        bar(pad + 2f * unit, titleTop, pad + 44f * unit, titleTop + 7f * unit, ColorUtils.setAlphaComponent(onSurface, 225))
-        bar(pad + 2f * unit, titleTop + 10f * unit, pad + 34f * unit, titleTop + 13f * unit, ColorUtils.setAlphaComponent(colors.onSurfaceVariant, 150))
+        text(context.getString(R.string.nav_nodes), pad + 2f * unit, titleTop + 8f * unit, 10f * unit, onSurface, bold = true)
+        text(context.getString(R.string.nodes_count, 49), pad + 2f * unit, titleTop + 14f * unit, 4.5f * unit, colors.onSurfaceVariant)
         val circleRadius = 6.5f * unit
         for (k in 0 until 3) {
             glassCircle(w - pad - circleRadius - k * (circleRadius * 2f + 3f * unit), titleTop + 6.5f * unit, circleRadius)
@@ -330,7 +342,7 @@ class SkinPreviewView @JvmOverloads constructor(
             if (k == 0) bar(cx - 8f * unit, navTop + 3.5f * unit, cx + 8f * unit, navTop + 11.5f * unit, ColorUtils.setAlphaComponent(colors.primary, 0x24))
             paint.color = if (k == 0) colors.primary else ColorUtils.setAlphaComponent(colors.onSurfaceVariant, 170)
             canvas.drawCircle(cx, navTop + 7.5f * unit, 2.6f * unit, paint)
-            bar(cx - 5f * unit, navTop + 14.5f * unit, cx + 5f * unit, navTop + 16.5f * unit, paint.color)
+            text(context.getString(NAV_LABELS[k]), cx, navTop + 17.5f * unit, 4f * unit, paint.color, align = Paint.Align.CENTER)
         }
         val connectHeight = 46f * unit
         val connectTop = navTop - 5f * unit - connectHeight
@@ -353,8 +365,10 @@ class SkinPreviewView @JvmOverloads constructor(
         canvas.drawLine(bcx, bcy - glyph * 1.15f, bcx, bcy - glyph * 0.15f, paint)
         paint.style = Paint.Style.FILL
         val statusY = bcy + buttonRadius * 1.3f + 3f * unit
-        bar(bcx - 22f * unit, statusY, bcx + 22f * unit, statusY + 3.5f * unit, ColorUtils.setAlphaComponent(onSurface, 210))
-        bar(bcx - 18f * unit, statusY + 6f * unit, bcx + 18f * unit, statusY + 12f * unit, ColorUtils.setAlphaComponent(colors.onSurfaceVariant, 0x30))
+        text("● " + context.getString(R.string.status_connected) + " · 00:12:36", bcx, statusY + 3.5f * unit, 4.5f * unit, onSurface,
+            align = Paint.Align.CENTER)
+        bar(bcx - 18f * unit, statusY + 6f * unit, bcx + 18f * unit, statusY + 12f * unit, glass(colors.container))
+        text("↑ 12 KB/s · ↓ 1.2 MB/s", bcx, statusY + 10.5f * unit, 3.8f * unit, colors.onSurfaceVariant, align = Paint.Align.CENTER)
 
         // chips and node rows between the title and the connect card
         var top = titleTop + 19f * unit
@@ -379,20 +393,15 @@ class SkinPreviewView @JvmOverloads constructor(
                 canvas.drawCircle(w - pad - 3.5f * unit, top + 3.5f * unit, 1.8f * unit, paint)
             }
             val cy = top + rowHeight / 2f
-            // flag, name, details
-            paint.color = FLAG_COLORS[i]
-            rect.set(pad + 5f * unit, cy - 5.5f * unit, pad + 12f * unit, cy - 1.5f * unit)
-            canvas.drawRoundRect(rect, unit, unit, paint)
-            val nameLeft = pad + 14f * unit
-            val latencyWidth = 22f * unit
-            val nameRight = nameLeft + (w - pad - latencyWidth - nameLeft - 6f * unit) * NAME_WIDTHS[i]
-            bar(nameLeft, cy - 5.5f * unit, nameRight, cy - 1.5f * unit,
-                ColorUtils.setAlphaComponent(if (selected) colors.onPrimaryContainer else onSurface, 215))
-            bar(pad + 5f * unit, cy + 2f * unit, pad + 5f * unit + 26f * unit, cy + 5f * unit,
-                ColorUtils.setAlphaComponent(colors.onSurfaceVariant, 150))
+            // flag + name, details
+            val latencyWidth = 24f * unit
+            text(NODE_NAMES[i], pad + 5f * unit, cy - 1f * unit, 5.2f * unit,
+                if (selected) colors.onPrimaryContainer else onSurface, bold = true, maxWidth = w - 2 * pad - latencyWidth - 10f * unit)
+            text(NODE_DETAILS[i], pad + 5f * unit, cy + 5.5f * unit, 3.8f * unit, colors.onSurfaceVariant)
             // latency and signal bars
             val latencyRight = w - pad - 6f * unit
-            bar(latencyRight - latencyWidth, cy - 2f * unit, latencyRight - 8f * unit, cy + 2f * unit, colors.latency[i])
+            text(NODE_PINGS[i], latencyRight - 8f * unit, cy + 2f * unit, 5.2f * unit, colors.latency[i], bold = true,
+                align = Paint.Align.RIGHT)
             paint.color = colors.latency[i]
             for (b in 0 until 3) {
                 val bh = (b + 1) * 1.6f * unit
@@ -463,8 +472,10 @@ class SkinPreviewView @JvmOverloads constructor(
         private const val STILL_FRAME_STEPS = 90
         private const val STILL_FRAME_TIME = 6_000f
         private const val FRAME_MAX_SIDE = 360f
-        // round 35: three flag-like tiles in front of the node names (flags, not theme colors)
-        private val FLAG_COLORS = intArrayOf(0xFFE5484D.toInt(), 0xFF3E63DD.toInt(), 0xFF30A46C.toInt())
-        private val NAME_WIDTHS = floatArrayOf(1f, 0.76f, 0.9f)
+        // round 36: the mini screen's sample nodes and tabs
+        private val NODE_NAMES = arrayOf("🇯🇵 日本 · Tokyo 01", "🇸🇬 新加坡 03", "🇺🇸 美国 · LA")
+        private val NODE_DETAILS = arrayOf("VLESS · REALITY · 443", "Trojan · WS · 443", "Hysteria2 · 8443")
+        private val NODE_PINGS = arrayOf("27 ms", "246 ms", "612 ms")
+        private val NAV_LABELS = intArrayOf(R.string.nav_nodes, R.string.menu_group, R.string.menu_route, R.string.nav_me)
     }
 }

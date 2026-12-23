@@ -56,7 +56,7 @@ object BackgroundMatch {
         var focusY: Int,
     )
 
-    const val CARD_OPACITY = 92
+    const val CARD_OPACITY = 94 // round 36 (was 92)
     private val FOCUS_STEPS = intArrayOf(0, 50, 100)
 
     /** the proposal for an image: its best color, Fidelity, light for a bright image, dark otherwise */

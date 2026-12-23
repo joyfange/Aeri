@@ -394,6 +394,20 @@ object SkinImages {
 
     const val BRIGHT_LUMINANCE = 0.2
 
+    /**
+     * Round 36: a color taken from an image as a seed: colorfulness kept between 36 and 60 (HCT
+     * chroma), so a greyish pick is made purer and a loud one calmer; a dark brownish / olive pick
+     * (hue 20-110, tone under 55) is lifted to tone 60, which reads warm instead of dirty
+     */
+    @android.annotation.SuppressLint("RestrictedApi")
+    fun cleanSeed(color: Int): Int {
+        val hct = com.google.android.material.color.utilities.Hct.fromInt(color)
+        val chroma = hct.chroma.coerceIn(36.0, 60.0)
+        var tone = hct.tone.coerceIn(35.0, 70.0)
+        if (hct.hue in 20.0..110.0 && tone < 55.0) tone = 60.0
+        return com.google.android.material.color.utilities.Hct.from(hct.hue, chroma, tone).toInt()
+    }
+
     /** the seed color candidates (best first) and the mean relative luminance of an image */
     fun analyze(hash: String): Analysis? {
         val bitmap = decode(hash, 256) ?: return null
@@ -402,7 +416,7 @@ object SkinImages {
             bitmap.getPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
             var sum = 0.0
             for (pixel in pixels) sum += androidx.core.graphics.ColorUtils.calculateLuminance(pixel or 0xFF000000.toInt())
-            Analysis(ColorExtraction.fromPixels(pixels, 3), if (pixels.isEmpty()) 0.5 else sum / pixels.size)
+            Analysis(ColorExtraction.fromPixels(pixels, 3).map { cleanSeed(it) }.distinct(), if (pixels.isEmpty()) 0.5 else sum / pixels.size)
         } catch (e: Exception) {
             Logs.w(e)
             null
