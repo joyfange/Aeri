@@ -106,9 +106,11 @@ type balancerFailover struct {
 	ctx         context.Context
 	cancel      context.CancelFunc
 
-	mu           sync.Mutex
-	groups       []*failoverGroup
-	members      map[string]*failoverMember
+	mu     sync.Mutex
+	groups []*failoverGroup
+	// Round 30: one outbound tag can be a member of several balancers, one entry per balancer; a
+	// single entry per tag left the second balancer watching nothing for that member
+	members      map[string][]*failoverMember
 	activeProbes int
 	quietUntil   time.Time
 	networkTimer *time.Timer
@@ -122,7 +124,7 @@ func newBalancerFailover(instance *V2RayInstance) *balancerFailover {
 		observatory: instance.observatory,
 		ctx:         ctx,
 		cancel:      cancel,
-		members:     make(map[string]*failoverMember),
+		members:     make(map[string][]*failoverMember),
 	}
 }
 
@@ -152,17 +154,16 @@ func (instance *V2RayInstance) WatchBalancer(observerTag string, probeURL string
 	group := &failoverGroup{observerTag: observerTag, probeURL: probeURL}
 	f.mu.Lock()
 	defer f.mu.Unlock()
+	seen := make(map[string]bool)
 	for _, tag := range strings.Split(members, "\n") {
 		tag = strings.TrimSpace(tag)
-		if tag == "" {
+		if tag == "" || seen[tag] {
 			continue
 		}
-		if _, found := f.members[tag]; found {
-			continue
-		}
+		seen[tag] = true
 		m := &failoverMember{tag: tag, group: group}
 		group.members = append(group.members, m)
-		f.members[tag] = m
+		f.members[tag] = append(f.members[tag], m)
 	}
 	if len(group.members) > 0 {
 		f.groups = append(f.groups, group)
@@ -228,10 +229,12 @@ func (f *balancerFailover) close() {
 			g.retryTimer = nil
 		}
 	}
-	for _, m := range f.members {
-		if m.recheckTimer != nil {
-			m.recheckTimer.Stop()
-			m.recheckTimer = nil
+	for _, ms := range f.members {
+		for _, m := range ms {
+			if m.recheckTimer != nil {
+				m.recheckTimer.Stop()
+				m.recheckTimer = nil
+			}
 		}
 	}
 }
@@ -320,15 +323,19 @@ func (f *balancerFailover) hintMember(tag string, message string) {
 		return
 	}
 	f.mu.Lock()
-	m := f.members[tag]
-	if m == nil || m.probing || m.group.roundRunning || time.Since(m.lastProbe) < failoverMemberProbeGap {
-		f.mu.Unlock()
-		return
+	var toProbe []*failoverMember
+	for _, m := range f.members[tag] {
+		if m.probing || m.group.roundRunning || time.Since(m.lastProbe) < failoverMemberProbeGap {
+			continue
+		}
+		m.probing = true
+		m.lastProbe = time.Now()
+		toProbe = append(toProbe, m)
 	}
-	m.probing = true
-	m.lastProbe = time.Now()
 	f.mu.Unlock()
-	go f.probeMemberAfterFailure(m, message)
+	for _, m := range toProbe {
+		go f.probeMemberAfterFailure(m, message)
+	}
 }
 
 func (f *balancerFailover) probeMemberAfterFailure(m *failoverMember, message string) {

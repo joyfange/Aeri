@@ -25,9 +25,13 @@ import io.nekohasekai.sagernet.SubscriptionType
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.database.GroupManager
 import io.nekohasekai.sagernet.database.ProxyGroup
+import io.nekohasekai.sagernet.database.SagerDatabase
 import io.nekohasekai.sagernet.database.SubscriptionBean
 import io.nekohasekai.sagernet.ktx.*
 import kotlinx.coroutines.*
+import libexclavecore.HTTPClient
+import libexclavecore.HTTPResponse
+import libexclavecore.Libexclavecore
 import java.util.*
 import java.util.concurrent.atomic.AtomicInteger
 
@@ -41,6 +45,57 @@ abstract class GroupUpdater {
         byUser: Boolean
     )
 
+    /**
+     * Round 30: the HTTP client every subscription download goes through. The body is capped at
+     * [SUBSCRIPTION_MAX_BYTES] (a broken or hostile server answering with an endless body used to be
+     * read whole into memory until the app ran out of it).
+     */
+    protected fun newSubscriptionClient(): HTTPClient = Libexclavecore.newHttpClient().apply {
+        if (SagerNet.started && DataStore.startedProfile > 0) {
+            useUDS(SagerNet.deviceStorage.noBackupFilesDir.toString() + "/ipc.sock")
+        }
+        setMaxContentLength(SUBSCRIPTION_MAX_BYTES)
+    }
+
+    /**
+     * Round 30: runs one request on a fresh [newSubscriptionClient], reads the (capped) body while the
+     * client is open, and always closes the client afterwards (it was never closed before, leaking its
+     * transport on every update). The returned response keeps its body and headers.
+     */
+    protected fun fetchWithSubscriptionClient(build: libexclavecore.HTTPRequest.() -> Unit): HTTPResponse {
+        val client = newSubscriptionClient()
+        try {
+            val response = client.newRequest().apply(build).execute()
+            response.getContent() // read the body now; GetContent keeps it for later calls
+            return response
+        } finally {
+            try {
+                client.close()
+            } catch (_: Exception) {
+            }
+        }
+    }
+
+    /**
+     * Round 30: the name filters left nothing of a subscription that did have nodes. Updating would
+     * delete every node of the group, so an automatic update keeps the group as it is and fails with a
+     * message, and an update by the user asks first.
+     */
+    protected suspend fun checkNameFilterKeepsNodes(
+        proxyGroup: ProxyGroup,
+        parsedCount: Int,
+        filteredCount: Int,
+        userInterface: GroupManager.Interface?,
+        byUser: Boolean,
+    ) {
+        if (parsedCount == 0 || filteredCount > 0) return
+        if (SagerDatabase.proxyDao.countByGroup(proxyGroup.id) == 0L) return
+        if (byUser && userInterface != null &&
+            userInterface.confirm(app.getString(R.string.subscription_filter_removes_all_confirm, parsedCount))
+        ) return
+        error(app.getString(R.string.subscription_filter_removes_all, parsedCount))
+    }
+
     data class Progress(
         var max: Int
     ) {
@@ -48,6 +103,8 @@ abstract class GroupUpdater {
     }
 
     companion object {
+
+        const val SUBSCRIPTION_MAX_BYTES = 32L * 1024 * 1024
 
         val updating = Collections.synchronizedSet<Long>(mutableSetOf())
         val progress = Collections.synchronizedMap<Long, Progress>(mutableMapOf())

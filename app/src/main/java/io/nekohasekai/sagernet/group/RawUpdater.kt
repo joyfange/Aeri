@@ -153,6 +153,7 @@ object RawUpdater : GroupUpdater() {
 
         proxies.forEach { it.applyDefaultValues() }
 
+        val parsedCount = proxies.size
         if (subscription.nameFilter.isNotEmpty()) {
             val pattern = Regex(subscription.nameFilter)
             proxies = proxies.filter { !pattern.containsMatchIn(it.name) }
@@ -161,6 +162,7 @@ object RawUpdater : GroupUpdater() {
             val pattern = Regex(subscription.nameFilter1)
             proxies = proxies.filter { pattern.containsMatchIn(it.name) }
         }
+        checkNameFilterKeepsNodes(proxyGroup, parsedCount, proxies.size, userInterface, byUser)
 
         val proxiesMap = LinkedHashMap<String, AbstractBean>()
         for (proxy in proxies) {
@@ -267,12 +269,9 @@ object RawUpdater : GroupUpdater() {
     private const val UA_FALLBACK_KEY_PREFIX = "subscriptionUserAgentFallback."
     private val FALLBACK_USER_AGENTS = listOf("v2rayN/7.0", "ClashMeta", "sing-box")
 
+    // Round 30: capped body, client closed after the request (see fetchWithSubscriptionClient)
     private fun fetchSubscription(subscription: SubscriptionBean, userAgent: String) =
-        Libexclavecore.newHttpClient().apply {
-            if (SagerNet.started && DataStore.startedProfile > 0) {
-                useUDS(SagerNet.deviceStorage.noBackupFilesDir.toString() + "/ipc.sock")
-            }
-        }.newRequest().apply {
+        fetchWithSubscriptionClient {
             setURL(subscription.link)
             setUserAgent(userAgent)
             if (subscription.httpHeaders.isNotEmpty()) {
@@ -282,7 +281,7 @@ object RawUpdater : GroupUpdater() {
                     setHeader(header.substringBefore(":"), header.substringAfter(":").trimStart())
                 }
             }
-        }.execute()
+        }
 
     private const val FALLBACK_KEY_PREFIX = "subscriptionUserinfoFallback."
     private const val FALLBACK_RETRY_INTERVAL = 7 * 24 * 60 * 60 * 1000L

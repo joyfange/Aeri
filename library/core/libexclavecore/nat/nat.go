@@ -73,9 +73,7 @@ func (t *systemTun) dispatchLoop() {
 		cache.Release()
 	}()
 	data := cache.Extend(cache.Cap())
-
 	device := os.NewFile(uintptr(t.dev), "tun")
-
 	for {
 		n, err := device.Read(data)
 		if err != nil {
@@ -83,8 +81,7 @@ func (t *systemTun) dispatchLoop() {
 		}
 		cache.Clear()
 		cache.Resize(0, int32(n))
-		packet := data[:n]
-		if t.deliverPacket(cache, packet) {
+		if t.deliverPacket(cache, data[:n]) {
 			cache = buf.NewWithSize(t.mtu)
 			data = cache.Extend(cache.Cap())
 		}

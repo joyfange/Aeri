@@ -23,12 +23,10 @@ import androidx.core.net.toUri
 import com.google.gson.JsonObject
 import io.nekohasekai.sagernet.ExtraType
 import io.nekohasekai.sagernet.R
-import io.nekohasekai.sagernet.SagerNet
 import io.nekohasekai.sagernet.database.*
 import io.nekohasekai.sagernet.fmt.AbstractBean
 import io.nekohasekai.sagernet.fmt.shadowsocks.parseShadowsocksConfig
 import io.nekohasekai.sagernet.ktx.*
-import libexclavecore.Libexclavecore
 
 object SIP008Updater : GroupUpdater() {
 
@@ -50,11 +48,7 @@ object SIP008Updater : GroupUpdater() {
                 ?: error(app.getString(R.string.no_proxies_found_in_subscription))
         } else {
 
-            val response = Libexclavecore.newHttpClient().apply {
-                if (SagerNet.started && DataStore.startedProfile > 0) {
-                    useUDS(SagerNet.deviceStorage.noBackupFilesDir.toString() + "/ipc.sock")
-                }
-            }.newRequest().apply {
+            val response = fetchWithSubscriptionClient {
                 setURL(subscription.link)
                 if (subscription.customUserAgent.isNotEmpty()) {
                     setUserAgent(subscription.customUserAgent)
@@ -68,7 +62,7 @@ object SIP008Updater : GroupUpdater() {
                         }
                     }
                 }
-            }.execute()
+            }
 
             sip008Response = parseJson(response.contentString).asJsonObject
         }
@@ -91,6 +85,7 @@ object SIP008Updater : GroupUpdater() {
 
         profiles.forEach { it.applyDefaultValues() }
 
+        val parsedCount = profiles.size
         if (subscription.nameFilter.isNotEmpty()) {
             val pattern = Regex(subscription.nameFilter)
             profiles = profiles.filter { !pattern.containsMatchIn(it.name) }.toMutableList()
@@ -99,6 +94,7 @@ object SIP008Updater : GroupUpdater() {
             val pattern = Regex(subscription.nameFilter1)
             profiles = profiles.filter { pattern.containsMatchIn(it.name) }.toMutableList()
         }
+        checkNameFilterKeepsNodes(proxyGroup, parsedCount, profiles.size, userInterface, byUser)
 
         val exists = SagerDatabase.proxyDao.getByGroup(proxyGroup.id)
         val duplicate = ArrayList<String>()

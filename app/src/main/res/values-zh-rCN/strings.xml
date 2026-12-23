@@ -140,6 +140,8 @@
     <string name="error_title">错误</string>
     <string name="no_proxies_found">未在此链接内找到服务器配置</string>
     <string name="subscription_returned_web_page">订阅服务器返回的是网页而不是节点，可能按 User-Agent 拦截了客户端。请在订阅设置里自定义 User-Agent（如 v2rayN 或 ClashMeta）。</string>
+    <string name="subscription_filter_removes_all">名称过滤把订阅里的 %1$d 个节点全部滤掉了，已停止更新并保留分组里现有的节点。请检查订阅设置里的过滤规则。</string>
+    <string name="subscription_filter_removes_all_confirm">名称过滤会滤掉订阅里的全部 %1$d 个节点，继续更新会清空这个分组。确定继续吗？</string>
     <!-- plugin -->
     <string name="plugin">插件</string>
     <string name="plugin_configure">设置……</string>

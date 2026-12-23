@@ -127,15 +127,28 @@ class SagerNet : Application(),
                 val variable = line.removeSuffix("\r")
                 val pos = variable.indexOf('=')
                 if (pos <= 0) continue
-                val key = variable.substring(0, pos)
+                // Round 30: surrounding blanks are dropped from the name, and a name that is still not
+                // a plain environment variable name (blanks, control characters ...) is skipped: the
+                // service process applies the list on every start, so a bad entry made every
+                // connection attempt crash again
+                val key = variable.substring(0, pos).trim()
+                if (!ENV_NAME_REGEX.matches(key)) {
+                    Log.w("SagerNet", "skipped invalid environment variable name: \"$key\"")
+                    continue
+                }
                 val value = if (pos == variable.length - 1) "" else variable.substring(pos + 1)
+                if (value.contains('\u0000')) continue
                 env[key] = value
             }
         }
 
         if (!lastStartupFailed) {
             env.forEach { (key, value) ->
-                Os.setenv(key, value, true)
+                try {
+                    Os.setenv(key, value, true)
+                } catch (e: Exception) {
+                    Log.w("SagerNet", "Os.setenv($key) failed", e)
+                }
             }
         } else if (isMainProcess) {
             // If incorrect environment variables causes panic during Go initialization,
@@ -150,7 +163,11 @@ class SagerNet : Application(),
         if (!lastStartupFailed) {
             env.forEach { (key, value) ->
                 // also set environment variables with Go os.Setenv, just in case
-                Libexclavecore.setenv(key, value)
+                try {
+                    Libexclavecore.setenv(key, value)
+                } catch (e: Exception) {
+                    Log.w("SagerNet", "setenv($key) failed", e)
+                }
             }
         }
 
@@ -284,6 +301,9 @@ class SagerNet : Application(),
 
     @SuppressLint("InlinedApi")
     companion object {
+
+        /** Round 30: what a start-up environment variable name may look like */
+        private val ENV_NAME_REGEX = Regex("[A-Za-z_][A-Za-z0-9_]*")
 
         @Volatile
         var started = false

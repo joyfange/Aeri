@@ -38,6 +38,9 @@ type HTTPClient interface {
 	RestrictedTLS()
 	UseUDS(path string)
 	KeepAlive()
+	// SetMaxContentLength caps how many bytes GetContent / GetContentString read from a response
+	// body; a larger body fails with an error instead of being read whole into memory. 0 = no cap.
+	SetMaxContentLength(limit int64)
 	NewRequest() HTTPRequest
 	Close()
 }
@@ -70,10 +73,14 @@ var (
 )
 
 type httpClient struct {
-	tls       tls.Config
-	client    http.Client
-	transport http.Transport
+	tls        tls.Config
+	client     http.Client
+	transport  http.Transport
+	maxContent int64
 }
+
+// error bodies are only shown to the user: never read more than this of them
+const httpErrorBodyLimit = 4096
 
 func NewHttpClient() HTTPClient {
 	client := new(httpClient)
@@ -105,6 +112,13 @@ func (c *httpClient) UseUDS(path string) {
 
 func (c *httpClient) KeepAlive() {
 	c.transport.DisableKeepAlives = false
+}
+
+func (c *httpClient) SetMaxContentLength(limit int64) {
+	if limit < 0 {
+		limit = 0
+	}
+	c.maxContent = limit
 }
 
 func (c *httpClient) NewRequest() HTTPRequest {
@@ -164,7 +178,7 @@ func (r *httpRequest) Execute() (HTTPResponse, error) {
 	if err != nil {
 		return nil, err
 	}
-	httpResp := &httpResponse{Response: response}
+	httpResp := &httpResponse{Response: response, maxContent: r.maxContent}
 	// 206 only comes back when the caller asked for a Range (header-only requests)
 	if response.StatusCode != http.StatusOK && !(response.StatusCode == http.StatusPartialContent && r.request.Header.Get("Range") != "") {
 		return nil, errors.New(httpResp.errorString())
@@ -175,23 +189,37 @@ func (r *httpRequest) Execute() (HTTPResponse, error) {
 type httpResponse struct {
 	*http.Response
 
+	maxContent     int64
 	getContentOnce sync.Once
 	content        []byte
 	contentError   error
 }
 
 func (h *httpResponse) errorString() string {
-	content, err := h.GetContentString()
+	defer h.Body.Close()
+	content, err := io.ReadAll(io.LimitReader(h.Body, httpErrorBodyLimit))
 	if err != nil {
 		return fmt.Sprint("HTTP ", h.Status, ": ", err.Error())
 	}
-	return fmt.Sprint("HTTP ", h.Status, ": ", content)
+	return fmt.Sprint("HTTP ", h.Status, ": ", string(content))
 }
 
 func (h *httpResponse) GetContent() ([]byte, error) {
 	h.getContentOnce.Do(func() {
 		defer h.Body.Close()
-		h.content, h.contentError = io.ReadAll(h.Body)
+		if h.maxContent <= 0 {
+			h.content, h.contentError = io.ReadAll(h.Body)
+			return
+		}
+		if h.ContentLength > h.maxContent {
+			h.contentError = fmt.Errorf("response body too large: %d bytes (limit %d)", h.ContentLength, h.maxContent)
+			return
+		}
+		h.content, h.contentError = io.ReadAll(io.LimitReader(h.Body, h.maxContent+1))
+		if h.contentError == nil && int64(len(h.content)) > h.maxContent {
+			h.content = nil
+			h.contentError = fmt.Errorf("response body too large: over %d bytes", h.maxContent)
+		}
 	})
 	if h.contentError != nil {
 		return nil, h.contentError

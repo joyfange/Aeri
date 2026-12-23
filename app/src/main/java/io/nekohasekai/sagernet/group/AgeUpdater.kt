@@ -22,8 +22,6 @@ package io.nekohasekai.sagernet.group
 
 import androidx.core.net.toUri
 import io.nekohasekai.sagernet.R
-import io.nekohasekai.sagernet.SagerNet
-import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.database.GroupManager
 import io.nekohasekai.sagernet.database.ProxyEntity
 import io.nekohasekai.sagernet.database.ProxyGroup
@@ -56,11 +54,7 @@ object AgeUpdater : GroupUpdater() {
             val data = Libexclavecore.ageArmerDecrypt(content, subscription.agePrivateKey)
             proxies = data?.let { parseRaw(String(data)) } ?: error(app.getString(R.string.no_proxies_found_in_subscription))
         } else {
-            val response = Libexclavecore.newHttpClient().apply {
-                if (SagerNet.started && DataStore.startedProfile > 0) {
-                    useUDS(SagerNet.deviceStorage.noBackupFilesDir.toString() + "/ipc.sock")
-                }
-            }.newRequest().apply {
+            val response = fetchWithSubscriptionClient {
                 setURL(subscription.link)
                 if (subscription.customUserAgent.isNotEmpty()) {
                     setUserAgent(subscription.customUserAgent)
@@ -74,7 +68,7 @@ object AgeUpdater : GroupUpdater() {
                         setHeader(header.substringBefore(":"), header.substringAfter(":").trimStart())
                     }
                 }
-            }.execute()
+            }
 
             val data = Libexclavecore.ageArmerDecrypt(response.content, subscription.agePrivateKey)
             proxies = data?.let { parseRaw(String(data)) } ?: error(app.getString(R.string.no_proxies_found))
@@ -120,6 +114,7 @@ object AgeUpdater : GroupUpdater() {
 
         proxies.forEach { it.applyDefaultValues() }
 
+        val parsedCount = proxies.size
         if (subscription.nameFilter.isNotEmpty()) {
             val pattern = Regex(subscription.nameFilter)
             proxies = proxies.filter { !pattern.containsMatchIn(it.name) }
@@ -128,6 +123,7 @@ object AgeUpdater : GroupUpdater() {
             val pattern = Regex(subscription.nameFilter1)
             proxies = proxies.filter { pattern.containsMatchIn(it.name) }
         }
+        checkNameFilterKeepsNodes(proxyGroup, parsedCount, proxies.size, userInterface, byUser)
 
         val proxiesMap = LinkedHashMap<String, AbstractBean>()
         for (proxy in proxies) {
