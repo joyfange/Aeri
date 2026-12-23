@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Round 37b: 88dp = 9 + 16 (protocol · port, 使用中) + 34 (name, two lines shrinking to 12sp) + 20 (latency, signal, traffic) + 9. Round 37: 110dp: a 16dp row for 使用中 above the name, the name 40dp (two lines at 1.15), the
+<!-- Round 38: the name first (34dp), then protocol · port (or 负载均衡 · strategy · group) with 使用中 at its end. Round 37b: 88dp = 9 + 16 (protocol · port, 使用中) + 34 (name, two lines shrinking to 12sp) + 20 (latency, signal, traffic) + 9. Round 37: 110dp: a 16dp row for 使用中 above the name, the name 40dp (two lines at 1.15), the
      protocol 16dp, the bottom row 22dp with the latency, the signal bars and the traffic at the end.
      完整方案: a node card of the grid, fixed 104dp (a row is always equal), 18dp corners, 14dp
      inside at the sides and 10dp at top and bottom, three fixed zones with no empty half: the name
@@ -47,6 +47,26 @@
                 android:layout_height="50dp"
                 android:orientation="vertical">
 
+                <TextView
+                    android:id="@+id/profile_name"
+                    android:layout_width="match_parent"
+                    android:layout_height="34dp"
+                    android:breakStrategy="balanced"
+                    android:ellipsize="end"
+                    android:fontFamily="sans-serif-medium"
+                    android:gravity="center_vertical|start"
+                    android:hyphenationFrequency="none"
+                    android:includeFontPadding="false"
+                    android:maxLines="2"
+                    android:textColor="?attr/colorOnSurface"
+                    android:textSize="15sp"
+                    app:autoSizeMaxTextSize="15sp"
+                    app:autoSizeMinTextSize="12sp"
+                    app:autoSizeStepGranularity="1sp"
+                    app:autoSizeTextType="uniform"
+                    tools:ignore="UnusedAttribute"
+                    tools:text="🇯🇵 日本 · ISP · Sony Tokyo 01" />
+
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="16dp"
@@ -85,25 +105,7 @@
                         tools:visibility="visible" />
                 </LinearLayout>
 
-                <TextView
-                    android:id="@+id/profile_name"
-                    android:layout_width="match_parent"
-                    android:layout_height="34dp"
-                    android:breakStrategy="balanced"
-                    android:ellipsize="end"
-                    android:fontFamily="sans-serif-medium"
-                    android:gravity="center_vertical|start"
-                    android:hyphenationFrequency="none"
-                    android:includeFontPadding="false"
-                    android:maxLines="2"
-                    android:textColor="?attr/colorOnSurface"
-                    android:textSize="15sp"
-                    app:autoSizeMaxTextSize="15sp"
-                    app:autoSizeMinTextSize="12sp"
-                    app:autoSizeStepGranularity="1sp"
-                    app:autoSizeTextType="uniform"
-                    tools:ignore="UnusedAttribute"
-                    tools:text="🇯🇵 日本 · ISP · Sony Tokyo 01" />
+
             </LinearLayout>
 
             <LinearLayout

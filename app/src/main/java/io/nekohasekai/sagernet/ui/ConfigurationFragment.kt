@@ -211,6 +211,10 @@ class ConfigurationFragment @JvmOverloads constructor(
      * Round 36: a group tab's text: its name, or 分组 N when the name is empty or only emoji (a tab
      * showing just ☁️ said nothing), with its node count once known (香港 · 12)
      */
+    /** round 38: group names by id, for the load balancers that balance a whole group */
+    val groupNames: Map<Long, String>
+        get() = if (::adapter.isInitialized) adapter.groupList.associate { it.id to it.displayName() } else emptyMap()
+
     fun tabTitle(group: ProxyGroup, position: Int): String {
         val name = group.displayName().trim()
         val readable = name.any { Character.isLetterOrDigit(it) }
@@ -2158,7 +2162,9 @@ class ConfigurationFragment @JvmOverloads constructor(
                     val parts = arrayListOf(proxyEntity.displayType())
                     bean.strategy?.takeIf { it.isNotBlank() }?.let { parts.add(it) }
                     if (bean.type == io.nekohasekai.sagernet.fmt.internal.BalancerBean.TYPE_GROUP) {
-                        parts.add(view.context.getString(R.string.balancer_by_group))
+                        // round 38: the group it balances, by name
+                        val group = parent?.groupNames?.get(bean.groupId ?: -1L)
+                        parts.add(group ?: view.context.getString(R.string.balancer_by_group))
                     } else {
                         parts.add(view.context.getString(R.string.nodes_count, bean.proxies?.size ?: 0))
                     }
@@ -2202,11 +2208,8 @@ class ConfigurationFragment @JvmOverloads constructor(
                 showAddress(proxyEntity)
 
                 when {
-                    // round 37: 未测 in words instead of a dash (read as a stray line on the cards)
-                    proxyEntity.status <= 0 -> {
-                        profileStatus.setText(R.string.latency_untested)
-                        profileStatus.setTextColor(view.context.getColorAttr(com.google.android.material.R.attr.colorOnSurfaceVariant))
-                    }
+                    // round 38: nothing while untested (round 37 wrote 未测, before that a dash)
+                    proxyEntity.status <= 0 -> profileStatus.text = ""
                     proxyEntity.status == 1 -> {
                         // round 36: the number in 17sp, a small "ms"
                         profileStatus.text = android.text.SpannableString("${proxyEntity.ping} ms").apply {
@@ -2322,14 +2325,17 @@ class ConfigurationFragment @JvmOverloads constructor(
 
                 showTraffic(tx, rx)
                 showAddress(proxyEntity)
-                if (proxyEntity.status <= 0) profileStatus.setText(R.string.latency_untested) // round 37b: as updateState
+                if (proxyEntity.status <= 0) profileStatus.text = "" // round 38: as updateState
                 styleLatency(proxyEntity)
             }
 
             private fun showTraffic(tx: Long, rx: Long) {
                 trafficDown.isVisible = false
                 // round 36: the total under the latency, with its unit (⇅ 14.5 GB), only when there is some
-                trafficText.text = if (tx + rx == 0L) "" else "⇅ " + FormatFileSizeCompat.formatFileSize(view.context, tx + rx, useIECUnit)
+                // round 38: upload and download apart (↑ 1.2 MB  ↓ 36.7 MB), never one total
+                trafficText.text = if (tx + rx == 0L) "" else
+                    "↑ " + FormatFileSizeCompat.formatFileSize(view.context, tx, useIECUnit) +
+                        "  ↓ " + FormatFileSizeCompat.formatFileSize(view.context, rx, useIECUnit)
                 // round 37: the traffic is back on every card (asked for after the 完整方案 build)
                 trafficText.isVisible = tx + rx != 0L
                 trafficBlock.isGone = true

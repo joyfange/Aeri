@@ -396,8 +396,11 @@ object AppearanceDialogs {
         content.addView(Slider(context).apply {
             valueFrom = min.toFloat()
             valueTo = max.toFloat()
-            stepSize = Appearance.SCALE_STEP.toFloat()
-            value = (((selected - min) / Appearance.SCALE_STEP) * Appearance.SCALE_STEP + min).toFloat()
+            // round 38: the step must divide the range (the 96-100 % card opacity range with a 5 %
+            // step crashed the slider as soon as it was laid out)
+            val step = if ((max - min) % Appearance.SCALE_STEP == 0) Appearance.SCALE_STEP else 1
+            stepSize = step.toFloat()
+            value = (((selected - min) / step) * step + min).coerceIn(min, max).toFloat()
             setLabelFormatter { "${it.roundToInt()}%" }
             addOnChangeListener { slider, v, fromUser ->
                 val snapped = v.roundToInt()
