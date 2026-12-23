@@ -302,9 +302,9 @@ object Appearance {
 
     const val BACKGROUND_DIM_AUTO = -1
     const val BACKGROUND_DIM_MAX = 80
-    // round 36: the automatic scrim, 40 % over a bright look, 45 % over a dark one (round 35: 30 / 40)
-    const val BACKGROUND_DIM_LIGHT = 40
-    const val BACKGROUND_DIM_DARK = 45
+    // 完整方案: the automatic scrim, 45 % over a bright look, 50 % over a dark one (round 36: 40 / 45)
+    const val BACKGROUND_DIM_LIGHT = 45
+    const val BACKGROUND_DIM_DARK = 50
 
     /** Round 33: the scrim over a background image in percent; -1 (auto) = 25 light, 35 dark */
     // round 36: the automatic value is also the least: a lower scrim saved before (25 / 35 were
@@ -344,7 +344,7 @@ object Appearance {
     /** round 17: 卡片不透明度 (percent) */
     // round 35: cards stay at least 92 % opaque over a background (text contrast); a lower value
     // saved before is kept in the settings and read as 92
-    const val CARD_OPACITY_MIN = 94 // round 36 (round 35: 92)
+    const val CARD_OPACITY_MIN = 96 // 完整方案 (round 36: 94, round 35: 92)
     const val CARD_OPACITY_MAX = 100
 
     val cardOpacityPercent get() = DataStore.uiCardOpacity.coerceIn(CARD_OPACITY_MIN, CARD_OPACITY_MAX)

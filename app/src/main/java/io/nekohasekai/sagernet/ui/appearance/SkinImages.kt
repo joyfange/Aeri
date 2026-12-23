@@ -394,18 +394,29 @@ object SkinImages {
 
     const val BRIGHT_LUMINANCE = 0.2
 
+    /** 完整方案: a color with almost no hue (HCT chroma under 10), from a grey / black-and-white image */
+    @android.annotation.SuppressLint("RestrictedApi")
+    fun isNeutral(color: Int) = com.google.android.material.color.utilities.Hct.fromInt(color).chroma < 10.0
+
     /**
-     * Round 36: a color taken from an image as a seed: colorfulness kept between 36 and 60 (HCT
-     * chroma), so a greyish pick is made purer and a loud one calmer; a dark brownish / olive pick
-     * (hue 20-110, tone under 55) is lifted to tone 60, which reads warm instead of dirty
+     * A color taken from an image as a seed (round 36, 完整方案):
+     * - a grey pick stays as it is (its hue is noise: raising its chroma turned grey images blue)
+     * - otherwise colorfulness is kept between 36 and 60 (HCT chroma) and the tone between 40 and 70
+     * - the brown / mustard / olive zone (hue 40-100) is left: hues under 70 move to 30 (a warm
+     *   coral), the others to 130 (a fresh green), at tone 60 or more, so the scheme never turns dirty
      */
     @android.annotation.SuppressLint("RestrictedApi")
     fun cleanSeed(color: Int): Int {
         val hct = com.google.android.material.color.utilities.Hct.fromInt(color)
+        if (hct.chroma < 10.0) return color
+        var hue = hct.hue
         val chroma = hct.chroma.coerceIn(36.0, 60.0)
-        var tone = hct.tone.coerceIn(35.0, 70.0)
-        if (hct.hue in 20.0..110.0 && tone < 55.0) tone = 60.0
-        return com.google.android.material.color.utilities.Hct.from(hct.hue, chroma, tone).toInt()
+        var tone = hct.tone.coerceIn(40.0, 70.0)
+        if (hue in 40.0..100.0) {
+            hue = if (hue < 70.0) 30.0 else 130.0
+            tone = tone.coerceAtLeast(60.0)
+        }
+        return com.google.android.material.color.utilities.Hct.from(hue, chroma, tone).toInt()
     }
 
     /** the seed color candidates (best first) and the mean relative luminance of an image */

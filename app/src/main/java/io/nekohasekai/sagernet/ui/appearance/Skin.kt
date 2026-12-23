@@ -184,23 +184,23 @@ object BuiltinSkins {
             Appearance.PaletteStyle.Neutral, "0", false, Appearance.BackgroundType.NONE, 100, false, FOLLOW),
         // #67C7C4 muted teal -> Cyan; round 35: the dark reference (deep background, cyan accent, stars)
         builtin("amoled", R.string.skin_builtin_amoled, Theme.CYAN, 0xFF67C7C4.toInt(),
-            Appearance.PaletteStyle.TonalSpot, "0.5", true, Appearance.BackgroundType.SPACE, 94, false, DARK,
+            Appearance.PaletteStyle.TonalSpot, "0.5", true, Appearance.BackgroundType.SPACE, 96, false, DARK,
             backgroundIntensity = 60),
         // round 35: the light glass look of the reference (misty blue / pink background, white glass,
         // blue accent): #6F8FCF soft blue (hue 221) -> Blue, light
         builtin("glass", R.string.skin_builtin_glass, Theme.BLUE, 0xFF6F8FCF.toInt(),
-            Appearance.PaletteStyle.TonalSpot, "0", false, Appearance.BackgroundType.CIRCLES, 94, false, LIGHT,
+            Appearance.PaletteStyle.TonalSpot, "0", false, Appearance.BackgroundType.CIRCLES, 96, false, LIGHT,
             backgroundIntensity = 50),
         // #8B7FA8 grey violet -> Deep Purple
         builtin("cyber", R.string.skin_builtin_cyber, Theme.DEEP_PURPLE, 0xFF8B7FA8.toInt(),
-            Appearance.PaletteStyle.TonalSpot, "0", false, Appearance.BackgroundType.MESH, 94, false, DARK,
+            Appearance.PaletteStyle.TonalSpot, "0", false, Appearance.BackgroundType.MESH, 96, false, DARK,
             backgroundIntensity = 55),
         // #A08C6A paper tan -> Brown
         builtin("paper", R.string.skin_builtin_paper, Theme.BROWN, 0xFFA08C6A.toInt(),
             Appearance.PaletteStyle.Neutral, "0", false, Appearance.BackgroundType.NONE, 100, false, LIGHT),
         // #7D8F69 sage -> Light Green
         builtin("forest", R.string.skin_builtin_forest, Theme.LIGHT_GREEN, 0xFF7D8F69.toInt(),
-            Appearance.PaletteStyle.Neutral, "0", false, Appearance.BackgroundType.RINGS, 94, false, FOLLOW,
+            Appearance.PaletteStyle.Neutral, "0", false, Appearance.BackgroundType.RINGS, 96, false, FOLLOW,
             backgroundIntensity = 45),
     )
 

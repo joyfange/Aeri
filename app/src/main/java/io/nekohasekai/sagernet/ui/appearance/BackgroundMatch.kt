@@ -56,7 +56,7 @@ object BackgroundMatch {
         var focusY: Int,
     )
 
-    const val CARD_OPACITY = 94 // round 36 (was 92)
+    const val CARD_OPACITY = 96 // 完整方案 (round 36: 94)
     private val FOCUS_STEPS = intArrayOf(0, 50, 100)
 
     /** the proposal for an image: its best color, Fidelity, light for a bright image, dark otherwise */
@@ -66,7 +66,9 @@ object BackgroundMatch {
         val bright = analysis?.bright ?: false
         return Choice(
             seed = analysis?.colors?.firstOrNull() ?: fallbackSeed,
-            style = Appearance.PaletteStyle.Fidelity,
+            // 完整方案: a grey image keeps a neutral scheme (it turned blue before)
+            style = if (SkinImages.isNeutral(analysis?.colors?.firstOrNull() ?: fallbackSeed)) Appearance.PaletteStyle.Neutral
+            else Appearance.PaletteStyle.Fidelity,
             night = if (bright) 2 else 1,
             dim = if (bright) Appearance.BACKGROUND_DIM_LIGHT else Appearance.BACKGROUND_DIM_DARK,
             focusX = focusX,
