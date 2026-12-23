@@ -182,13 +182,14 @@ object BuiltinSkins {
         // #64748B slate -> Blue Grey
         builtin("minimal", R.string.skin_builtin_minimal, Theme.BLUE_GREY, 0xFF64748B.toInt(),
             Appearance.PaletteStyle.Neutral, "0", false, Appearance.BackgroundType.NONE, 100, false, FOLLOW),
-        // #67C7C4 muted teal -> Cyan
+        // #67C7C4 muted teal -> Cyan; round 35: the dark reference (deep background, cyan accent, stars)
         builtin("amoled", R.string.skin_builtin_amoled, Theme.CYAN, 0xFF67C7C4.toInt(),
             Appearance.PaletteStyle.TonalSpot, "0.5", true, Appearance.BackgroundType.SPACE, 92, false, DARK,
             backgroundIntensity = 60),
-        // #7A9BB5 misty blue (hue 207) -> Light Blue
-        builtin("glass", R.string.skin_builtin_glass, Theme.LIGHT_BLUE, 0xFF7A9BB5.toInt(),
-            Appearance.PaletteStyle.TonalSpot, "0", false, Appearance.BackgroundType.CIRCLES, 90, false, FOLLOW,
+        // round 35: the light glass look of the reference (misty blue / pink background, white glass,
+        // blue accent): #6F8FCF soft blue (hue 221) -> Blue, light
+        builtin("glass", R.string.skin_builtin_glass, Theme.BLUE, 0xFF6F8FCF.toInt(),
+            Appearance.PaletteStyle.TonalSpot, "0", false, Appearance.BackgroundType.CIRCLES, 92, false, LIGHT,
             backgroundIntensity = 50),
         // #8B7FA8 grey violet -> Deep Purple
         builtin("cyber", R.string.skin_builtin_cyber, Theme.DEEP_PURPLE, 0xFF8B7FA8.toInt(),

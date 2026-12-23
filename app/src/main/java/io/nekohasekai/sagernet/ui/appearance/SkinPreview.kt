@@ -288,68 +288,59 @@ class SkinPreviewView @JvmOverloads constructor(
             paint.style = Paint.Style.FILL
         }
 
-        // top bar capsule with the title
-        val barHeight = 18f * unit
-        rect.set(pad, pad, w - pad, pad + barHeight)
-        surfaceRect(barHeight / 2f, glass(colors.container))
-        paint.color = ColorUtils.setAlphaComponent(colors.onSurface, 200)
-        rect.set(pad + 12f * unit, pad + barHeight / 2f - 2.5f * unit, pad + 50f * unit, pad + barHeight / 2f + 2.5f * unit)
-        canvas.drawRoundRect(rect, 2.5f * unit, 2.5f * unit, paint)
-
-        // three node cards, the first one selected
-        val dockHeight = 26f * unit
-        val rowHeight = 26f * unit
-        val gap = 5f * unit
-        var top = pad + barHeight + 8f * unit
-        for (i in 0 until 3) {
-            if (top + rowHeight > h - pad - dockHeight - 6f * unit) break
-            val selected = i == 0
-            rect.set(pad, top, w - pad, top + rowHeight)
-            surfaceRect(rowHeight / 3f, glass(if (selected) colors.primaryContainer else colors.container))
-            if (selected) {
-                paint.color = colors.primary
-                rect.set(pad + 1.5f * unit, top + 7f * unit, pad + 3f * unit, top + rowHeight - 7f * unit)
-                canvas.drawRoundRect(rect, unit, unit, paint)
-            }
-            val cy = top + rowHeight / 2f
-            // region badge
-            val badgeRadius = 7f * unit
-            val bx = pad + 6f * unit + badgeRadius
-            paint.color = ColorUtils.setAlphaComponent(colors.primary, 0x1F)
-            canvas.drawCircle(bx, cy, badgeRadius, paint)
-            paint.color = colors.primary
-            canvas.drawCircle(bx, cy, 2.2f * unit, paint)
-            // name and protocol
-            val textHeight = 4.5f * unit
-            val nameLeft = bx + badgeRadius + 5f * unit
-            val pillWidth = BADGE_WIDTHS[i] * unit
-            val nameRight = nameLeft + (w - pad - 8f * unit - pillWidth - nameLeft) * NAME_WIDTHS[i]
-            rect.set(nameLeft, cy - 5.5f * unit, nameRight, cy - 5.5f * unit + textHeight)
-            paint.color = ColorUtils.setAlphaComponent(if (selected) colors.onPrimaryContainer else colors.onSurface, 215)
-            canvas.drawRoundRect(rect, textHeight / 2f, textHeight / 2f, paint)
-            rect.set(nameLeft, cy + 2f * unit, nameLeft + 16f * unit, cy + 2f * unit + 3.5f * unit)
-            paint.color = ColorUtils.setAlphaComponent(colors.onSurfaceVariant, 150)
-            canvas.drawRoundRect(rect, 1.75f * unit, 1.75f * unit, paint)
-            // latency pill
-            val pillRight = w - pad - 6f * unit
-            val pillHeight = 9f * unit
-            rect.set(pillRight - pillWidth, cy + 0.5f * unit, pillRight, cy + 0.5f * unit + pillHeight)
-            paint.color = ColorUtils.setAlphaComponent(colors.latency[i], 0x24)
-            canvas.drawRoundRect(rect, pillHeight / 2f, pillHeight / 2f, paint)
-            paint.color = colors.latency[i]
-            canvas.drawCircle(rect.left + 4.5f * unit, rect.centerY(), 1.8f * unit, paint)
-            rect.set(rect.left + 8f * unit, rect.centerY() - 1.5f * unit, rect.right - 4f * unit, rect.centerY() + 1.5f * unit)
-            canvas.drawRoundRect(rect, 1.5f * unit, 1.5f * unit, paint)
-            top += rowHeight + gap
+        // round 35 (界面重构): the new structure in small: the large title with three separate round
+        // buttons, node rows (flag, name, details, latency with signal bars; the first selected with
+        // a primary outline and a check), the connect card with the round button in the middle, its
+        // status line and speed pill, and the bottom navigation with 节点 selected
+        val onSurface = colors.onSurface
+        fun bar(l: Float, t: Float, r: Float, b: Float, color: Int) {
+            paint.style = Paint.Style.FILL
+            paint.color = color
+            rect.set(l, t, r, b)
+            canvas.drawRoundRect(rect, (b - t) / 2f, (b - t) / 2f, paint)
+        }
+        fun glassCircle(cx: Float, cy: Float, r: Float) {
+            paint.style = Paint.Style.FILL
+            paint.color = glass(colors.container)
+            canvas.drawCircle(cx, cy, r, paint)
+            paint.style = Paint.Style.STROKE
+            paint.strokeWidth = 0.6f * unit
+            paint.color = highlight
+            canvas.drawCircle(cx, cy, r, paint)
+            paint.style = Paint.Style.FILL
         }
 
-        // the dock: glass capsule, connected button at the start, state and speed, two icon buttons
-        val dockTop = h - pad - dockHeight
-        rect.set(pad, dockTop, w - pad, h - pad)
-        surfaceRect(dockHeight / 2f, glass(colors.container))
-        val buttonRadius = 9.5f * unit
-        val bcx = pad + 3.5f * unit + buttonRadius
-        val bcy = dockTop + dockHeight / 2f
+        // title and round buttons
+        val titleTop = pad + 2f * unit
+        bar(pad + 2f * unit, titleTop, pad + 44f * unit, titleTop + 7f * unit, ColorUtils.setAlphaComponent(onSurface, 225))
+        bar(pad + 2f * unit, titleTop + 10f * unit, pad + 34f * unit, titleTop + 13f * unit, ColorUtils.setAlphaComponent(colors.onSurfaceVariant, 150))
+        val circleRadius = 6.5f * unit
+        for (k in 0 until 3) {
+            glassCircle(w - pad - circleRadius - k * (circleRadius * 2f + 3f * unit), titleTop + 6.5f * unit, circleRadius)
+        }
+
+        // bottom navigation and the connect card above it
+        val navHeight = 22f * unit
+        val navTop = h - navHeight
+        rect.set(0f, navTop, w, h + 12f * unit)
+        surfaceRect(12f * unit, glass(colors.container))
+        val slot = w / 4f
+        for (k in 0 until 4) {
+            val cx = slot * k + slot / 2f
+            if (k == 0) bar(cx - 8f * unit, navTop + 3.5f * unit, cx + 8f * unit, navTop + 11.5f * unit, ColorUtils.setAlphaComponent(colors.primary, 0x24))
+            paint.color = if (k == 0) colors.primary else ColorUtils.setAlphaComponent(colors.onSurfaceVariant, 170)
+            canvas.drawCircle(cx, navTop + 7.5f * unit, 2.6f * unit, paint)
+            bar(cx - 5f * unit, navTop + 14.5f * unit, cx + 5f * unit, navTop + 16.5f * unit, paint.color)
+        }
+        val connectHeight = 46f * unit
+        val connectTop = navTop - 5f * unit - connectHeight
+        rect.set(pad, connectTop, w - pad, connectTop + connectHeight)
+        surfaceRect(12f * unit, glass(colors.container))
+        val bcx = w / 2f
+        val buttonRadius = 11f * unit
+        val bcy = connectTop + 4f * unit + buttonRadius + 2f * unit
+        paint.color = ColorUtils.setAlphaComponent(colors.primary, 0x30)
+        canvas.drawCircle(bcx, bcy, buttonRadius * 1.3f, paint)
         paint.color = colors.primary
         canvas.drawCircle(bcx, bcy, buttonRadius, paint)
         paint.style = Paint.Style.STROKE
@@ -361,17 +352,56 @@ class SkinPreviewView @JvmOverloads constructor(
         canvas.drawArc(rect, -60f, 300f, false, paint)
         canvas.drawLine(bcx, bcy - glyph * 1.15f, bcx, bcy - glyph * 0.15f, paint)
         paint.style = Paint.Style.FILL
-        val textLeft = bcx + buttonRadius + 5f * unit
-        paint.color = ColorUtils.setAlphaComponent(colors.onSurface, 210)
-        rect.set(textLeft, bcy - 5f * unit, textLeft + 28f * unit, bcy - 1f * unit)
-        canvas.drawRoundRect(rect, 2f * unit, 2f * unit, paint)
-        paint.color = colors.secondary
-        rect.set(textLeft, bcy + 2f * unit, textLeft + 20f * unit, bcy + 5f * unit)
-        canvas.drawRoundRect(rect, 1.5f * unit, 1.5f * unit, paint)
-        paint.color = ColorUtils.setAlphaComponent(colors.onSurfaceVariant, 0x24)
-        val iconRadius = 6f * unit
-        canvas.drawCircle(w - pad - 5f * unit - iconRadius, bcy, iconRadius, paint)
-        canvas.drawCircle(w - pad - 8f * unit - iconRadius * 3f, bcy, iconRadius, paint)
+        val statusY = bcy + buttonRadius * 1.3f + 3f * unit
+        bar(bcx - 22f * unit, statusY, bcx + 22f * unit, statusY + 3.5f * unit, ColorUtils.setAlphaComponent(onSurface, 210))
+        bar(bcx - 18f * unit, statusY + 6f * unit, bcx + 18f * unit, statusY + 12f * unit, ColorUtils.setAlphaComponent(colors.onSurfaceVariant, 0x30))
+
+        // chips and node rows between the title and the connect card
+        var top = titleTop + 19f * unit
+        for (k in 0 until 3) {
+            val l = pad + k * 25f * unit
+            bar(l, top, l + 22f * unit, top + 8f * unit, if (k == 0) colors.primary else glass(colors.container))
+        }
+        top += 12f * unit
+        val rowHeight = 20f * unit
+        val gap = 4f * unit
+        for (i in 0 until 3) {
+            if (top + rowHeight > connectTop - 3f * unit) break
+            val selected = i == 0
+            rect.set(pad, top, w - pad, top + rowHeight)
+            surfaceRect(6f * unit, glass(if (selected) colors.primaryContainer else colors.container))
+            if (selected) {
+                paint.style = Paint.Style.STROKE
+                paint.strokeWidth = 1.1f * unit
+                paint.color = colors.primary
+                canvas.drawRoundRect(rect, 6f * unit, 6f * unit, paint)
+                paint.style = Paint.Style.FILL
+                canvas.drawCircle(w - pad - 3.5f * unit, top + 3.5f * unit, 1.8f * unit, paint)
+            }
+            val cy = top + rowHeight / 2f
+            // flag, name, details
+            paint.color = FLAG_COLORS[i]
+            rect.set(pad + 5f * unit, cy - 5.5f * unit, pad + 12f * unit, cy - 1.5f * unit)
+            canvas.drawRoundRect(rect, unit, unit, paint)
+            val nameLeft = pad + 14f * unit
+            val latencyWidth = 22f * unit
+            val nameRight = nameLeft + (w - pad - latencyWidth - nameLeft - 6f * unit) * NAME_WIDTHS[i]
+            bar(nameLeft, cy - 5.5f * unit, nameRight, cy - 1.5f * unit,
+                ColorUtils.setAlphaComponent(if (selected) colors.onPrimaryContainer else onSurface, 215))
+            bar(pad + 5f * unit, cy + 2f * unit, pad + 5f * unit + 26f * unit, cy + 5f * unit,
+                ColorUtils.setAlphaComponent(colors.onSurfaceVariant, 150))
+            // latency and signal bars
+            val latencyRight = w - pad - 6f * unit
+            bar(latencyRight - latencyWidth, cy - 2f * unit, latencyRight - 8f * unit, cy + 2f * unit, colors.latency[i])
+            paint.color = colors.latency[i]
+            for (b in 0 until 3) {
+                val bh = (b + 1) * 1.6f * unit
+                val bl = latencyRight - 6f * unit + b * 2.2f * unit
+                rect.set(bl, cy + 2.5f * unit - bh, bl + 1.4f * unit, cy + 2.5f * unit)
+                if (b < 3 - i) canvas.drawRect(rect, paint)
+            }
+            top += rowHeight + gap
+        }
         canvas.restore()
     }
 
@@ -433,7 +463,8 @@ class SkinPreviewView @JvmOverloads constructor(
         private const val STILL_FRAME_STEPS = 90
         private const val STILL_FRAME_TIME = 6_000f
         private const val FRAME_MAX_SIDE = 360f
-        private val BADGE_WIDTHS = floatArrayOf(22f, 26f, 30f)
+        // round 35: three flag-like tiles in front of the node names (flags, not theme colors)
+        private val FLAG_COLORS = intArrayOf(0xFFE5484D.toInt(), 0xFF3E63DD.toInt(), 0xFF30A46C.toInt())
         private val NAME_WIDTHS = floatArrayOf(1f, 0.76f, 0.9f)
     }
 }
