@@ -22,6 +22,10 @@
         <!-- Round 15: Re-NekoBox ExpressiveConnectionDock as one control: a floating pill (16dp from
              the sides, 12dp above the navigation bar, see StatsBar) with the status / speed text and the
              round connect button at its end. The pill color follows the connection state. -->
+        <!-- Round 35 (界面重构): the connect area of 节点, its own glass card above the bottom
+             navigation: a 76dp round connect button in the middle (idle glass with a grey power
+             icon, connecting with the turning ring, connected primary with a halo), under it
+             ● 状态 · 节点 · 时长, under that the ↑ / ↓ speed pill. Only on 节点 (MainActivity). -->
         <io.nekohasekai.sagernet.widget.StatsBar
             android:id="@+id/stats"
             android:layout_width="match_parent"
@@ -35,31 +39,21 @@
             android:clipChildren="false"
             android:clipToPadding="false"
             android:focusable="true"
-            android:gravity="center_vertical"
-            android:minHeight="@dimen/dock_min_height"
-            android:nextFocusRight="@+id/fab"
-            android:orientation="horizontal"
-            android:paddingStart="10dp"
-            android:paddingLeft="10dp"
-            android:paddingTop="10dp"
-            android:paddingEnd="8dp"
-            android:paddingRight="8dp"
-            android:paddingBottom="10dp">
-            <!-- round 34: connect button at the start (56dp circle; idle surfaceContainerHighest,
-                 connecting primaryContainer with the turning ring, connected primary with a breathing
-                 halo), state and node / speed in the middle, 测速 and 日志 at the end. The pill itself
-                 is glass in every state (StatsBar). -->
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:paddingTop="14dp"
+            android:paddingBottom="12dp">
 
             <FrameLayout
-                android:layout_width="@dimen/dock_button_size"
-                android:layout_height="@dimen/dock_button_size"
+                android:layout_width="@dimen/connect_button_area"
+                android:layout_height="@dimen/connect_button_area"
                 android:clipChildren="false"
                 android:clipToPadding="false">
 
                 <View
                     android:id="@+id/fab_halo"
-                    android:layout_width="@dimen/dock_button_size"
-                    android:layout_height="@dimen/dock_button_size"
+                    android:layout_width="@dimen/connect_button_size"
+                    android:layout_height="@dimen/connect_button_size"
                     android:layout_gravity="center"
                     android:alpha="0"
                     android:background="@null"
@@ -72,102 +66,80 @@
                     android:layout_gravity="center"
                     android:max="1"
                     android:visibility="invisible"
-                    app:indicatorColor="?colorMaterial100"
-                    app:indicatorSize="@dimen/dock_button_ring_size"
+                    app:indicatorColor="?colorPrimary"
+                    app:indicatorSize="@dimen/connect_button_ring_size"
                     app:trackCornerRadius="@dimen/mtrl_progress_track_thickness"
-                    app:trackThickness="8dp" />
+                    app:trackThickness="6dp" />
 
                 <io.nekohasekai.sagernet.widget.ServiceButton
                     android:id="@+id/fab"
-                    android:layout_width="@dimen/dock_button_size"
-                    android:layout_height="@dimen/dock_button_size"
+                    android:layout_width="@dimen/connect_button_size"
+                    android:layout_height="@dimen/connect_button_size"
                     android:layout_gravity="center"
-                    android:nextFocusRight="@+id/stats"
                     app:backgroundTint="@color/fab_background"
                     app:borderWidth="0dp"
                     app:elevation="0dp"
-                    app:fabCustomSize="@dimen/dock_button_size"
+                    app:fabCustomSize="@dimen/connect_button_size"
                     app:hoveredFocusedTranslationZ="0dp"
-                    app:maxImageSize="28dp"
+                    app:maxImageSize="34dp"
                     app:pressedTranslationZ="0dp"
                     app:shapeAppearanceOverlay="@style/ShapeAppearance.SagerNet.Pill"
                     app:srcCompat="@drawable/ic_service_idle" />
 
             </FrameLayout>
 
-            <LinearLayout
-                android:layout_width="0dp"
+            <TextView
+                android:id="@+id/status"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="14dp"
-                android:layout_marginLeft="14dp"
-                android:layout_weight="1"
-                android:orientation="vertical">
+                android:layout_marginTop="6dp"
+                android:layout_marginStart="16dp"
+                android:layout_marginEnd="16dp"
+                android:ellipsize="end"
+                android:fontFeatureSettings="tnum"
+                android:gravity="center"
+                android:maxLines="1"
+                android:textAppearance="?attr/textAppearanceTitleSmall"
+                android:textStyle="bold"
+                tools:text="● 已连接 · 日本 · 00:12:36" />
+
+            <LinearLayout
+                android:id="@+id/speed_pill"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center_vertical"
+                android:minHeight="30dp"
+                android:orientation="horizontal"
+                android:paddingStart="14dp"
+                android:paddingLeft="14dp"
+                android:paddingEnd="14dp"
+                android:paddingRight="14dp">
 
                 <TextView
-                    android:id="@+id/status"
+                    android:id="@+id/tx"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_gravity="start"
-                    android:ellipsize="end"
+                    android:fontFeatureSettings="tnum"
                     android:maxLines="1"
-                    android:textAppearance="?attr/textAppearanceTitleSmall"
-                    android:textStyle="bold"
-                    tools:text="@string/not_connected" />
+                    android:textAppearance="?attr/textAppearanceLabelLarge" />
 
-                <LinearLayout
+                <TextView
+                    android:id="@+id/stats_separator"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:orientation="horizontal">
+                    android:importantForAccessibility="no"
+                    android:text="@string/stats_separator"
+                    android:textAppearance="?attr/textAppearanceLabelLarge" />
 
-                    <TextView
-                        android:id="@+id/tx"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:fontFeatureSettings="tnum"
-                        android:maxLines="1"
-                        android:textAppearance="?attr/textAppearanceLabelMedium" />
-
-                    <TextView
-                        android:id="@+id/stats_separator"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:importantForAccessibility="no"
-                        android:text="@string/stats_separator"
-                        android:textAppearance="?attr/textAppearanceLabelMedium" />
-
-                    <TextView
-                        android:id="@+id/rx"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:fontFeatureSettings="tnum"
-                        android:maxLines="1"
-                        android:textAppearance="?attr/textAppearanceLabelMedium" />
-                </LinearLayout>
-
+                <TextView
+                    android:id="@+id/rx"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFeatureSettings="tnum"
+                    android:maxLines="1"
+                    android:textAppearance="?attr/textAppearanceLabelLarge" />
             </LinearLayout>
-
-            <ImageButton
-                android:id="@+id/dock_test"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:background="@null"
-                android:contentDescription="@string/connection_test"
-                android:padding="12dp"
-                android:scaleType="fitCenter"
-                android:src="@drawable/ic_round_speed"
-                app:tint="?attr/colorOnSurfaceVariant" />
-
-            <ImageButton
-                android:id="@+id/dock_logs"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:background="@null"
-                android:contentDescription="@string/menu_log"
-                android:padding="12dp"
-                android:scaleType="fitCenter"
-                android:src="@drawable/ic_action_description"
-                app:tint="?attr/colorOnSurfaceVariant" />
 
         </io.nekohasekai.sagernet.widget.StatsBar>
 

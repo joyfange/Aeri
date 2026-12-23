@@ -63,10 +63,16 @@ open class ToolbarFragment : Fragment {
 }
 
 /**
- * Round 35: the room a page leaves under its content: the bottom navigation (64dp) and the dock
- * (108dp) on the main screen; elsewhere the 108dp the floating dock used to need.
+ * Round 35: the room a page leaves under its content on the main screen: the bottom navigation
+ * (64dp) and some air, plus the connect area on 节点 (its group pages); elsewhere the 108dp the
+ * floating dock used to need.
  */
 fun Fragment.bottomReserve(): Int {
     val density = resources.displayMetrics.density
-    return ((if (activity is MainActivity) 64 + 108 else 108) * density).toInt()
+    val nodePage = parentFragment is ConfigurationFragment || this is ConfigurationFragment
+    return ((when {
+        activity !is MainActivity -> 108
+        nodePage -> 64 + 12 + 200
+        else -> 64 + 16
+    }) * density).toInt()
 }

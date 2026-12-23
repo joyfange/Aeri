@@ -4,4 +4,6 @@
     <string name="nav_me">我的</string>
     <string name="me_section_app">应用</string>
     <string name="me_section_tools">工具</string>
+    <string name="nodes_count">%1$d 个节点</string>
+    <string name="nodes_subtitle">%1$d 个节点 · %2$s</string>
 </resources>

@@ -68,10 +68,9 @@ class StatsBar @JvmOverloads constructor(
     private val txText: TextView by lazy { findViewById(R.id.tx) }
     private val rxText: TextView by lazy { findViewById(R.id.rx) }
     private val separatorText: TextView? by lazy { findViewById(R.id.stats_separator) }
-    // round 34: 测速 / 日志 at the end of the dock, the halo behind the connect button
-    private val testButton: View? by lazy { findViewById(R.id.dock_test) }
-    private val logsButton: View? by lazy { findViewById(R.id.dock_logs) }
+    // round 35: the halo behind the connect button, the speed pill
     private val halo: View? by lazy { findViewById(R.id.fab_halo) }
+    private val speedPill: View? by lazy { findViewById(R.id.speed_pill) }
     private var haloAnimator: ValueAnimator? = null
     private var connected = false
     private var profileName: String? = null
@@ -86,7 +85,8 @@ class StatsBar @JvmOverloads constructor(
     private val idleSubTextColor = context.getColorAttr(com.google.android.material.R.attr.colorOnSurfaceVariant)
 
     private val shape = MaterialShapeDrawable(
-        ShapeAppearanceModel.builder().setAllCornerSizes(RelativeCornerSize(0.5f)).build()
+        // round 35: the connect area is a 28dp glass card
+        ShapeAppearanceModel.builder().setAllCornerSizes(Glass.RADIUS_LARGE * resources.displayMetrics.density).build()
     ).apply {
         fillColor = ColorStateList.valueOf(idleColor)
         // round 34 (统一玻璃): the highlight outline of every floating surface, day and night
@@ -169,38 +169,18 @@ class StatsBar @JvmOverloads constructor(
 
     override fun onFinishInflate() {
         super.onFinishInflate()
-        val onSurface = context.getColorAttr(com.google.android.material.R.attr.colorOnSurface)
-        val ripple = ColorStateList.valueOf(Color.argb(0x1F, Color.red(onSurface), Color.green(onSurface), Color.blue(onSurface)))
-        val inset = (4 * density).toInt()
-        fun iconButton(): android.graphics.drawable.Drawable {
-            val circle = android.graphics.drawable.GradientDrawable().apply {
-                shape = android.graphics.drawable.GradientDrawable.OVAL
-                setColor(Glass.tint(onSurface, 6))
-            }
-            val inner = android.graphics.drawable.InsetDrawable(circle, inset)
-            return RippleDrawable(ripple, inner, android.graphics.drawable.InsetDrawable(
-                android.graphics.drawable.GradientDrawable().apply {
-                    shape = android.graphics.drawable.GradientDrawable.OVAL
-                    setColor(Color.WHITE)
-                }, inset
-            ))
+        val onSurfaceVariant = context.getColorAttr(com.google.android.material.R.attr.colorOnSurfaceVariant)
+        // round 35: the speed pill, onSurfaceVariant 10 % with the highlight outline
+        speedPill?.background = MaterialShapeDrawable(
+            ShapeAppearanceModel.builder().setAllCornerSizes(RelativeCornerSize(0.5f)).build()
+        ).apply {
+            fillColor = ColorStateList.valueOf(Glass.tint(onSurfaceVariant, 10))
+            setStroke(Glass.strokeWidth(context), Glass.highlight(context))
         }
-        testButton?.background = iconButton()
-        logsButton?.background = iconButton()
         halo?.background = android.graphics.drawable.GradientDrawable().apply {
             shape = android.graphics.drawable.GradientDrawable.OVAL
             setColor(context.getColorAttr(androidx.appcompat.R.attr.colorPrimary))
         }
-        testButton?.setOnClickListener {
-            io.nekohasekai.sagernet.ui.appearance.Appearance.haptic(it)
-            if (connected) testConnection()
-        }
-        logsButton?.setOnClickListener {
-            io.nekohasekai.sagernet.ui.appearance.Appearance.haptic(it)
-            context.findActivity<MainActivity>()?.displayFragmentWithId(R.id.nav_logcat)
-        }
-        testButton?.let { TooltipCompat.setTooltipText(it, it.contentDescription) }
-        logsButton?.let { TooltipCompat.setTooltipText(it, it.contentDescription) }
     }
 
     /** round 34: the node shown next to 已连接 */
@@ -209,9 +189,16 @@ class StatsBar @JvmOverloads constructor(
         if (connected) setStatus(connectedText())
     }
 
+    /** round 35: ● 已连接 · node · 00:12:36 (the time since the connection was made) */
     private fun connectedText(): CharSequence {
-        val name = profileName ?: return context.getText(R.string.vpn_connected)
-        return "${context.getText(R.string.vpn_connected)} · $name"
+        val parts = arrayListOf("● " + context.getText(R.string.vpn_connected))
+        profileName?.let { parts.add(it) }
+        val since = io.nekohasekai.sagernet.ui.appearance.ConnectionQuiet.connectedSince
+        if (since > 0L) {
+            val seconds = ((android.os.SystemClock.elapsedRealtime() - since) / 1000L).coerceAtLeast(0L)
+            parts.add(String.format(java.util.Locale.ROOT, "%02d:%02d:%02d", seconds / 3600, seconds / 60 % 60, seconds % 60))
+        }
+        return parts.joinToString(" · ")
     }
 
     /**
@@ -285,18 +272,14 @@ class StatsBar @JvmOverloads constructor(
                 setStatus(connectedText())
                 isEnabled = true
                 isClickable = true
-                testButton?.isEnabled = true
-                testButton?.alpha = 1f
             }
             else -> {
                 testJob?.cancel()
                 updateTraffic(0, 0)
                 connected = false
                 animateColors(idleColor, idleTextColor, idleSubTextColor)
-                testButton?.isEnabled = false
-                testButton?.alpha = 0.38f
                 setStatus(
-                    context.getText(
+                    "● " + context.getText(
                         when (state) {
                             BaseService.State.Connecting -> R.string.connecting
                             BaseService.State.Stopping -> R.string.stopping
@@ -314,6 +297,9 @@ class StatsBar @JvmOverloads constructor(
 
     @SuppressLint("SetTextI18n")
     fun updateTraffic(txRate: Long, rxRate: Long) {
+        // round 35: the connected time ticks with the speed (once a second while connected); a test
+        // result shown in the status line stays until the next state change
+        if (connected && testJob?.isActive != true && statusText.text.startsWith("●")) setStatus(connectedText())
         txText.text = "↑ ${
             context.getString(
                 R.string.speed, FormatFileSizeCompat.formatFileSize(context, txRate, DataStore.useIECUnit)

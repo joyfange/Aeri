@@ -30,12 +30,18 @@ object ConnectionQuiet {
     var connected = false
         private set
 
+    /** Round 35: when the connection was made (SystemClock.elapsedRealtime), 0 when not connected */
+    @Volatile
+    var connectedSince = 0L
+        private set
+
     private val listeners = LinkedHashSet<(Boolean) -> Unit>()
 
     /** called on the main thread */
     fun update(connected: Boolean) {
         if (this.connected == connected) return
         this.connected = connected
+        connectedSince = if (connected) android.os.SystemClock.elapsedRealtime() else 0L
         for (listener in listeners.toList()) listener(connected)
     }
 

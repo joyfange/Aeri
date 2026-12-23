@@ -50,10 +50,10 @@ class SegmentedTabLayout @JvmOverloads constructor(
 ) : TabLayout(context, attrs, defStyleAttr) {
 
     private val density = resources.displayMetrics.density
-    // round 34: 40dp pills 6dp apart inside one glass capsule
-    private val spacing = (6 * density).toInt()
+    // round 35: independent 40dp chips, 8dp apart (round 34: inside one glass capsule)
+    private val spacing = (8 * density).toInt()
     private val normalColor = context.getColorAttr(R.attr.segmentColor)
-    private val selectedColor = context.getColorAttr(R.attr.segmentSelectedColor)
+    private val primary = context.getColorAttr(androidx.appcompat.R.attr.colorPrimary)
     private val rippleColor = context.getColorAttr(com.google.android.material.R.attr.tabRippleColor).let {
         ColorStateList.valueOf(Color.argb(0x1F, Color.red(it), Color.green(it), Color.blue(it)))
     }
@@ -65,23 +65,14 @@ class SegmentedTabLayout @JvmOverloads constructor(
         ready = true
         // round 34: unselected tabs are text on the capsule (onSurfaceVariant), the selected one a
         // primaryContainer glass pill; a fading edge while the row can scroll
+        // round 35: the selected chip primary with onPrimary text, the others glass chips
         setTabTextColors(
             context.getColorAttr(com.google.android.material.R.attr.colorOnSurfaceVariant),
-            context.getColorAttr(com.google.android.material.R.attr.colorOnPrimaryContainer),
+            context.getColorAttr(com.google.android.material.R.attr.colorOnPrimary),
         )
         isHorizontalFadingEdgeEnabled = true
         setFadingEdgeLength((20 * density).toInt())
-        setPaddingRelative((8 * density).toInt(), paddingTop, (8 * density).toInt(), paddingBottom)
         restyle()
-    }
-
-    /** round 34: the capsule behind the tabs, glass with the highlight outline */
-    private fun capsule() = com.google.android.material.shape.MaterialShapeDrawable(
-        com.google.android.material.shape.ShapeAppearanceModel.builder()
-            .setAllCornerSizes(com.google.android.material.shape.RelativeCornerSize(0.5f)).build()
-    ).apply {
-        fillColor = ColorStateList.valueOf(Glass.fill(context, normalColor))
-        setStroke(Glass.strokeWidth(context), Glass.highlight(context))
     }
 
     override fun addTab(tab: TabLayout.Tab, position: Int, setSelected: Boolean) {
@@ -105,11 +96,12 @@ class SegmentedTabLayout @JvmOverloads constructor(
     @Suppress("UNUSED_PARAMETER")
     private fun background(index: Int, count: Int): Drawable {
         // round 34 (统一玻璃): the segments take the card alpha of the screen and the highlight outline
-        val selected = Glass.fill(context, selectedColor)
         val content = SegmentDrawable(
-            Color.TRANSPARENT, selected,
+            Glass.fill(context, normalColor), primary,
             startCorner = -1f,
             endCorner = -1f,
+            outlineColor = Glass.highlight(context),
+            outlineWidth = Glass.strokeWidth(context),
         )
         return RippleDrawable(rippleColor, content, null)
     }
@@ -122,7 +114,7 @@ class SegmentedTabLayout @JvmOverloads constructor(
 
     private fun restyle() {
         if (!ready) return
-        background = capsule()
+        background = null
         val count = tabCount
         for (i in 0 until count) {
             val view = getTabAt(i)?.view ?: continue

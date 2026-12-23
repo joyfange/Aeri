@@ -41,6 +41,7 @@ import androidx.core.app.ActivityCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.setPadding
+import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
@@ -411,9 +412,9 @@ class MainActivity : ThemedActivity(),
     }
 
     fun displayFragment(fragment: ToolbarFragment) {
-        if (fragment !is LogcatFragment) {
-            binding.stats.slideIn()
-        }
+        // round 35: the connect area belongs to 节点 only
+        binding.stats.isVisible = fragment is ConfigurationFragment
+        if (fragment is ConfigurationFragment) binding.stats.slideIn()
         val kept = keptConfiguration()
         val transaction = supportFragmentManager.beginTransaction()
         removePages(transaction, kept)
@@ -440,6 +441,7 @@ class MainActivity : ThemedActivity(),
             displayFragment(ConfigurationFragment())
             return
         }
+        binding.stats.isVisible = true
         binding.stats.slideIn()
         val transaction = supportFragmentManager.beginTransaction()
         removePages(transaction, kept)
@@ -518,7 +520,7 @@ class MainActivity : ThemedActivity(),
 
     override fun snackbarInternal(text: CharSequence): Snackbar {
         return Snackbar.make(binding.coordinator, text, Snackbar.LENGTH_LONG).apply {
-            anchorView = binding.stats
+            anchorView = if (binding.stats.isVisible) binding.stats else binding.bottomNav
         }
     }
 

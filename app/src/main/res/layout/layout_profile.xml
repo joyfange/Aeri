@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Round 34: one node card for the list and the grid (ConfigurationFragment). 24dp corners, glass
-     fill and outline set in code; 16dp inside; a 40dp round region badge (flag, two letters or the
-     protocol's first letter); the name in 16sp medium on one line with ⋮ (48dp touch area, 20dp
-     icon) at its end; below it the protocol badge, the traffic (only when there is some) and the
-     latency pill at the end; the address line only when 总是显示地址 is on. A 3dp primary bar at the
-     start marks the selected node. Edit / share / delete are in the ⋮ menu for both layouts; their
-     views stay (hidden) for the shared holder code. -->
+<!-- Round 35 (界面重构): a node row. One glass card per node (20dp corners, 16dp inside, 10dp apart):
+     the name in full on one line (16sp semibold; the flag is the name's own or an added flag emoji,
+     never both), under it protocol · transport · port in 12sp, the traffic / address line only when
+     there is one; at the end the latency in 17sp semibold in its tier color with signal bars, a
+     spinner while testing, "—" when untested. Selected: primary 1.5dp outline, primaryContainer glass
+     and a check at the top end. Tap selects, long press opens 编辑 / 分享 / 删除 / 测速. The hidden views
+     are kept for the shared holder code. -->
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -16,216 +16,206 @@
     android:layout_marginBottom="5dp"
     android:clickable="true"
     android:focusable="true"
-    app:cardCornerRadius="@dimen/card_corner_radius"
+    app:cardCornerRadius="20dp"
     app:cardElevation="0dp"
     app:strokeWidth="0dp">
 
-    <LinearLayout
-        android:id="@+id/content_lin"
+    <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:focusable="true"
-        android:orientation="horizontal">
-
-        <!-- selected: 3dp primary bar -->
-        <LinearLayout
-            android:id="@+id/selected_view"
-            android:layout_width="3dp"
-            android:layout_height="match_parent"
-            android:layout_marginTop="14dp"
-            android:layout_marginBottom="14dp"
-            android:background="@drawable/selected_bar"
-            android:orientation="horizontal"
-            android:visibility="invisible"
-            tools:visibility="visible" />
-
-        <TextView
-            android:id="@+id/profile_badge"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:layout_gravity="center_vertical"
-            android:layout_marginStart="13dp"
-            android:layout_marginLeft="13dp"
-            android:background="@drawable/region_badge"
-            android:gravity="center"
-            android:importantForAccessibility="no"
-            android:includeFontPadding="false"
-            android:maxLines="1"
-            android:textColor="?attr/colorPrimary"
-            android:textSize="15sp"
-            android:textStyle="bold"
-            tools:text="HK" />
+        android:layout_height="wrap_content">
 
         <LinearLayout
-            android:id="@+id/container"
-            android:layout_width="0dp"
+            android:id="@+id/content_lin"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:nextFocusRight="@+id/more"
-            android:orientation="vertical"
-            android:paddingStart="12dp"
-            android:paddingLeft="12dp"
-            android:paddingTop="16dp"
-            android:paddingBottom="16dp">
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:minHeight="72dp"
+            android:orientation="horizontal"
+            android:padding="16dp">
 
             <LinearLayout
-                android:layout_width="match_parent"
+                android:id="@+id/container"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
+                android:layout_weight="1"
+                android:orientation="vertical">
 
                 <TextView
                     android:id="@+id/profile_name"
-                    android:layout_width="0dp"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
                     android:ellipsize="end"
                     android:fontFamily="sans-serif-medium"
                     android:maxLines="1"
-                    android:singleLine="true"
                     android:textColor="?attr/colorOnSurface"
                     android:textSize="16sp"
-                    tools:text="@string/profile_name" />
-
-                <!-- ⋮ : 编辑 / 分享 / 删除; 48dp touch area, 20dp icon, overlapping the padding -->
-                <androidx.appcompat.widget.AppCompatImageView
-                    android:id="@+id/more"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:layout_marginTop="-14dp"
-                    android:layout_marginBottom="-14dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="@string/more"
-                    android:focusable="true"
-                    android:padding="14dp"
-                    app:srcCompat="@drawable/ic_round_more_vert"
-                    app:tint="?attr/colorOnSurfaceVariant" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:layout_marginEnd="16dp"
-                android:layout_marginRight="16dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
+                    tools:text="🇯🇵 日本 · ISP · Sony" />
 
                 <TextView
                     android:id="@+id/profile_type"
-                    style="@style/Widget.SagerNet.PillBadge"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
                     android:ellipsize="end"
-                    android:maxWidth="96dp"
-                    android:maxLines="1"
-                    android:textDirection="locale"
-                    tools:text="VLESS" />
-
-                <!-- ↑ ↓ traffic, only when there is some -->
-                <TextView
-                    android:id="@+id/traffic_text"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="6dp"
-                    android:layout_marginLeft="6dp"
-                    android:layout_weight="1"
-                    android:ellipsize="end"
-                    android:fontFeatureSettings="tnum"
                     android:maxLines="1"
                     android:textColor="?attr/colorOnSurfaceVariant"
                     android:textDirection="locale"
                     android:textSize="12sp"
-                    tools:text="↑ 1.03 GB  ↓ 13.12 GB" />
+                    tools:text="VLESS · REALITY · 443" />
+
+                <LinearLayout
+                    android:id="@+id/traffic_block"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:orientation="horizontal"
+                    android:visibility="gone"
+                    tools:visibility="visible">
+
+                    <TextView
+                        android:id="@+id/profile_address"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:ellipsize="middle"
+                        android:maxLines="1"
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        android:textDirection="locale"
+                        android:textSize="12sp"
+                        tools:text="@string/server_address" />
+
+                    <TextView
+                        android:id="@+id/traffic_text"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:layout_marginLeft="8dp"
+                        android:fontFeatureSettings="tnum"
+                        android:maxLines="1"
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        android:textDirection="locale"
+                        android:textSize="12sp"
+                        tools:text="↑ 1.03 GB  ↓ 13.12 GB" />
+
+                    <TextView
+                        android:id="@+id/traffic_down"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:visibility="gone" />
+                </LinearLayout>
+
+            </LinearLayout>
+
+            <!-- latency, signal bars / spinner -->
+            <LinearLayout
+                android:id="@+id/latency_block"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_marginLeft="12dp"
+                android:gravity="center_vertical|end"
+                android:orientation="horizontal">
 
                 <TextView
                     android:id="@+id/profile_status"
-                    style="@style/Widget.SagerNet.PillBadge"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="6dp"
-                    android:layout_marginLeft="6dp"
                     android:ellipsize="end"
-                    android:maxWidth="120dp"
+                    android:fontFamily="sans-serif-medium"
+                    android:fontFeatureSettings="tnum"
+                    android:maxWidth="132dp"
                     android:maxLines="1"
                     android:textDirection="locale"
-                    tools:text="● 141 ms" />
-            </LinearLayout>
+                    android:textSize="17sp"
+                    tools:text="27ms" />
 
-            <LinearLayout
-                android:id="@+id/traffic_block"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:layout_marginEnd="16dp"
-                android:layout_marginRight="16dp"
-                android:orientation="horizontal"
-                android:visibility="gone"
-                tools:visibility="visible">
+                <ImageView
+                    android:id="@+id/profile_signal"
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:layout_marginStart="4dp"
+                    android:layout_marginLeft="4dp"
+                    android:importantForAccessibility="no"
+                    android:visibility="gone"
+                    app:srcCompat="@drawable/ic_signal_3"
+                    tools:visibility="visible" />
 
-                <TextView
-                    android:id="@+id/profile_address"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:ellipsize="middle"
-                    android:maxLines="1"
-                    android:textColor="?attr/colorOnSurfaceVariant"
-                    android:textDirection="locale"
-                    android:textSize="12sp"
-                    tools:text="@string/server_address" />
-
-                <!-- unused since round 34 (traffic is one line), kept for the holder -->
-                <TextView
-                    android:id="@+id/traffic_down"
+                <com.google.android.material.progressindicator.CircularProgressIndicator
+                    android:id="@+id/profile_testing"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:visibility="gone" />
+                    android:indeterminate="true"
+                    android:visibility="gone"
+                    app:indicatorSize="18dp"
+                    app:trackThickness="2dp" />
             </LinearLayout>
 
-        </LinearLayout>
-
-        <!-- kept for the shared holder code; the actions are in the ⋮ menu -->
-        <LinearLayout
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:visibility="gone">
-
-            <androidx.appcompat.widget.AppCompatImageView
-                android:id="@+id/edit"
-                android:layout_width="0dp"
-                android:layout_height="0dp"
-                android:contentDescription="@string/edit"
-                android:visibility="gone" />
-
+            <!-- kept for the shared holder code -->
             <LinearLayout
-                android:id="@+id/share"
-                android:layout_width="0dp"
-                android:layout_height="0dp"
-                android:contentDescription="@string/share"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
                 android:visibility="gone">
 
-                <LinearLayout
-                    android:id="@+id/share_layer"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent">
+                <View
+                    android:id="@+id/selected_view"
+                    android:layout_width="0dp"
+                    android:layout_height="0dp" />
 
-                    <androidx.appcompat.widget.AppCompatImageView
-                        android:id="@+id/shareIcon"
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:id="@+id/more"
+                    android:layout_width="0dp"
+                    android:layout_height="0dp"
+                    android:contentDescription="@string/more" />
+
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:id="@+id/edit"
+                    android:layout_width="0dp"
+                    android:layout_height="0dp"
+                    android:contentDescription="@string/edit" />
+
+                <LinearLayout
+                    android:id="@+id/share"
+                    android:layout_width="0dp"
+                    android:layout_height="0dp"
+                    android:contentDescription="@string/share">
+
+                    <LinearLayout
+                        android:id="@+id/share_layer"
                         android:layout_width="match_parent"
-                        android:layout_height="match_parent" />
+                        android:layout_height="match_parent">
+
+                        <androidx.appcompat.widget.AppCompatImageView
+                            android:id="@+id/shareIcon"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent" />
+                    </LinearLayout>
                 </LinearLayout>
+
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:id="@+id/deleteIcon"
+                    android:layout_width="0dp"
+                    android:layout_height="0dp"
+                    android:contentDescription="@string/delete" />
             </LinearLayout>
 
-            <androidx.appcompat.widget.AppCompatImageView
-                android:id="@+id/deleteIcon"
-                android:layout_width="0dp"
-                android:layout_height="0dp"
-                android:contentDescription="@string/delete"
-                android:visibility="gone" />
         </LinearLayout>
 
-    </LinearLayout>
+        <ImageView
+            android:id="@+id/profile_check"
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:layout_gravity="top|end"
+            android:layout_marginTop="8dp"
+            android:layout_marginEnd="8dp"
+            android:layout_marginRight="8dp"
+            android:importantForAccessibility="no"
+            android:visibility="gone"
+            app:srcCompat="@drawable/ic_check_circle_filled"
+            app:tint="?attr/colorPrimary"
+            tools:visibility="visible" />
+
+    </FrameLayout>
 
 </com.google.android.material.card.MaterialCardView>

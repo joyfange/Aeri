@@ -27,4 +27,8 @@
     <dimen name="drawer_width">280dp</dimen>
     <!-- round 35: the bottom navigation bar (without the system navigation bar) -->
     <dimen name="bottom_nav_height">64dp</dimen>
+    <!-- round 35: the connect area of 节点 -->
+    <dimen name="connect_button_size">76dp</dimen>
+    <dimen name="connect_button_ring_size">88dp</dimen>
+    <dimen name="connect_button_area">100dp</dimen>
 </resources>

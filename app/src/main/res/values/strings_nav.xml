@@ -5,4 +5,6 @@
     <string name="nav_me">Me</string>
     <string name="me_section_app">App</string>
     <string name="me_section_tools">Tools</string>
+    <string name="nodes_count">%1$d nodes</string>
+    <string name="nodes_subtitle">%1$d nodes · %2$s</string>
 </resources>

@@ -158,10 +158,12 @@
         android:icon="@drawable/ic_round_layers_clear"
         android:id="@+id/action_remove_duplicate"
         android:title="@string/deduplication" />
+    <!-- round 35: 测速 is its own button in the top bar -->
     <item
-        android:icon="@drawable/ic_round_network_check"
+        android:icon="@drawable/ic_round_speed"
         android:id="@+id/action_connection_test"
-        android:title="@string/connection_test">
+        android:title="@string/connection_test"
+        app:showAsAction="always">
         <menu>
             <item
                 android:icon="@drawable/ic_round_network_ping"
