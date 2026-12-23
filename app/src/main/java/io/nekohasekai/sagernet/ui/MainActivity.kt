@@ -380,6 +380,8 @@ class MainActivity : ThemedActivity(),
             else -> R.id.nav_me
         }
         binding.bottomNav.menu.findItem(id)?.isChecked = true
+        // the connect area belongs to 节点 only (also for a page restored after a recreate)
+        binding.stats.isVisible = id == R.id.nav_configuration
     }
 
     /**
