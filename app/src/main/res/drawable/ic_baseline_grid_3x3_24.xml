@@ -1,10 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Material Symbols Rounded "grid_3x3" (Round 34 icon set) -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
-    android:viewportWidth="24"
-    android:viewportHeight="24"
-    android:tint="?attr/colorControlNormal">
-  <path
-      android:fillColor="@android:color/white"
-      android:pathData="M20,10V8h-4V4h-2v4h-4V4H8v4H4v2h4v4H4v2h4v4h2v-4h4v4h2v-4h4v-2h-4v-4H20zM14,14h-4v-4h4V14z"/>
+    android:tint="?attr/colorControlNormal"
+    android:viewportWidth="960"
+    android:viewportHeight="960">
+    <group android:translateY="960">
+        <path
+            android:fillColor="@android:color/white"
+            android:pathData="M320-320H200q-17 0-28.5-11.5T160-360q0-17 11.5-28.5T200-400h120v-160H200q-17 0-28.5-11.5T160-600q0-17 11.5-28.5T200-640h120v-120q0-17 11.5-28.5T360-800q17 0 28.5 11.5T400-760v120h160v-120q0-17 11.5-28.5T600-800q17 0 28.5 11.5T640-760v120h120q17 0 28.5 11.5T800-600q0 17-11.5 28.5T760-560H640v160h120q17 0 28.5 11.5T800-360q0 17-11.5 28.5T760-320H640v120q0 17-11.5 28.5T600-160q-17 0-28.5-11.5T560-200v-120H400v120q0 17-11.5 28.5T360-160q-17 0-28.5-11.5T320-200v-120Zm80-80h160v-160H400v160Z" />
+    </group>
 </vector>

@@ -69,6 +69,9 @@
         <item name="materialAlertDialogTheme">@style/ThemeOverlay.SagerNet.MaterialAlertDialog</item>
 
         <item name="materialCardViewStyle">@style/Widget.SagerNet.CardView</item>
+        <!-- round 34: button levels: primary = filled pill 48dp, secondary = outlined pill (glass) -->
+        <item name="materialButtonStyle">@style/Widget.SagerNet.Button</item>
+        <item name="materialButtonOutlinedStyle">@style/Widget.SagerNet.Button.Outlined</item>
         <item name="materialSwitchStyle">@style/Widget.SagerNet.MaterialSwitch</item>
         <item name="preferenceTheme">@style/PreferenceThemeOverlay.SagerNet</item>
 
@@ -163,6 +166,9 @@
         <item name="materialAlertDialogTheme">@style/ThemeOverlay.SagerNet.MaterialAlertDialog</item>
 
         <item name="materialCardViewStyle">@style/Widget.SagerNet.CardView</item>
+        <!-- round 34: button levels: primary = filled pill 48dp, secondary = outlined pill (glass) -->
+        <item name="materialButtonStyle">@style/Widget.SagerNet.Button</item>
+        <item name="materialButtonOutlinedStyle">@style/Widget.SagerNet.Button.Outlined</item>
         <item name="materialSwitchStyle">@style/Widget.SagerNet.MaterialSwitch</item>
         <item name="preferenceTheme">@style/PreferenceThemeOverlay.SagerNet</item>
 
@@ -2097,6 +2103,18 @@
         <item name="buttonBarPositiveButtonStyle">@style/Widget.SagerNet.Button.TextButton.Dialog</item>
         <item name="buttonBarNegativeButtonStyle">@style/Widget.SagerNet.Button.TextButton.Dialog</item>
         <item name="buttonBarNeutralButtonStyle">@style/Widget.SagerNet.Button.TextButton.Dialog.Flush</item>
+    </style>
+
+    <!-- round 34: the three button levels -->
+    <style name="Widget.SagerNet.Button" parent="Widget.Material3.Button">
+        <item name="shapeAppearanceOverlay">@style/ShapeAppearance.SagerNet.Pill</item>
+        <item name="android:minHeight">48dp</item>
+    </style>
+
+    <style name="Widget.SagerNet.Button.Outlined" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="shapeAppearanceOverlay">@style/ShapeAppearance.SagerNet.Pill</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="strokeColor">?attr/colorOutlineVariant</item>
     </style>
 
     <style name="Widget.SagerNet.Button.TextButton.Dialog" parent="Widget.Material3.Button.TextButton.Dialog">

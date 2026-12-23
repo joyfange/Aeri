@@ -1,10 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Material Symbols Rounded "legend_toggle" (Round 34 icon set) -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
-    android:viewportWidth="24"
-    android:viewportHeight="24"
-    android:tint="?attr/colorControlNormal">
-  <path
-      android:fillColor="@android:color/white"
-      android:pathData="M20,15H4v-2h16V15zM20,17H4v2h16V17zM15,11l5,-3.55L20,5l-5,3.55L10,5L4,8.66L4,11l5.92,-3.61L15,11z"/>
+    android:tint="?attr/colorControlNormal"
+    android:viewportWidth="960"
+    android:viewportHeight="960">
+    <group android:translateY="960">
+        <path
+            android:fillColor="@android:color/white"
+            android:pathData="M200-280h560q17 0 28.5 11.5T800-240q0 17-11.5 28.5T760-200H200q-17 0-28.5-11.5T160-240q0-17 11.5-28.5T200-280Zm0-160h560q17 0 28.5 11.5T800-400q0 17-11.5 28.5T760-360H200q-17 0-28.5-11.5T160-400q0-17 11.5-28.5T200-440Zm-21-186 176-107q20-13 44-12t44 15l157 112 137-97q20-14 41.5-3.5T800-683q0 10-4.5 19T783-650l-137 97q-21 15-46 15t-46-15L397-664 221-557q-20 12-40.5.5T160-591q0-11 5-20.5t14-14.5Z" />
+    </group>
 </vector>

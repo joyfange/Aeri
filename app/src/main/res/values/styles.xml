@@ -34,10 +34,11 @@
         <item name="shapeAppearanceOverlay">@style/ShapeAppearanceOverlay.SagerNet.Dialog</item>
     </style>
 
-    <!-- Material 3 top app bar title (Re-NekoBox: titleLarge, bold) -->
+    <!-- Material 3 top app bar title; round 34: 20sp semibold (was 22sp bold) -->
     <style name="TextAppearance.SagerNet.TopBarTitle" parent="TextAppearance.Widget.AppCompat.Toolbar.Title">
-        <item name="android:textSize">22sp</item>
-        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">20sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textStyle">normal</item>
         <item name="android:textColor">?colorOnSurface</item>
     </style>
 

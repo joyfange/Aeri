@@ -68,18 +68,21 @@ class StatsBar @JvmOverloads constructor(
     private val txText: TextView by lazy { findViewById(R.id.tx) }
     private val rxText: TextView by lazy { findViewById(R.id.rx) }
     private val separatorText: TextView? by lazy { findViewById(R.id.stats_separator) }
+    // round 34: 测速 / 日志 at the end of the dock, the halo behind the connect button
+    private val testButton: View? by lazy { findViewById(R.id.dock_test) }
+    private val logsButton: View? by lazy { findViewById(R.id.dock_logs) }
+    private val halo: View? by lazy { findViewById(R.id.fab_halo) }
+    private var haloAnimator: ValueAnimator? = null
+    private var connected = false
+    private var profileName: String? = null
 
     private val density = resources.displayMetrics.density
     private val baseMargin = (16 * density).toInt()
     private val baseBottomMargin = (12 * density).toInt()
 
     private val idleColor = context.getColorAttr(R.attr.topBarPillColor)
-    private val busyColor = context.getColorAttr(com.google.android.material.R.attr.colorSecondaryContainer)
-    private val activeColor = context.getColorAttr(R.attr.bottomBarColor)
     private val idleTextColor = context.getColorAttr(com.google.android.material.R.attr.colorOnSurface)
     private val idleSubTextColor = context.getColorAttr(com.google.android.material.R.attr.colorOnSurfaceVariant)
-    private val busyTextColor = context.getColorAttr(com.google.android.material.R.attr.colorOnSecondaryContainer)
-    private val activeTextColor = context.getColorAttr(R.attr.bottomBarTextColor)
 
     private val shape = MaterialShapeDrawable(
         ShapeAppearanceModel.builder().setAllCornerSizes(RelativeCornerSize(0.5f)).build()
@@ -163,6 +166,92 @@ class StatsBar @JvmOverloads constructor(
         }
     }
 
+    override fun onFinishInflate() {
+        super.onFinishInflate()
+        val onSurface = context.getColorAttr(com.google.android.material.R.attr.colorOnSurface)
+        val ripple = ColorStateList.valueOf(Color.argb(0x1F, Color.red(onSurface), Color.green(onSurface), Color.blue(onSurface)))
+        val inset = (4 * density).toInt()
+        fun iconButton(): android.graphics.drawable.Drawable {
+            val circle = android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.OVAL
+                setColor(Glass.tint(onSurface, 6))
+            }
+            val inner = android.graphics.drawable.InsetDrawable(circle, inset)
+            return RippleDrawable(ripple, inner, android.graphics.drawable.InsetDrawable(
+                android.graphics.drawable.GradientDrawable().apply {
+                    shape = android.graphics.drawable.GradientDrawable.OVAL
+                    setColor(Color.WHITE)
+                }, inset
+            ))
+        }
+        testButton?.background = iconButton()
+        logsButton?.background = iconButton()
+        halo?.background = android.graphics.drawable.GradientDrawable().apply {
+            shape = android.graphics.drawable.GradientDrawable.OVAL
+            setColor(context.getColorAttr(androidx.appcompat.R.attr.colorPrimary))
+        }
+        testButton?.setOnClickListener {
+            io.nekohasekai.sagernet.ui.appearance.Appearance.haptic(it)
+            if (connected) testConnection()
+        }
+        logsButton?.setOnClickListener {
+            io.nekohasekai.sagernet.ui.appearance.Appearance.haptic(it)
+            context.findActivity<MainActivity>()?.displayFragmentWithId(R.id.nav_logcat)
+        }
+        testButton?.let { TooltipCompat.setTooltipText(it, it.contentDescription) }
+        logsButton?.let { TooltipCompat.setTooltipText(it, it.contentDescription) }
+    }
+
+    /** round 34: the node shown next to 已连接 */
+    fun setProfileName(name: String?) {
+        profileName = name?.takeIf { it.isNotBlank() }
+        if (connected) setStatus(connectedText())
+    }
+
+    private fun connectedText(): CharSequence {
+        val name = profileName ?: return context.getText(R.string.vpn_connected)
+        return "${context.getText(R.string.vpn_connected)} · $name"
+    }
+
+    /**
+     * Round 34: a slow halo around the connected button (scale 1 to 1.3, fading out), not while the
+     * system's battery saver is on or animations are off.
+     */
+    private fun updateHalo() {
+        val view = halo ?: return
+        val power = context.getSystemService(Context.POWER_SERVICE) as? android.os.PowerManager
+        val animationsOff = android.provider.Settings.Global.getFloat(
+            context.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f
+        ) == 0f
+        val run = connected && isAttachedToWindow && power?.isPowerSaveMode != true && !animationsOff
+        if (!run) {
+            haloAnimator?.cancel()
+            haloAnimator = null
+            view.alpha = 0f
+            view.scaleX = 1f
+            view.scaleY = 1f
+            return
+        }
+        if (haloAnimator != null) return
+        haloAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = 2200L
+            repeatCount = ValueAnimator.INFINITE
+            interpolator = DecelerateInterpolator()
+            addUpdateListener {
+                val f = it.animatedValue as Float
+                view.scaleX = 1f + 0.3f * f
+                view.scaleY = 1f + 0.3f * f
+                view.alpha = 0.32f * (1f - f)
+            }
+            start()
+        }
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        updateHalo()
+    }
+
     private fun applyColors(background: Int, text: Int, subText: Int) {
         currentColor = background
         currentTextColor = text
@@ -176,6 +265,8 @@ class StatsBar @JvmOverloads constructor(
 
     override fun onDetachedFromWindow() {
         colorAnimator?.cancel()
+        haloAnimator?.cancel()
+        haloAnimator = null
         super.onDetachedFromWindow()
     }
 
@@ -187,20 +278,22 @@ class StatsBar @JvmOverloads constructor(
     fun changeState(state: BaseService.State) {
         when (state) {
             BaseService.State.Connected -> {
-                animateColors(activeColor, activeTextColor, activeTextColor)
-                setStatus(context.getText(R.string.vpn_connected))
+                // round 34: the dock stays glass in every state; the button and the text tell them apart
+                connected = true
+                animateColors(idleColor, idleTextColor, idleSubTextColor)
+                setStatus(connectedText())
                 isEnabled = true
                 isClickable = true
+                testButton?.isEnabled = true
+                testButton?.alpha = 1f
             }
             else -> {
                 testJob?.cancel()
                 updateTraffic(0, 0)
-                val busy = state == BaseService.State.Connecting || state == BaseService.State.Stopping
-                if (busy) {
-                    animateColors(busyColor, busyTextColor, busyTextColor)
-                } else {
-                    animateColors(idleColor, idleTextColor, idleSubTextColor)
-                }
+                connected = false
+                animateColors(idleColor, idleTextColor, idleSubTextColor)
+                testButton?.isEnabled = false
+                testButton?.alpha = 0.38f
                 setStatus(
                     context.getText(
                         when (state) {
@@ -214,6 +307,7 @@ class StatsBar @JvmOverloads constructor(
                 isClickable = false
             }
         }
+        updateHalo()
         slideIn()
     }
 

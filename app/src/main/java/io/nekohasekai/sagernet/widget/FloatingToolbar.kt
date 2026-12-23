@@ -85,6 +85,8 @@ class FloatingToolbar @JvmOverloads constructor(
 
     init {
         setWillNotDraw(false)
+        // round 34: 20sp semibold title
+        setTitleTextAppearance(context, R.style.TextAppearance_SagerNet_TopBarTitle)
     }
 
     override fun inflateMenu(resId: Int) {

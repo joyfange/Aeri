@@ -1,10 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Material Symbols Rounded "low_priority" (Round 34 icon set) -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
-    android:viewportWidth="24"
-    android:viewportHeight="24"
-    android:tint="?attr/colorControlNormal">
-  <path
-      android:fillColor="@android:color/white"
-      android:pathData="M14,5h8v2h-8zM14,10.5h8v2h-8zM14,16h8v2h-8zM2,11.5C2,15.08 4.92,18 8.5,18L9,18v2l3,-3 -3,-3v2h-0.5C6.02,16 4,13.98 4,11.5S6.02,7 8.5,7L12,7L12,5L8.5,5C4.92,5 2,7.92 2,11.5z"/>
+    android:tint="?attr/colorControlNormal"
+    android:viewportWidth="960"
+    android:viewportHeight="960">
+    <group android:translateY="960">
+        <path
+            android:fillColor="@android:color/white"
+            android:pathData="M160-501q0 71 47.5 122T326-322l-34-34q-11-11-11-28t11-28q11-11 28-11t28 11l104 104q12 12 12 28t-12 28L348-148q-11 11-28 11t-28-11q-11-11-11-28t11-28l36-36q-105-6-176.5-81T80-500q0-109 75.5-184.5T340-760h100q17 0 28.5 11.5T480-720q0 17-11.5 28.5T440-680H340q-75 0-127.5 52T160-501Zm440 181h240q17 0 28.5 11.5T880-280q0 17-11.5 28.5T840-240H600q-17 0-28.5-11.5T560-280q0-17 11.5-28.5T600-320Zm0-220h240q17 0 28.5 11.5T880-500q0 17-11.5 28.5T840-460H600q-17 0-28.5-11.5T560-500q0-17 11.5-28.5T600-540Zm0-220h240q17 0 28.5 11.5T880-720q0 17-11.5 28.5T840-680H600q-17 0-28.5-11.5T560-720q0-17 11.5-28.5T600-760Z" />
+    </group>
 </vector>

@@ -569,6 +569,7 @@ class MainActivity : ThemedActivity(),
     }
 
     override fun stateChanged(state: BaseService.State, profileName: String?, msg: String?) {
+        binding.stats.setProfileName(profileName) // round 34: the node next to 已连接
         changeState(state, msg, true)
 
         (supportFragmentManager.findFragmentById(R.id.fragment_holder) as? ConfigurationFragment)

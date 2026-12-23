@@ -118,10 +118,16 @@ class ServiceButton @JvmOverloads constructor(
 
     private var checked = false
 
-    // round 14, Re-NekoBox connect button; round 22: onPrimary in both states (scheme themes)
-    private val iconColorIdle by lazy { context.getColorAttr(R.attr.fabColorIcon) }
-    private val iconColorActive by lazy { context.getColorAttr(R.attr.fabColorIconActive) }
-    private fun iconColor() = if (checked) iconColorActive else iconColorIdle
+    // round 34: three looks by color role: idle surfaceContainerHighest with an onSurfaceVariant
+    // power icon, connecting / stopping primaryContainer, connected primary with an onPrimary icon
+    private val idleFill by lazy { context.getColorAttr(com.google.android.material.R.attr.colorSurfaceContainerHighest) }
+    private val idleIcon by lazy { context.getColorAttr(com.google.android.material.R.attr.colorOnSurfaceVariant) }
+    private val busyFill by lazy { context.getColorAttr(com.google.android.material.R.attr.colorPrimaryContainer) }
+    private val busyIcon by lazy { context.getColorAttr(com.google.android.material.R.attr.colorOnPrimaryContainer) }
+    private val activeFill by lazy { context.getColorAttr(androidx.appcompat.R.attr.colorPrimary) }
+    private val activeIcon by lazy { context.getColorAttr(com.google.android.material.R.attr.colorOnPrimary) }
+    private var currentIcon = 0
+    private fun iconColor() = if (currentIcon != 0) currentIcon else idleIcon
     private var delayedAnimation: Job? = null
     private lateinit var progress: BaseProgressIndicator<*>
     fun initProgress(progress: BaseProgressIndicator<*>) {
@@ -157,6 +163,19 @@ class ServiceButton @JvmOverloads constructor(
             else -> changeState(iconStopped, animate)
         }
         checked = state == BaseService.State.Connected
+        val busy = state == BaseService.State.Connecting || state == BaseService.State.Stopping
+        currentIcon = when {
+            checked -> activeIcon
+            busy -> busyIcon
+            else -> idleIcon
+        }
+        backgroundTintList = android.content.res.ColorStateList.valueOf(
+            when {
+                checked -> activeFill
+                busy -> busyFill
+                else -> idleFill
+            }
+        )
         refreshDrawableState()
         setColorFilter(iconColor()) // round 14 / 22: the icon color of the theme's connected button
         val description = context.getText(if (state.canStop) R.string.stop else R.string.connect)
