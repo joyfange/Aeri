@@ -17,4 +17,5 @@
     <string name="node_in_use">In use</string>
     <string name="status_connected">Connected</string>
     <string name="status_mode_auto">Auto</string>
+    <string name="group_fallback_name">Group %1$d</string>
 </resources>

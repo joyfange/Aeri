@@ -16,4 +16,5 @@
     <string name="node_in_use">使用中</string>
     <string name="status_connected">已连接</string>
     <string name="status_mode_auto">自动</string>
+    <string name="group_fallback_name">分组 %1$d</string>
 </resources>

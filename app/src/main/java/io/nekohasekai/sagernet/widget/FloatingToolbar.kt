@@ -63,9 +63,9 @@ class FloatingToolbar @JvmOverloads constructor(
 ) : MaterialToolbar(context, attrs, defStyleAttr) {
 
     private val density = resources.displayMetrics.density
-    // round 35: 44dp icon circles, 10dp apart (48dp buttons with 3dp margins)
+    // round 35: 44dp icon circles; round 36: 12dp apart (48dp buttons with 4dp margins)
     private val circleRadius = 22 * density
-    private val buttonMargin = (3 * density).toInt()
+    private val buttonMargin = (4 * density).toInt()
     private val gap = resources.getDimension(R.dimen.floating_bar_gap)
     private val menuPadding = 4 * density
     private val baseFill = context.getColorAttr(R.attr.topBarPillColor)

@@ -207,8 +207,29 @@ class ConfigurationFragment @JvmOverloads constructor(
     // round 35: "49 个节点 · 默认分组" under the title, for the group on screen
     private val nodeCounts = HashMap<Long, Int>()
 
+    /**
+     * Round 36: a group tab's text: its name, or 分组 N when the name is empty or only emoji (a tab
+     * showing just ☁️ said nothing), with its node count once known (香港 · 12)
+     */
+    fun tabTitle(group: ProxyGroup, position: Int): String {
+        val name = group.displayName().trim()
+        val readable = name.any { Character.isLetterOrDigit(it) }
+        val title = when {
+            name.isEmpty() -> getString(R.string.group_fallback_name, position + 1)
+            !readable -> name + " " + getString(R.string.group_fallback_name, position + 1)
+            else -> name
+        }
+        val count = nodeCounts[group.id] ?: return title
+        return "$title · $count"
+    }
+
     fun updateNodeCount(groupId: Long, count: Int) {
+        val changed = nodeCounts[groupId] != count
         nodeCounts[groupId] = count
+        if (changed && ::adapter.isInitialized && ::tabLayout.isInitialized) {
+            val index = adapter.groupList.indexOfFirst { it.id == groupId }
+            if (index >= 0) tabLayout.getTabAt(index)?.text = tabTitle(adapter.groupList[index], index)
+        }
         if (::adapter.isInitialized && ::groupPager.isInitialized) {
             val position = groupPager.currentItem
             val shown = adapter.groupList.getOrNull(position)?.id ?: DataStore.selectedGroup
@@ -320,7 +341,7 @@ class ConfigurationFragment @JvmOverloads constructor(
         // and lays out every page in between
         TabLayoutMediator(tabLayout, groupPager, true, false) { tab, position ->
             if (adapter.groupList.size > position) {
-                tab.text = adapter.groupList[position].displayName()
+                tab.text = tabTitle(adapter.groupList[position], position)
             }
             tab.view.setOnLongClickListener { // clear toast
                 true
@@ -1175,7 +1196,7 @@ class ConfigurationFragment @JvmOverloads constructor(
             if (index == -1) return
 
             tabLayout.post {
-                tabLayout.getTabAt(index)?.text = group.displayName()
+                tabLayout.getTabAt(index)?.text = tabTitle(group, index)
             }
         }
 

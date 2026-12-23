@@ -147,22 +147,30 @@ class MeFragment : ToolbarFragment(R.layout.layout_me) {
         val hairline = Glass.tint(context.getColorAttr(com.google.android.material.R.attr.colorOutlineVariant), 60)
         brandCard(content, ::dp)
         for ((header, rows) in sections()) {
+            // round 36: the section title on a line of its own (36dp, text at its bottom), the
+            // cards 12dp apart, so a title never sits on a card
             content.addView(TextView(context).apply {
                 setText(header)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
                 setTextColor(primary)
-                setPadding(dp(4), dp(16), dp(4), dp(8))
-            })
+                gravity = Gravity.BOTTOM
+                minHeight = dp(36)
+                setPadding(dp(4), 0, dp(4), dp(8))
+            }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
             val card = MaterialCardView(context)
             Glass.styleCard(card, Glass.RADIUS_CARD)
             val list = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
             rows.forEachIndexed { index, row ->
                 if (index > 0) list.addView(View(context).apply { setBackgroundColor(hairline) },
                     LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 1).apply { marginStart = dp(72) })
-                list.addView(rowView(row, onSurface, onSurfaceVariant, primary, ::dp))
+                list.addView(rowView(row, onSurface, onSurfaceVariant, primary, ::dp),
+                    LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
             }
-            card.addView(list)
-            content.addView(card)
+            card.addView(list, android.widget.FrameLayout.LayoutParams(
+                android.widget.FrameLayout.LayoutParams.MATCH_PARENT, android.widget.FrameLayout.LayoutParams.WRAP_CONTENT))
+            content.addView(card, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+                bottomMargin = dp(12)
+            })
         }
     }
 

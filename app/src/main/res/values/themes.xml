@@ -14,6 +14,9 @@
         <item name="latencyMediumColor">@color/latency_default_medium</item>
         <item name="latencySlowColor">@color/latency_default_slow</item>
         <item name="actionBarStyle">@style/Widget.Material3.ActionBar.Solid</item>
+        <!-- round 36: opaque menus everywhere (spinners, preference menus, popups) -->
+        <item name="popupMenuStyle">@style/Widget.SagerNet.PopupMenu</item>
+        <item name="actionOverflowMenuStyle">@style/Widget.SagerNet.PopupMenu.Overflow</item>
         <item name="actionModeCloseDrawable">@drawable/ic_navigation_close</item>
         <item name="colorButtonNormal">?colorAccent</item>
 
@@ -2090,6 +2093,9 @@
         <item name="actionMenuTextColor">?colorOnSurface</item>
         <!-- round 15: Re-NekoBox search pill for search items in the top bar -->
         <item name="searchViewStyle">@style/Widget.SagerNet.SearchView</item>
+        <!-- round 36: opaque menus -->
+        <item name="actionOverflowMenuStyle">@style/Widget.SagerNet.PopupMenu.Overflow</item>
+        <item name="popupMenuStyle">@style/Widget.SagerNet.PopupMenu</item>
     </style>
 
     <style name="AppearanceFoundation.Title" parent="TextAppearance.SagerNet.TitleLarge">

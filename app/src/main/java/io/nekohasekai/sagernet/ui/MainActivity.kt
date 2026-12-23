@@ -414,6 +414,8 @@ class MainActivity : ThemedActivity(),
     }
 
     fun displayFragment(fragment: ToolbarFragment) {
+        // round 36: finish whatever page change is still queued first
+        runPendingPages()
         // round 35: the connect area belongs to 节点 only
         binding.stats.isVisible = fragment is ConfigurationFragment
         if (fragment is ConfigurationFragment) binding.stats.slideIn()
@@ -431,13 +433,37 @@ class MainActivity : ThemedActivity(),
             transaction.add(R.id.fragment_holder, fragment)
         }
         currentPage = fragment
-        transaction.commitAllowingStateLoss()
+        // round 36: at once, so a second tab tap before the first page was added cannot leave two
+        // pages showing over each other (the ghosting seen when switching tabs quickly)
+        commitPage(transaction)
         onBackPressedCallback.isEnabled = fragment !is ConfigurationFragment // round 22
         syncBottomNavigation()
     }
 
+    /** round 36: runs the queued page changes, unless the fragment manager is busy right now */
+    private fun runPendingPages() {
+        try {
+            supportFragmentManager.executePendingTransactions()
+        } catch (ignored: IllegalStateException) {
+        }
+    }
+
+    /**
+     * Round 36: a page change at once (a second tab tap before the first page was added left two
+     * pages showing over each other); queued as before when the fragment manager is busy.
+     */
+    private fun commitPage(transaction: FragmentTransaction) {
+        transaction.setReorderingAllowed(true)
+        try {
+            transaction.commitNowAllowingStateLoss()
+        } catch (ignored: IllegalStateException) {
+            transaction.commitAllowingStateLoss()
+        }
+    }
+
     /** round 17: shows the kept 配置 page again, or builds it when there is none (or it is outdated) */
     private fun displayConfiguration() {
+        runPendingPages()
         val kept = keptConfiguration()
         if (kept == null || kept.displaySettings != configurationDisplaySettings()) {
             displayFragment(ConfigurationFragment())
@@ -449,7 +475,7 @@ class MainActivity : ThemedActivity(),
         removePages(transaction, kept)
         transaction.show(kept)
         currentPage = kept
-        transaction.commitAllowingStateLoss()
+        commitPage(transaction)
         onBackPressedCallback.isEnabled = false // round 22: back on 配置 leaves the app
         syncBottomNavigation()
     }
