@@ -142,6 +142,16 @@ class MainActivity : ThemedActivity(),
             binding.drawerLayout.removeView(binding.navView)
         }
         navigation.setNavigationItemSelectedListener(this)
+        // round 34 (统一玻璃): the drawer takes the card alpha too, never below 92 % (it covers text)
+        navigation.post {
+            (navigation.background as? com.google.android.material.shape.MaterialShapeDrawable)?.let { shape ->
+                val base = shape.fillColor?.defaultColor ?: return@let
+                val alpha = maxOf(io.nekohasekai.sagernet.ui.appearance.Appearance.cardAlpha(this), 235)
+                if (alpha < 255) shape.fillColor = android.content.res.ColorStateList.valueOf(
+                    androidx.core.graphics.ColorUtils.setAlphaComponent(base, android.graphics.Color.alpha(base) * alpha / 255)
+                )
+            }
+        }
         supportFragmentManager.registerFragmentLifecycleCallbacks(pageLifecycleCallbacks, false)
         // added after the activity's page callback (ThemedActivity) so it is asked first
         onBackPressedDispatcher.addCallback(this, drawerBackCallback)

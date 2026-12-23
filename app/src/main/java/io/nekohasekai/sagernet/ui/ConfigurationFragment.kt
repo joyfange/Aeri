@@ -1959,7 +1959,8 @@ class ConfigurationFragment @JvmOverloads constructor(
                 val colors = cardColors ?: NodeCardColors(view.context).also { cardColors = it }
                 (view as? MaterialCardView)?.apply {
                     setCardBackgroundColor(if (isSelected) colors.selectedFill else colors.fill)
-                    strokeWidth = 0
+                    strokeColor = colors.outline
+                    strokeWidth = colors.outlineWidth
                 }
                 profileName.setTextColor(if (isSelected) colors.selectedName else colors.name)
                 profileType.setTextColor(if (isSelected) colors.selectedPillText else colors.pillText)
@@ -2319,10 +2320,15 @@ class NodeCardColors(context: android.content.Context) {
     // round 14, Re-NekoBox pill badges
     val name = context.getColorAttr(com.google.android.material.R.attr.colorOnSurface)
     val selectedName = context.getColorAttr(com.google.android.material.R.attr.colorOnPrimaryContainer)
-    val pillFill = context.getColorAttr(com.google.android.material.R.attr.colorSurfaceContainerHighest)
+    // round 34 (统一玻璃): protocol and latency badges are one kind, the role color at 12-14 % with
+    // the role color as text, so they sit on glass cards without an opaque block
     val pillText = context.getColorAttr(com.google.android.material.R.attr.colorOnSurfaceVariant)
+    val pillFill = io.nekohasekai.sagernet.ui.appearance.Glass.tint(pillText, 12)
     private val primary = context.getColorAttr(R.attr.primaryOrTextPrimary)
-    val selectedPillFill = ColorUtils.setAlphaComponent(primary, 0x29)
+    val selectedPillFill = io.nekohasekai.sagernet.ui.appearance.Glass.tint(primary, 14)
+    // round 34: the highlight outline of every glass surface (the XML stroke was cleared in code)
+    val outline = io.nekohasekai.sagernet.ui.appearance.Glass.highlight(context)
+    val outlineWidth = io.nekohasekai.sagernet.ui.appearance.Glass.strokeWidth(context).toInt().coerceAtLeast(1)
     val selectedPillText = primary
     val error = context.getColorAttr(androidx.appcompat.R.attr.colorError)
     val errorContainer = context.getColorAttr(com.google.android.material.R.attr.colorErrorContainer)

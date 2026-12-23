@@ -30,6 +30,7 @@ import androidx.viewpager2.widget.ViewPager2
 import com.google.android.material.tabs.TabLayout
 import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.ktx.getColorAttr
+import io.nekohasekai.sagernet.ui.appearance.Glass
 import kotlin.math.abs
 
 /**
@@ -81,12 +82,21 @@ class SegmentedTabLayout @JvmOverloads constructor(
      * showed around it. The ripple now has no mask: it is clipped to what the tab draws.
      */
     private fun background(index: Int, count: Int): Drawable {
+        // round 34 (统一玻璃): the segments take the card alpha of the screen and the highlight outline
         val content = SegmentDrawable(
-            normalColor, selectedColor,
+            Glass.fill(context, normalColor), Glass.fill(context, selectedColor),
             startCorner = if (index == 0) -1f else innerCorner,
             endCorner = if (index == count - 1) -1f else innerCorner,
+            outlineColor = Glass.highlight(context),
+            outlineWidth = Glass.strokeWidth(context),
         )
         return RippleDrawable(rippleColor, content, null)
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        // the card alpha is the screen's, known once the screen has set up its background
+        restyle()
     }
 
     private fun restyle() {
@@ -170,9 +180,19 @@ class SegmentDrawable(
     @androidx.annotation.ColorInt private val selectedColor: Int,
     private val startCorner: Float,
     private val endCorner: Float,
+    /** round 34: the glass highlight outline (0 = none) */
+    @androidx.annotation.ColorInt private val outlineColor: Int = 0,
+    private val outlineWidth: Float = 0f,
 ) : Drawable() {
 
     private val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+    private val outlinePaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+        style = android.graphics.Paint.Style.STROKE
+        strokeWidth = outlineWidth
+        color = outlineColor
+    }
+    private val outlinePath = android.graphics.Path()
+    private val outlineRect = android.graphics.RectF()
     private val path = android.graphics.Path()
     private val rect = android.graphics.RectF()
     private val radii = FloatArray(8)
@@ -238,6 +258,15 @@ class SegmentDrawable(
         paint.color = color
         paint.alpha = android.graphics.Color.alpha(color) * alphaValue / 255
         canvas.drawPath(path, paint)
+        if (outlineWidth > 0f && android.graphics.Color.alpha(outlineColor) > 0) {
+            val half = outlineWidth / 2f
+            outlineRect.set(rect.left + half, rect.top + half, rect.right - half, rect.bottom - half)
+            val inner = FloatArray(8) { (radii[it] - half).coerceAtLeast(0f) }
+            outlinePath.rewind()
+            outlinePath.addRoundRect(outlineRect, inner, android.graphics.Path.Direction.CW)
+            outlinePaint.alpha = android.graphics.Color.alpha(outlineColor) * alphaValue / 255
+            canvas.drawPath(outlinePath, outlinePaint)
+        }
     }
 
     override fun getOutline(outline: android.graphics.Outline) {

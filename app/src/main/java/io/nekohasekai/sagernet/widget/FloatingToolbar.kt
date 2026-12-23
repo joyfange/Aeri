@@ -39,6 +39,7 @@ import com.google.android.material.appbar.MaterialToolbar
 import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.ktx.getColorAttr
 import io.nekohasekai.sagernet.ui.appearance.Appearance
+import io.nekohasekai.sagernet.ui.appearance.Glass
 import io.nekohasekai.sagernet.utils.Theme
 
 /**
@@ -65,24 +66,18 @@ class FloatingToolbar @JvmOverloads constructor(
     private val density = resources.displayMetrics.density
     private val gap = resources.getDimension(R.dimen.floating_bar_gap)
     private val menuPadding = 4 * density
+    private val baseFill = context.getColorAttr(R.attr.topBarPillColor)
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
-        color = context.getColorAttr(R.attr.topBarPillColor)
+        color = baseFill
     }
-    private val night = Theme.usingNightMode()
 
-    // round 19: Re-NekoBox glassStroke, a rim light on the top and bottom edges of each pill (night
-    // 0x28 / 0x14 white, day white) instead of an even grey outline around every pill
-    private val rimWidth = density
-    private val topRim = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+    // round 34 (统一玻璃): the same 1dp highlight outline as the tabs, the dock and the cards (white
+    // 40 % by day, 18 % at night), all around each pill; the pills take the card alpha of the screen
+    private val outline = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        strokeWidth = rimWidth
-        color = if (night) Color.argb(0x28, 0xFF, 0xFF, 0xFF) else Color.WHITE
-    }
-    private val bottomRim = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE
-        strokeWidth = rimWidth * 2f / 3f
-        color = if (night) Color.argb(0x14, 0xFF, 0xFF, 0xFF) else Color.WHITE
+        strokeWidth = Glass.strokeWidth(context)
+        color = Glass.highlight(context)
     }
     private val rect = RectF()
     private val edge = RectF()
@@ -174,28 +169,9 @@ class FloatingToolbar @JvmOverloads constructor(
         rect.set(left, 0f, right, h)
         val r = h / 2f
         canvas.drawRoundRect(rect, r, r, fill)
-        clip.rewind()
-        clip.addRoundRect(rect, r, r, Path.Direction.CW)
-        val save = canvas.save()
-        canvas.clipPath(clip)
-        rim(canvas, topRim, r, upper = true)
-        rim(canvas, bottomRim, r, upper = false)
-        canvas.restoreToCount(save)
-    }
-
-    /** one edge of Re-NekoBox's drawGlassStroke: the outline moved half a stroke inwards */
-    private fun rim(canvas: Canvas, paint: Paint, r: Float, upper: Boolean) {
-        val half = paint.strokeWidth / 2f
-        val dy = if (upper) half else -half
-        edge.set(rect.left - half, rect.top + dy, rect.right + half, rect.bottom + dy)
-        val save = canvas.save()
-        if (upper) {
-            canvas.clipRect(rect.left - half, rect.top, rect.right + half, minOf(rect.top + r * 2f, rect.bottom))
-        } else {
-            canvas.clipRect(rect.left - half, maxOf(rect.bottom - r * 2f, rect.top), rect.right + half, rect.bottom)
-        }
-        canvas.drawRoundRect(edge, r, r, paint)
-        canvas.restoreToCount(save)
+        val half = outline.strokeWidth / 2f
+        edge.set(rect.left + half, rect.top + half, rect.right - half, rect.bottom - half)
+        canvas.drawRoundRect(edge, r - half, r - half, outline)
     }
 
     /** an expanded action view (the search box) or a custom view in the bar */
@@ -210,6 +186,8 @@ class FloatingToolbar @JvmOverloads constructor(
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
+        // round 34: the card alpha is known once the screen has set up its background
+        fill.color = Glass.fill(context, baseFill)
         val w = width.toFloat()
         val hasTitle = !title.isNullOrEmpty() || !subtitle.isNullOrEmpty()
         if (hasTitle && !hasCustomContent()) {

@@ -1,0 +1,56 @@
+/******************************************************************************
+ *                                                                            *
+ * Copyright (C) 2021 by nekohasekai <contact-sagernet@sekai.icu>             *
+ *                                                                            *
+ * This program is free software: you can redistribute it and/or modify       *
+ * it under the terms of the GNU General Public License as published by       *
+ * the Free Software Foundation, either version 3 of the License, or          *
+ *  (at your option) any later version.                                       *
+ *                                                                            *
+ * This program is distributed in the hope that it will be useful,            *
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of             *
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the              *
+ * GNU General Public License for more details.                               *
+ *                                                                            *
+ * You should have received a copy of the GNU General Public License          *
+ * along with this program. If not, see <http://www.gnu.org/licenses/>.       *
+ *                                                                            *
+ ******************************************************************************/
+
+package io.nekohasekai.sagernet.ui.appearance
+
+import android.content.Context
+import android.content.res.Configuration
+import android.graphics.Color
+import androidx.core.graphics.ColorUtils
+
+/**
+ * Round 34: the one material of the app's floating surfaces (top bar, tabs, dock, cards, badges):
+ * a surface color at the card alpha of the screen (opaque without a background, see
+ * Appearance.cardAlpha, so nothing changes then) with a 1dp highlight outline and no shadow; and the
+ * five corner sizes. Skins change colors and backgrounds only, never these.
+ */
+object Glass {
+
+    // corner ladder (dp): pill = height / 2
+    const val RADIUS_LARGE = 28
+    const val RADIUS_CARD = 24
+    const val RADIUS_MEDIUM = 16
+    const val RADIUS_SMALL = 10
+
+    /** a role color at [percent] % (badges: 12-14 %) */
+    fun tint(color: Int, percent: Int): Int =
+        ColorUtils.setAlphaComponent(color, Color.alpha(color) * percent.coerceIn(0, 100) / 100)
+
+    /** [color] at the card alpha of [context]'s screen */
+    fun fill(context: Context, color: Int): Int = Appearance.cardColor(context, color)
+
+    fun night(context: Context) =
+        (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+
+    /** the highlight outline of chrome surfaces: white 40 % by day, 18 % at night */
+    fun highlight(context: Context): Int =
+        if (night(context)) Color.argb(0x2E, 0xFF, 0xFF, 0xFF) else Color.argb(0x66, 0xFF, 0xFF, 0xFF)
+
+    fun strokeWidth(context: Context): Float = context.resources.displayMetrics.density
+}
