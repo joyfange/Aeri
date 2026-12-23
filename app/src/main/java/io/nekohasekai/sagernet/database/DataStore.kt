@@ -324,7 +324,8 @@ object DataStore : OnPreferenceDataStoreChangeListener {
     var connectionTestConcurrency by configurationStore.stringToInt(Key.CONNECTION_TEST_CONCURRENCY) { 5 }
     var connectionTestSortAfter by configurationStore.boolean(Key.CONNECTION_TEST_SORT_AFTER)
     var alwaysShowAddress by configurationStore.boolean(Key.ALWAYS_SHOW_ADDRESS)
-    var profileListColumns by configurationStore.int(Key.PROFILE_LIST_COLUMNS) { 1 }
+    // 完整方案: two columns by default (a choice saved before is kept)
+    var profileListColumns by configurationStore.int(Key.PROFILE_LIST_COLUMNS) { 2 }
     // round 36: the 路由 hint was closed
     var routeHintClosed by configurationStore.boolean("routeHintClosed") { false }
     var showGroupName by configurationStore.boolean(Key.SHOW_GROUP_NAME)

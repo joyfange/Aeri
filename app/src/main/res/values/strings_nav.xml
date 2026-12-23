@@ -18,4 +18,6 @@
     <string name="status_connected">Connected</string>
     <string name="status_mode_auto">Auto</string>
     <string name="group_fallback_name">Group %1$d</string>
+    <string name="speed_up_label">↑ Up</string>
+    <string name="speed_down_label">↓ Down</string>
 </resources>

@@ -1,18 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Round 36: a node card of the grid, 108dp high (fixed, equal in a row): the name on two lines
-     over the whole width with 使用中, protocol · transport · port, then the latency at the bottom start
-     and the traffic at the bottom end; the name never shares a line with the latency. -->
+<!-- 完整方案: a node card of the grid, fixed 104dp (a row is always equal), 18dp corners, 14dp
+     inside at the sides and 10dp at top and bottom, three fixed zones with no empty half: the name
+     44dp (15sp semibold, up to two lines, 1.3 line height, balanced breaks, shrinking to 14sp before
+     it is cut), the protocol line 16dp (11sp, protocol · port), the bottom row 24dp (the latency in
+     15sp semibold with a small ms at the start, the signal bars at the end). No traffic. 使用中 is a
+     primary pill at the top end; the name keeps clear of it. Selected: primary outline +
+     primaryContainer. -->
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/content"
     android:layout_width="match_parent"
-    android:layout_height="108dp"
+    android:layout_height="104dp"
     android:layout_marginTop="5dp"
     android:layout_marginBottom="5dp"
     android:clickable="true"
     android:focusable="true"
-    app:cardCornerRadius="20dp"
+    app:cardCornerRadius="18dp"
     app:cardElevation="0dp"
     app:strokeWidth="0dp">
 
@@ -26,69 +30,66 @@
             android:layout_height="match_parent"
             android:focusable="true"
             android:orientation="vertical"
-            android:padding="14dp">
+            android:paddingStart="14dp"
+            android:paddingLeft="14dp"
+            android:paddingTop="10dp"
+            android:paddingEnd="14dp"
+            android:paddingRight="14dp"
+            android:paddingBottom="10dp">
 
             <LinearLayout
                 android:id="@+id/container"
                 android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1"
+                android:layout_height="60dp"
                 android:orientation="vertical">
 
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="top"
-                    android:orientation="horizontal">
-
-                    <TextView
+                <TextView
                     android:id="@+id/profile_name"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
+                    android:layout_width="match_parent"
+                    android:layout_height="44dp"
+                    android:breakStrategy="balanced"
                     android:ellipsize="end"
                     android:fontFamily="sans-serif-medium"
+                    android:gravity="center_vertical|start"
+                    android:hyphenationFrequency="none"
+                    android:includeFontPadding="false"
+                    android:lineSpacingMultiplier="1.3"
                     android:maxLines="2"
                     android:textColor="?attr/colorOnSurface"
-                    
-                    android:layout_marginEnd="12dp"
-                    android:layout_marginRight="12dp"
                     android:textSize="15sp"
-                    tools:text="🇯🇵 日本 · ISP · Sony" />
-
-                </LinearLayout>
+                    app:autoSizeMaxTextSize="15sp"
+                    app:autoSizeMinTextSize="14sp"
+                    app:autoSizeStepGranularity="1sp"
+                    app:autoSizeTextType="uniform"
+                    tools:ignore="UnusedAttribute"
+                    tools:text="🇯🇵 日本 · ISP · Sony Tokyo 01" />
 
                 <TextView
                     android:id="@+id/profile_type"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
+                    android:layout_height="16dp"
                     android:ellipsize="end"
+                    android:gravity="center_vertical|start"
+                    android:includeFontPadding="false"
                     android:maxLines="1"
                     android:textColor="?attr/colorOnSurfaceVariant"
                     android:textDirection="locale"
                     android:textSize="11sp"
-                    tools:text="VLESS · REALITY · 443" />
+                    tools:text="VLESS · 443" />
             </LinearLayout>
 
             <LinearLayout
+                android:id="@+id/latency_block"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="24dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
-                <LinearLayout
-                    android:id="@+id/latency_block"
+                <TextView
+                    android:id="@+id/profile_status"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <TextView
-                    android:id="@+id/profile_status"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
                     android:ellipsize="end"
                     android:fontFamily="sans-serif-medium"
                     android:fontFeatureSettings="tnum"
@@ -101,8 +102,6 @@
                     android:id="@+id/profile_signal"
                     android:layout_width="16dp"
                     android:layout_height="16dp"
-                    android:layout_marginStart="3dp"
-                    android:layout_marginLeft="3dp"
                     android:importantForAccessibility="no"
                     android:visibility="gone"
                     app:srcCompat="@drawable/ic_signal_3" />
@@ -113,57 +112,30 @@
                     android:layout_height="wrap_content"
                     android:indeterminate="true"
                     android:visibility="gone"
-                    app:indicatorSize="18dp"
+                    app:indicatorSize="16dp"
                     app:trackThickness="2dp" />
-
-                    <TextView
-                    android:id="@+id/profile_in_use"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="6dp"
-                    android:layout_marginLeft="6dp"
-                    android:paddingStart="6dp"
-                    android:paddingLeft="6dp"
-                    android:paddingTop="1dp"
-                    android:paddingEnd="6dp"
-                    android:paddingRight="6dp"
-                    android:paddingBottom="1dp"
-                    android:maxLines="1"
-                    android:text="@string/node_in_use"
-                    android:textColor="?attr/colorPrimary"
-                    android:textSize="10sp"
-                    android:visibility="gone"
-                    tools:visibility="visible" />
-                </LinearLayout>
-
-                <TextView
-                android:id="@+id/traffic_text"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFeatureSettings="tnum"
-                android:maxLines="1"
-                android:textColor="?attr/colorOnSurfaceVariant"
-                android:textDirection="locale"
-                android:textSize="11sp"
-                android:visibility="gone"
-                tools:text="⇅ 14.5 GB"
-                tools:visibility="visible" />
             </LinearLayout>
         </LinearLayout>
 
-        <ImageView
-        android:id="@+id/profile_check"
-        android:layout_width="16dp"
-        android:layout_height="16dp"
-        android:layout_gravity="top|end"
-        android:layout_marginTop="6dp"
-        android:layout_marginEnd="6dp"
-        android:layout_marginRight="6dp"
-        android:importantForAccessibility="no"
-        android:visibility="gone"
-        app:srcCompat="@drawable/ic_check_circle_filled"
-        app:tint="?attr/colorPrimary" />
-
+        <TextView
+            android:id="@+id/profile_in_use"
+            android:layout_gravity="top|end"
+            android:layout_marginTop="8dp"
+            android:layout_marginEnd="8dp"
+            android:layout_marginRight="8dp"
+            android:layout_width="wrap_content"
+            android:layout_height="18dp"
+            android:gravity="center"
+            android:maxLines="1"
+            android:paddingStart="7dp"
+            android:paddingLeft="7dp"
+            android:paddingEnd="7dp"
+            android:paddingRight="7dp"
+            android:text="@string/node_in_use"
+            android:textColor="?attr/colorOnPrimary"
+            android:textSize="10sp"
+            android:visibility="gone"
+            tools:visibility="visible" />
     <!-- kept for the shared holder code -->
     <LinearLayout
         android:id="@+id/traffic_block"
@@ -173,6 +145,11 @@
 
         <TextView
             android:id="@+id/profile_address"
+            android:layout_width="0dp"
+            android:layout_height="0dp" />
+
+        <TextView
+            android:id="@+id/traffic_text"
             android:layout_width="0dp"
             android:layout_height="0dp" />
 

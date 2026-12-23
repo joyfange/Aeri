@@ -72,7 +72,7 @@ fun Fragment.bottomReserve(): Int {
     val nodePage = parentFragment is ConfigurationFragment || this is ConfigurationFragment
     return ((when {
         activity !is MainActivity -> 108
-        nodePage -> 64 + 8 + 180 // round 36: button 96 + status 32 + 10 + speed 30 + air
+        nodePage -> 64 + 8 + 72 + 12 // 完整方案: the 72dp connect bar 8dp above the navigation, 12dp air
         else -> 64 + 16
     }) * density).toInt()
 }

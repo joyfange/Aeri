@@ -2087,13 +2087,22 @@ class ConfigurationFragment @JvmOverloads constructor(
                     strokeWidth = if (isSelected) colors.selectedOutlineWidth else colors.outlineWidth
                 }
                 profileCheck?.isVisible = isSelected
+                // 完整方案: 使用中 is a primary pill with onPrimary text; in the grid it sits at the top
+                // end and the name keeps clear of it
                 profileInUse?.let { chip ->
                     chip.isVisible = isStarted
                     if (chip.background == null) chip.background = android.graphics.drawable.GradientDrawable().apply {
-                        cornerRadius = 8 * chip.resources.displayMetrics.density
-                        setColor(io.nekohasekai.sagernet.ui.appearance.Glass.tint(colors.selectedOutline, 16))
+                        cornerRadius = 9 * chip.resources.displayMetrics.density
+                        setColor(colors.selectedOutline)
+                    }
+                    if (columns > 1) {
+                        val clear = if (isStarted) {
+                            (chip.paint.measureText(chip.text.toString()) + chip.paddingLeft + chip.paddingRight).toInt() + dp2px(6)
+                        } else 0
+                        profileName.setPaddingRelative(0, 0, clear, 0)
                     }
                 }
+                if (columns > 1) profileCheck?.isVisible = false
                 profileName.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL),
                     if (isSelected) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
                 profileName.setTextColor(if (isSelected) colors.selectedName else colors.name)
@@ -2307,7 +2316,7 @@ class ConfigurationFragment @JvmOverloads constructor(
                 trafficDown.isVisible = false
                 // round 36: the total under the latency, with its unit (⇅ 14.5 GB), only when there is some
                 trafficText.text = if (tx + rx == 0L) "" else "⇅ " + FormatFileSizeCompat.formatFileSize(view.context, tx + rx, useIECUnit)
-                trafficText.isVisible = tx + rx != 0L
+                trafficText.isVisible = false // 完整方案: the cards show no traffic
                 trafficBlock.isGone = true
             }
 
@@ -2321,6 +2330,11 @@ class ConfigurationFragment @JvmOverloads constructor(
                 profileAddress.text = address
                 trafficBlock.isGone = true
                 profileType.text = if (address.isEmpty()) detailLine(proxyEntity) else proxyEntity.displayType() + " · " + address
+                // 完整方案: the grid's 16dp line is protocol · port
+                if (columns > 1 && address.isEmpty()) {
+                    val port = proxyEntity.requireBean().serverPort?.takeIf { it > 0 }
+                    profileType.text = if (port == null) proxyEntity.displayType() else proxyEntity.displayType() + " · " + port
+                }
             }
 
             /** one-line traffic for the status pill of a profile that was not tested */

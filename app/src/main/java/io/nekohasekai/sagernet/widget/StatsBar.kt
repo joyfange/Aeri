@@ -37,7 +37,6 @@ import androidx.coordinatorlayout.widget.CoordinatorLayout
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.google.android.material.shape.MaterialShapeDrawable
-import com.google.android.material.shape.RelativeCornerSize
 import com.google.android.material.shape.ShapeAppearanceModel
 import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.bg.BaseService
@@ -65,10 +64,11 @@ class StatsBar @JvmOverloads constructor(
     private val statusText: TextView by lazy { findViewById(R.id.status) }
     private val txText: TextView by lazy { findViewById(R.id.tx) }
     private val rxText: TextView by lazy { findViewById(R.id.rx) }
-    private val separatorText: TextView? by lazy { findViewById(R.id.stats_separator) }
+    // 完整方案: the second status line (时长 · 模式)
+    private val detailText: TextView? by lazy { findViewById(R.id.status_detail) }
     // round 35: the halo behind the connect button, the speed pill
     private val halo: View? by lazy { findViewById(R.id.fab_halo) }
-    private val speedPill: View? by lazy { findViewById(R.id.speed_pill) }
+
     private var haloAnimator: ValueAnimator? = null
     private var connected = false
     private var profileName: String? = null
@@ -83,8 +83,8 @@ class StatsBar @JvmOverloads constructor(
     private val idleSubTextColor = context.getColorAttr(com.google.android.material.R.attr.colorOnSurfaceVariant)
 
     private val shape = MaterialShapeDrawable(
-        // round 35: the connect area is a 28dp glass card
-        ShapeAppearanceModel.builder().setAllCornerSizes(Glass.RADIUS_LARGE * resources.displayMetrics.density).build()
+        // 完整方案: the connect bar is a 72dp glass bar with 24dp corners
+        ShapeAppearanceModel.builder().setAllCornerSizes(24 * resources.displayMetrics.density).build()
     ).apply {
         fillColor = ColorStateList.valueOf(idleColor)
         // round 34 (统一玻璃): the highlight outline of every floating surface, day and night
@@ -103,8 +103,7 @@ class StatsBar @JvmOverloads constructor(
     override fun getBehavior(): CoordinatorLayout.Behavior<*> = dockBehavior
 
     init {
-        // round 36: no card behind the connect area; the button and the two pills stand on their own
-        background = null
+        background = shape
         ViewCompat.setOnApplyWindowInsetsListener(this) { _, insets ->
             updateFloatingMargin(insets)
             insets
@@ -163,16 +162,6 @@ class StatsBar @JvmOverloads constructor(
 
     override fun onFinishInflate() {
         super.onFinishInflate()
-        // round 36: the status and speed pills, each glass with the highlight outline
-        val surface = context.getColorAttr(com.google.android.material.R.attr.colorSurfaceContainer)
-        fun pill() = MaterialShapeDrawable(
-            ShapeAppearanceModel.builder().setAllCornerSizes(RelativeCornerSize(0.5f)).build()
-        ).apply {
-            fillColor = ColorStateList.valueOf(Glass.fill(context, surface))
-            setStroke(Glass.strokeWidth(context), Glass.highlight(context))
-        }
-        speedPill?.background = pill()
-        statusText.background = pill()
         halo?.background = android.graphics.drawable.GradientDrawable().apply {
             shape = android.graphics.drawable.GradientDrawable.OVAL
             setColor(context.getColorAttr(androidx.appcompat.R.attr.colorPrimary))
@@ -185,17 +174,29 @@ class StatsBar @JvmOverloads constructor(
         if (connected) setStatus(connectedText())
     }
 
-    /** round 35: ● 已连接 · node · 00:12:36 (the time since the connection was made) */
+    /** ● 已连接 · node (the automatic group reads 自动 instead of "Auto") */
     private fun connectedText(): CharSequence {
         val parts = arrayListOf("● " + context.getText(R.string.status_connected))
-        // round 36: the automatic group reads 自动 instead of "Auto"
         profileName?.let { parts.add(if (it.equals("auto", ignoreCase = true)) context.getString(R.string.status_mode_auto) else it) }
+        return parts.joinToString(" · ")
+    }
+
+    /** 完整方案: the second line, 00:12:36 · 规则 (the time since connecting and the route mode) */
+    private fun updateDetail() {
+        val parts = arrayListOf<String>()
         val since = io.nekohasekai.sagernet.ui.appearance.ConnectionQuiet.connectedSince
-        if (since > 0L) {
+        if (connected && since > 0L) {
             val seconds = ((android.os.SystemClock.elapsedRealtime() - since) / 1000L).coerceAtLeast(0L)
             parts.add(String.format(java.util.Locale.ROOT, "%02d:%02d:%02d", seconds / 3600, seconds / 60 % 60, seconds % 60))
         }
-        return parts.joinToString(" · ")
+        parts.add(context.getString(
+            when (DataStore.routeMode) {
+                io.nekohasekai.sagernet.RouteMode.GLOBAL -> R.string.route_mode_global
+                io.nekohasekai.sagernet.RouteMode.DIRECT -> R.string.route_mode_direct
+                else -> R.string.route_mode_rule
+            }
+        ))
+        detailText?.text = parts.joinToString(" · ")
     }
 
     /**
@@ -243,9 +244,9 @@ class StatsBar @JvmOverloads constructor(
         currentSubTextColor = subText
         shape.fillColor = ColorStateList.valueOf(glass(background))
         statusText.setTextColor(text)
-        txText.setTextColor(subText)
-        rxText.setTextColor(subText)
-        separatorText?.setTextColor(subText)
+        detailText?.setTextColor(subText)
+        txText.setTextColor(text)
+        rxText.setTextColor(text)
     }
 
     override fun onDetachedFromWindow() {
@@ -272,8 +273,8 @@ class StatsBar @JvmOverloads constructor(
             }
             else -> {
                 testJob?.cancel()
-                updateTraffic(0, 0)
                 connected = false
+                updateTraffic(0, 0)
                 animateColors(idleColor, idleTextColor, idleSubTextColor)
                 setStatus(
                     "● " + context.getText(
@@ -288,6 +289,7 @@ class StatsBar @JvmOverloads constructor(
                 isClickable = false
             }
         }
+        updateDetail()
         updateHalo()
         slideIn()
     }
@@ -296,17 +298,15 @@ class StatsBar @JvmOverloads constructor(
     fun updateTraffic(txRate: Long, rxRate: Long) {
         // round 35: the connected time ticks with the speed (once a second while connected); a test
         // result shown in the status line stays until the next state change
-        if (connected && testJob?.isActive != true && statusText.text.startsWith("●")) setStatus(connectedText())
-        txText.text = "↑ ${
-            context.getString(
-                R.string.speed, FormatFileSizeCompat.formatFileSize(context, txRate, DataStore.useIECUnit)
-            )
-        }"
-        rxText.text = "↓ ${
-            context.getString(
-                R.string.speed, FormatFileSizeCompat.formatFileSize(context, rxRate, DataStore.useIECUnit)
-            )
-        }"
+        if (connected) updateDetail()
+        // 完整方案: upload and download in their own columns; "—" while not connected
+        if (!connected) {
+            txText.text = "—"
+            rxText.text = "—"
+            return
+        }
+        txText.text = context.getString(R.string.speed, FormatFileSizeCompat.formatFileSize(context, txRate, DataStore.useIECUnit))
+        rxText.text = context.getString(R.string.speed, FormatFileSizeCompat.formatFileSize(context, rxRate, DataStore.useIECUnit))
     }
 
     fun testConnection() {
@@ -356,7 +356,7 @@ class StatsBar @JvmOverloads constructor(
         override fun onStartNestedScroll(
             coordinatorLayout: CoordinatorLayout, child: StatsBar, directTargetChild: View,
             target: View, axes: Int, type: Int,
-        ): Boolean = axes and ViewCompat.SCROLL_AXIS_VERTICAL != 0
+        ): Boolean = false // 完整方案: the connect bar stays in place (the list leaves room for it)
 
         override fun onNestedScroll(
             coordinatorLayout: CoordinatorLayout, child: StatsBar, target: View,

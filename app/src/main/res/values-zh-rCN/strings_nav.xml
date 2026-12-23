@@ -17,4 +17,6 @@
     <string name="status_connected">已连接</string>
     <string name="status_mode_auto">自动</string>
     <string name="group_fallback_name">分组 %1$d</string>
+    <string name="speed_up_label">↑ 上行</string>
+    <string name="speed_down_label">↓ 下行</string>
 </resources>
