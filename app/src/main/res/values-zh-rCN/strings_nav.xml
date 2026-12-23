@@ -19,4 +19,5 @@
     <string name="group_fallback_name">分组 %1$d</string>
     <string name="speed_up_label">↑ 上行</string>
     <string name="speed_down_label">↓ 下行</string>
+    <string name="me_backup_summary">导出与恢复节点、分组、路由和设置</string>
 </resources>

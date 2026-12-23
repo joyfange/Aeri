@@ -63,8 +63,18 @@ class ToolsFragment : ToolbarFragment(R.layout.layout_tools) {
                 true
             }
         }.attach()
+        // 完整方案: 我的 → 备份恢复 opens this page on 备份
+        if (savedInstanceState == null && arguments?.getBoolean(ARG_BACKUP) == true) {
+            binding.toolsPager.setCurrentItem(1, false)
+        }
 
         (requireActivity() as? MainActivity)?.onBackPressedCallback?.isEnabled = true
+    }
+
+    companion object {
+        private const val ARG_BACKUP = "backup"
+
+        fun backup() = ToolsFragment().apply { arguments = Bundle().apply { putBoolean(ARG_BACKUP, true) } }
     }
 
     inner class ToolsAdapter(val tools: List<Fragment>) : FragmentStateAdapter(this) {

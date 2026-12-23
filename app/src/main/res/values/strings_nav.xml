@@ -20,4 +20,5 @@
     <string name="group_fallback_name">Group %1$d</string>
     <string name="speed_up_label">↑ Up</string>
     <string name="speed_down_label">↓ Down</string>
+    <string name="me_backup_summary">Export and restore nodes, groups, rules and settings</string>
 </resources>

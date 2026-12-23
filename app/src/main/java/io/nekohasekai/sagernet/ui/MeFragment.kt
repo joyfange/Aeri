@@ -92,6 +92,12 @@ class MeFragment : ToolbarFragment(R.layout.layout_me) {
                     it.displayFragmentWithId(R.id.nav_tools)
                 },
             ),
+            // 完整方案: 备份 on its own
+            R.string.backup to listOf(
+                Row(R.drawable.ic_round_restore, R.string.backup, getString(R.string.me_backup_summary)) {
+                    it.displayFragment(ToolsFragment.backup())
+                },
+            ),
             R.string.me_section_about to listOf(
                 Row(R.drawable.ic_baseline_info_24, R.string.menu_about, BuildConfig.VERSION_NAME) {
                     it.displayFragmentWithId(R.id.nav_about)
@@ -193,13 +199,14 @@ class MeFragment : ToolbarFragment(R.layout.layout_me) {
             addView(ImageView(context).apply {
                 setImageResource(row.icon)
                 imageTintList = android.content.res.ColorStateList.valueOf(primary)
+                // 完整方案: a 36dp rounded square, primary 12 %, the icon in primary
                 background = android.graphics.drawable.GradientDrawable().apply {
-                    shape = android.graphics.drawable.GradientDrawable.OVAL
+                    cornerRadius = 10 * resources.displayMetrics.density
                     setColor(Glass.tint(primary, 12))
                 }
                 scaleType = ImageView.ScaleType.CENTER
                 importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-            }, LinearLayout.LayoutParams(dp(40), dp(40)))
+            }, LinearLayout.LayoutParams(dp(36), dp(36)))
             addView(LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
                 setPadding(dp(16), 0, dp(8), 0)

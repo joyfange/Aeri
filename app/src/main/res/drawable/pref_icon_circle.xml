@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Round 36: the settings icon container, primary 12 % -->
-<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+<!-- 完整方案: the settings icon container, a 36dp rounded square in primary 12 % -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
     <solid android:color="@color/pref_icon_circle" />
+    <corners android:radius="10dp" />
 </shape>
