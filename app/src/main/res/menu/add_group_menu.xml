@@ -1,16 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- round 35: 添加订阅 / 扫码 as their own buttons, 更新全部订阅 under 更多 -->
 <menu xmlns:tools="http://schemas.android.com/tools"
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
     <item
-        android:id="@+id/action_update_all_subscriptions"
-        android:icon="@drawable/ic_baseline_update_24"
-        android:title="@string/update_all_subscriptions"
+        android:id="@+id/action_new_group"
+        android:icon="@drawable/ic_round_add"
+        android:title="@string/group_create"
+        app:showAsAction="always" />
+    <item
+        android:id="@+id/action_scan_qr_code"
+        android:icon="@drawable/ic_round_qr_code_scanner"
+        android:title="@string/add_profile_methods_scan_qr_code"
         app:showAsAction="always"
         tools:ignore="AlwaysShowAction" />
     <item
-        android:id="@+id/action_new_group"
-        android:icon="@drawable/ic_av_playlist_add"
-        android:title="@string/group_create"
-        app:showAsAction="always" />
+        android:id="@+id/action_update_all_subscriptions"
+        android:icon="@drawable/ic_baseline_update_24"
+        android:title="@string/update_all_subscriptions"
+        app:showAsAction="never" />
 </menu>

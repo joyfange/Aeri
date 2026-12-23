@@ -3,8 +3,15 @@
     <!-- round 35: bottom navigation and 我的 -->
     <string name="nav_nodes">Nodes</string>
     <string name="nav_me">Me</string>
-    <string name="me_section_app">App</string>
     <string name="me_section_tools">Tools</string>
     <string name="nodes_count">%1$d nodes</string>
     <string name="nodes_subtitle">%1$d nodes · %2$s</string>
+    <string name="me_section_look">Look</string>
+    <string name="me_section_connection">Connection</string>
+    <string name="me_section_about">About</string>
+    <string name="me_look_summary">Colors, background, cards, scale</string>
+    <string name="me_settings_summary">Service, routing, DNS, inbound, backup of settings</string>
+    <string name="me_log_summary">Core and app logs</string>
+    <string name="me_traffic_summary">Connections and traffic by app</string>
+    <string name="me_tools_summary">Backup and restore, network tools</string>
 </resources>

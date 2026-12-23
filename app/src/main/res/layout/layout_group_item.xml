@@ -1,138 +1,111 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Round 35 (界面重构): one glass card per group (20dp, 16dp inside, 10dp apart): the name in 17sp
+     semibold, the node count / last update, the subscription's traffic with a progress bar and its
+     percentage (warning color above 80 %) and the expiry date, an 更新 pill at the end for
+     subscriptions. Tap shows the group's nodes, long press opens 编辑 / 分享 / 清空. The edit and ⋮
+     buttons are kept hidden for the holder code. -->
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/content"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginStart="12dp"
-    android:layout_marginTop="2dp"
-    android:layout_marginEnd="12dp"
-    android:layout_marginBottom="2dp">
-    <!-- round 14: Re-NekoBox segmented card (corners set by the adapter, Segmented) -->
+    android:layout_marginStart="16dp"
+    android:layout_marginLeft="16dp"
+    android:layout_marginTop="5dp"
+    android:layout_marginEnd="16dp"
+    android:layout_marginRight="16dp"
+    android:layout_marginBottom="5dp"
+    android:clickable="true"
+    android:focusable="true"
+    app:cardElevation="0dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="bottom"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:padding="16dp">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:gravity="center_vertical"
             android:orientation="horizontal">
 
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:gravity="center_vertical"
-                android:paddingStart="15dp"
-                android:paddingTop="15dp"
-                android:paddingEnd="8dp"
-                android:paddingBottom="12dp">
+                android:orientation="vertical">
 
                 <TextView
                     android:id="@+id/group_name"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginEnd="8dp"
-                    android:textAppearance="?android:attr/textAppearanceMedium"
-                    android:textColor="?android:attr/textColorPrimary"
-                    android:textStyle="bold"
+                    android:ellipsize="end"
+                    android:fontFamily="sans-serif-medium"
+                    android:maxLines="2"
+                    android:textColor="?attr/colorOnSurface"
+                    android:textSize="17sp"
                     tools:text="@string/group_name" />
-
-            </LinearLayout>
-
-            <androidx.appcompat.widget.AppCompatImageView
-                android:id="@+id/edit"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="top"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="@string/edit"
-                android:focusable="true"
-                android:padding="12dp"
-                app:srcCompat="@drawable/ic_image_edit" />
-
-            <androidx.appcompat.widget.AppCompatImageView
-                android:id="@+id/options"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="top"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:focusable="true"
-                android:nextFocusLeft="@+id/container"
-                android:padding="12dp"
-                app:srcCompat="@drawable/ic_baseline_more_vert_24" />
-
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:layout_marginLeft="4dp"
-            android:layout_marginRight="4dp"
-            android:layout_marginBottom="4dp"
-            android:gravity="bottom">
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="8dp"
-                android:layout_weight="1"
-                android:gravity="bottom"
-                android:orientation="vertical"
-                android:paddingStart="12.5dp"
-                android:paddingTop="8dp">
-
-                <TextView
-                    android:id="@+id/group_traffic"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textAppearance="?android:attr/textAppearanceSmall"
-                    android:textColor="?attr/accentOrTextSecondary"
-                    android:visibility="gone"
-                    tools:text="@string/subscription_traffic" />
 
                 <TextView
                     android:id="@+id/group_status"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:textAppearance="?android:attr/textAppearanceSmall"
-                    android:textColor="?attr/accentOrTextSecondary"
+                    android:layout_marginTop="3dp"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textSize="12sp"
                     tools:text="@string/group_status_empty" />
-
             </LinearLayout>
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/group_update"
-                style="?attr/borderlessButtonStyle"
+                style="@style/Widget.SagerNet.Button.Outlined.Small"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginEnd="8dp"
-                android:text="@string/group_update"
-                android:textColor="?accentOrTextSecondary" />
+                android:layout_marginStart="12dp"
+                android:layout_marginLeft="12dp"
+                android:text="@string/group_update" />
+
+            <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/edit"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:contentDescription="@string/edit"
+                android:visibility="gone" />
+
+            <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/options"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:contentDescription="@string/more"
+                android:visibility="gone" />
         </LinearLayout>
 
-        <!-- Round 24: the traffic used / update progress as a rounded bar inside the card, under the
-             text (Re-NekoBox). It ran along the card's top edge from side to side and looked like a
-             divider between the cards. -->
+        <TextView
+            android:id="@+id/group_traffic"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:fontFeatureSettings="tnum"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            android:textSize="12sp"
+            android:visibility="gone"
+            tools:text="@string/subscription_traffic"
+            tools:visibility="visible" />
+
         <com.google.android.material.progressindicator.LinearProgressIndicator
             android:id="@+id/subscription_update_progress"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
-            android:layout_marginLeft="16dp"
-            android:layout_marginTop="2dp"
-            android:layout_marginEnd="16dp"
-            android:layout_marginRight="16dp"
-            android:layout_marginBottom="14dp"
+            android:layout_marginTop="8dp"
             android:indeterminate="true"
             android:visibility="gone"
-            app:indicatorColor="?selectedColorPrimary"
-            app:trackCornerRadius="2dp"
-            app:trackThickness="4dp" />
+            app:indicatorColor="?colorPrimary"
+            app:trackCornerRadius="3dp"
+            app:trackThickness="6dp"
+            tools:visibility="visible" />
 
     </LinearLayout>
 

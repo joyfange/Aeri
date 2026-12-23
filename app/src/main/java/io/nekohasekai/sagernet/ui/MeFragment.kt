@@ -27,13 +27,15 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.annotation.DrawableRes
-import androidx.annotation.IdRes
 import androidx.annotation.StringRes
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import com.google.android.material.card.MaterialCardView
+import io.nekohasekai.sagernet.BuildConfig
+import io.nekohasekai.sagernet.Key
 import io.nekohasekai.sagernet.R
+import io.nekohasekai.sagernet.ui.appearance.SkinManager
 import io.nekohasekai.sagernet.ktx.getColorAttr
 import io.nekohasekai.sagernet.ui.appearance.Appearance
 import io.nekohasekai.sagernet.ui.appearance.Glass
@@ -41,11 +43,11 @@ import io.nekohasekai.sagernet.ui.appearance.Glass
 /**
  * Round 35 (界面重构): 我的, the fourth tab. Everything the drawer held besides the three other tabs:
  * 设置, 日志, 流量, 工具, 关于, as rows of grouped glass cards (icon in a round container, title,
- * subtitle, chevron). Each row opens its page with a back arrow to here.
+ * subtitle, chevron) under a brand card. Each row opens its page with a back arrow to here.
  */
 class MeFragment : ToolbarFragment(R.layout.layout_me) {
 
-    private class Row(@IdRes val page: Int, @DrawableRes val icon: Int, @StringRes val title: Int, val subtitle: CharSequence?)
+    private class Row(@DrawableRes val icon: Int, @StringRes val title: Int, val subtitle: CharSequence?, val open: (MainActivity) -> Unit)
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -60,18 +62,80 @@ class MeFragment : ToolbarFragment(R.layout.layout_me) {
         build(content)
     }
 
-    /** the rows, grouped; [build] may be overridden by later rounds' sections */
-    private fun sections(): List<Pair<Int, List<Row>>> = listOf(
-        R.string.me_section_app to listOf(
-            Row(R.id.nav_settings, R.drawable.ic_action_settings, R.string.settings, null),
-        ),
-        R.string.me_section_tools to listOf(
-            Row(R.id.nav_logcat, R.drawable.ic_baseline_bug_report_24, R.string.menu_log, null),
-            Row(R.id.nav_traffic, R.drawable.ic_baseline_transform_24, R.string.menu_traffic, null),
-            Row(R.id.nav_tools, R.drawable.baseline_construction_24, R.string.menu_tools, null),
-            Row(R.id.nav_about, R.drawable.ic_baseline_info_24, R.string.menu_about, null),
-        ),
-    )
+    /**
+     * Round 35: the rows, grouped: 外观 (皮肤 with the current skin's name, 外观自定义), 连接 (设置),
+     * 工具 (日志, 流量, 工具 with 备份 / 网络), 关于
+     */
+    private fun sections(): List<Pair<Int, List<Row>>> {
+        val context = requireContext()
+        val skin = SkinManager.currentSkin()?.let { SkinManager.displayName(context, it) } ?: getString(R.string.skin_custom)
+        return listOf(
+            R.string.me_section_look to listOf(
+                Row(R.drawable.ic_round_palette, R.string.skin_title, skin) { it.openSettingsPage(Key.UI_PAGE_SKINS) },
+                Row(R.drawable.ic_round_tune, R.string.ui_customization, getString(R.string.me_look_summary)) {
+                    it.openSettingsPage(Key.UI_PAGE_CUSTOMIZATION)
+                },
+            ),
+            R.string.me_section_connection to listOf(
+                Row(R.drawable.ic_action_settings, R.string.settings, getString(R.string.me_settings_summary)) {
+                    it.displayFragmentWithId(R.id.nav_settings)
+                },
+            ),
+            R.string.me_section_tools to listOf(
+                Row(R.drawable.ic_baseline_bug_report_24, R.string.menu_log, getString(R.string.me_log_summary)) {
+                    it.displayFragmentWithId(R.id.nav_logcat)
+                },
+                Row(R.drawable.ic_baseline_transform_24, R.string.menu_traffic, getString(R.string.me_traffic_summary)) {
+                    it.displayFragmentWithId(R.id.nav_traffic)
+                },
+                Row(R.drawable.baseline_construction_24, R.string.menu_tools, getString(R.string.me_tools_summary)) {
+                    it.displayFragmentWithId(R.id.nav_tools)
+                },
+            ),
+            R.string.me_section_about to listOf(
+                Row(R.drawable.ic_baseline_info_24, R.string.menu_about, BuildConfig.VERSION_NAME) {
+                    it.displayFragmentWithId(R.id.nav_about)
+                },
+            ),
+        )
+    }
+
+    /** the brand card: the app icon, Exclave and the version */
+    private fun brandCard(content: LinearLayout, dp: (Int) -> Int) {
+        val context = content.context
+        val density = resources.displayMetrics.density
+        val card = MaterialCardView(context).apply {
+            radius = Glass.RADIUS_LARGE * density
+        }
+        Glass.styleCard(card, Glass.RADIUS_LARGE)
+        card.addView(LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(20), dp(18), dp(20), dp(18))
+            addView(ImageView(context).apply {
+                setImageResource(R.mipmap.ic_launcher_round)
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            }, LinearLayout.LayoutParams(dp(52), dp(52)))
+            addView(LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(16), 0, 0, 0)
+                addView(TextView(context).apply {
+                    setText(R.string.app_name)
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 22f)
+                    setTypeface(typeface, android.graphics.Typeface.BOLD)
+                    setTextColor(context.getColorAttr(com.google.android.material.R.attr.colorOnSurface))
+                })
+                addView(TextView(context).apply {
+                    text = BuildConfig.VERSION_NAME
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+                    setTextColor(context.getColorAttr(com.google.android.material.R.attr.colorOnSurfaceVariant))
+                })
+            })
+        })
+        content.addView(card, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+            topMargin = dp(4)
+        })
+    }
 
     private fun build(content: LinearLayout) {
         val context = content.context
@@ -80,8 +144,8 @@ class MeFragment : ToolbarFragment(R.layout.layout_me) {
         val onSurface = context.getColorAttr(com.google.android.material.R.attr.colorOnSurface)
         val onSurfaceVariant = context.getColorAttr(com.google.android.material.R.attr.colorOnSurfaceVariant)
         val primary = context.getColorAttr(androidx.appcompat.R.attr.colorPrimary)
-        val surface = context.getColorAttr(com.google.android.material.R.attr.colorSurfaceContainer)
-        val hairline = context.getColorAttr(com.google.android.material.R.attr.colorOutlineVariant)
+        val hairline = Glass.tint(context.getColorAttr(com.google.android.material.R.attr.colorOutlineVariant), 60)
+        brandCard(content, ::dp)
         for ((header, rows) in sections()) {
             content.addView(TextView(context).apply {
                 setText(header)
@@ -89,13 +153,8 @@ class MeFragment : ToolbarFragment(R.layout.layout_me) {
                 setTextColor(primary)
                 setPadding(dp(4), dp(16), dp(4), dp(8))
             })
-            val card = MaterialCardView(context).apply {
-                radius = Glass.RADIUS_CARD * density
-                cardElevation = 0f
-                setCardBackgroundColor(Glass.fill(context, surface))
-                strokeColor = Glass.highlight(context)
-                strokeWidth = dp(1)
-            }
+            val card = MaterialCardView(context)
+            Glass.styleCard(card, Glass.RADIUS_CARD)
             val list = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
             rows.forEachIndexed { index, row ->
                 if (index > 0) list.addView(View(context).apply { setBackgroundColor(hairline) },
@@ -121,7 +180,7 @@ class MeFragment : ToolbarFragment(R.layout.layout_me) {
             isFocusable = true
             setOnClickListener {
                 Appearance.haptic(it)
-                (activity as? MainActivity)?.displayFragmentWithId(row.page)
+                (activity as? MainActivity)?.let(row.open)
             }
             addView(ImageView(context).apply {
                 setImageResource(row.icon)

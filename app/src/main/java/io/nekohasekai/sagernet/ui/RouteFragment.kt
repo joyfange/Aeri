@@ -40,6 +40,7 @@ import com.google.gson.JsonObject
 import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.SagerNet
 import io.nekohasekai.sagernet.database.DataStore
+import android.widget.LinearLayout
 import io.nekohasekai.sagernet.database.ProfileManager
 import io.nekohasekai.sagernet.database.RuleEntity
 import io.nekohasekai.sagernet.database.SagerDatabase
@@ -47,7 +48,9 @@ import io.nekohasekai.sagernet.databinding.LayoutEmptyRouteBinding
 import io.nekohasekai.sagernet.databinding.LayoutRouteItemBinding
 import io.nekohasekai.sagernet.ktx.*
 import io.nekohasekai.sagernet.widget.UndoSnackbarManager
-import io.nekohasekai.sagernet.widget.Segmented
+import io.nekohasekai.sagernet.ui.appearance.Appearance
+import io.nekohasekai.sagernet.ui.appearance.Glass
+import io.nekohasekai.sagernet.RouteMode
 import com.google.android.material.card.MaterialCardView
 
 class RouteFragment : ToolbarFragment(R.layout.layout_route), Toolbar.OnMenuItemClickListener {
@@ -55,6 +58,65 @@ class RouteFragment : ToolbarFragment(R.layout.layout_route), Toolbar.OnMenuItem
     lateinit var ruleListView: RecyclerView
     lateinit var ruleAdapter: RuleAdapter
     lateinit var undoManager: UndoSnackbarManager<RuleEntity>
+
+    /**
+     * Round 35: 规则 / 全局 / 直连 as three independent chips at the top (the 路由模式 setting): the
+     * selected one primary with onPrimary text, the others glass with the highlight outline. A
+     * change reloads a running service.
+     */
+    private fun setupRouteModes(container: LinearLayout) {
+        val context = container.context
+        val density = resources.displayMetrics.density
+        val primary = context.getColorAttr(androidx.appcompat.R.attr.colorPrimary)
+        val onPrimary = context.getColorAttr(com.google.android.material.R.attr.colorOnPrimary)
+        val onSurfaceVariant = context.getColorAttr(com.google.android.material.R.attr.colorOnSurfaceVariant)
+        val surface = context.getColorAttr(com.google.android.material.R.attr.colorSurfaceContainer)
+        val modes = listOf(
+            RouteMode.RULE to R.string.route_mode_rule,
+            RouteMode.GLOBAL to R.string.route_mode_global,
+            RouteMode.DIRECT to R.string.route_mode_direct,
+        )
+        val chips = ArrayList<com.google.android.material.button.MaterialButton>()
+        fun paint() {
+            val current = DataStore.routeMode
+            chips.forEachIndexed { index, chip ->
+                val selected = modes[index].first == current
+                chip.isChecked = selected
+                chip.backgroundTintList = android.content.res.ColorStateList.valueOf(
+                    if (selected) primary else Glass.fill(context, surface)
+                )
+                chip.setTextColor(if (selected) onPrimary else onSurfaceVariant)
+                chip.strokeColor = android.content.res.ColorStateList.valueOf(
+                    if (selected) android.graphics.Color.TRANSPARENT else Glass.highlight(context)
+                )
+            }
+        }
+        modes.forEachIndexed { index, (mode, title) ->
+            val chip = com.google.android.material.button.MaterialButton(
+                context, null, com.google.android.material.R.attr.materialButtonOutlinedStyle
+            ).apply {
+                setText(title)
+                isCheckable = true
+                minHeight = (48 * density).toInt()
+                insetTop = (4 * density).toInt()
+                insetBottom = (4 * density).toInt()
+                strokeWidth = Glass.strokeWidth(context).toInt().coerceAtLeast(1)
+                setOnClickListener {
+                    Appearance.haptic(it)
+                    if (DataStore.routeMode != mode) {
+                        DataStore.routeMode = mode
+                        needReload()
+                    }
+                    paint()
+                }
+            }
+            chips.add(chip)
+            container.addView(chip, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                if (index > 0) marginStart = (8 * density).toInt()
+            })
+        }
+        paint()
+    }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -71,8 +133,8 @@ class RouteFragment : ToolbarFragment(R.layout.layout_route), Toolbar.OnMenuItem
                         or WindowInsetsCompat.Type.displayCutout()
             )
             v.updatePadding(
-                left = bars.left + dp2px(4),
-                right = bars.right + dp2px(4),
+                left = bars.left,
+                right = bars.right,
                 bottom = bars.bottom + bottomReserve(),
             )
             insets
@@ -81,12 +143,8 @@ class RouteFragment : ToolbarFragment(R.layout.layout_route), Toolbar.OnMenuItem
         ruleAdapter = RuleAdapter()
         ProfileManager.addListener(ruleAdapter)
         ruleListView.adapter = ruleAdapter
-        // round 14: Re-NekoBox segmented rule cards (position 0 is the help card), kept right after moves
-        Segmented.keepShapes(ruleListView) { holder, position, count ->
-            if (holder is RuleAdapter.RuleHolder) {
-                (holder.itemView as? MaterialCardView)?.let { Segmented.apply(it, position - 1, count - 1) }
-            }
-        }
+        // round 35: independent glass rule cards
+        setupRouteModes(view.findViewById(R.id.route_modes))
         undoManager = UndoSnackbarManager(requireActivity() as ThemedActivity, ruleAdapter)
 
         ItemTouchHelper(object : HapticItemTouchCallback(ItemTouchHelper.UP or ItemTouchHelper.DOWN, ItemTouchHelper.START) {
@@ -392,7 +450,7 @@ class RouteFragment : ToolbarFragment(R.layout.layout_route), Toolbar.OnMenuItem
                 holder.bind()
             } else if (holder is RuleHolder) {
                 holder.bind(ruleList[position - 1])
-                (holder.itemView as? MaterialCardView)?.let { Segmented.apply(it, position - 1, itemCount - 1) }
+                (holder.itemView as? MaterialCardView)?.let { Glass.styleCard(it) }
             }
         }
 
@@ -518,9 +576,8 @@ class RouteFragment : ToolbarFragment(R.layout.layout_route), Toolbar.OnMenuItem
                 profileName.text = rule.displayName()
                 profileType.text = rule.mkSummary()
                 routeOutbound.text = rule.displayOutbound()
-                itemView.setOnClickListener {
-                    enableSwitch.performClick()
-                }
+                // round 35: tap edits the rule, the switch turns it on / off
+                itemView.setOnClickListener { editButton.performClick() }
                 enableSwitch.setOnCheckedChangeListener(null)
                 enableSwitch.isChecked = rule.enabled
                 enableSwitch.setOnCheckedChangeListener { _, isChecked ->

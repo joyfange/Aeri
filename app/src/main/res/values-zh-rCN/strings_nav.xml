@@ -2,8 +2,15 @@
 <resources>
     <string name="nav_nodes">节点</string>
     <string name="nav_me">我的</string>
-    <string name="me_section_app">应用</string>
     <string name="me_section_tools">工具</string>
     <string name="nodes_count">%1$d 个节点</string>
     <string name="nodes_subtitle">%1$d 个节点 · %2$s</string>
+    <string name="me_section_look">外观</string>
+    <string name="me_section_connection">连接</string>
+    <string name="me_section_about">关于</string>
+    <string name="me_look_summary">配色、背景、卡片、缩放</string>
+    <string name="me_settings_summary">服务、路由、DNS、入站等连接设置</string>
+    <string name="me_log_summary">内核与应用日志</string>
+    <string name="me_traffic_summary">连接与按应用统计的流量</string>
+    <string name="me_tools_summary">备份恢复、网络工具</string>
 </resources>

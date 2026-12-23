@@ -23,6 +23,7 @@ import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Color
 import androidx.core.graphics.ColorUtils
+import io.nekohasekai.sagernet.ktx.getColorAttr
 
 /**
  * Round 34: the one material of the app's floating surfaces (top bar, tabs, dock, cards, badges):
@@ -53,4 +54,20 @@ object Glass {
         if (night(context)) Color.argb(0x2E, 0xFF, 0xFF, 0xFF) else Color.argb(0x66, 0xFF, 0xFF, 0xFF)
 
     fun strokeWidth(context: Context): Float = context.resources.displayMetrics.density
+
+    /**
+     * Round 35: a card of the new structure (group, rule, settings cards): uniform corners, the
+     * surface at the card alpha, the highlight outline, no shadow
+     */
+    fun styleCard(card: com.google.android.material.card.MaterialCardView, radiusDp: Int = 20) {
+        val context = card.context
+        val radius = radiusDp * context.resources.displayMetrics.density
+        if (card.radius != radius || card.shapeAppearanceModel.topLeftCornerSize != card.shapeAppearanceModel.bottomLeftCornerSize) {
+            card.shapeAppearanceModel = card.shapeAppearanceModel.toBuilder().setAllCornerSizes(radius).build()
+        }
+        card.cardElevation = 0f
+        card.setCardBackgroundColor(fill(context, context.getColorAttr(com.google.android.material.R.attr.colorSurfaceContainer)))
+        card.strokeColor = highlight(context)
+        card.strokeWidth = strokeWidth(context).toInt().coerceAtLeast(1)
+    }
 }

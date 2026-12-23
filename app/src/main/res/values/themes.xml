@@ -2117,6 +2117,16 @@
         <item name="strokeColor">?attr/colorOutlineVariant</item>
     </style>
 
+    <!-- round 35: a small secondary pill inside a card (更新) -->
+    <style name="Widget.SagerNet.Button.Outlined.Small">
+        <item name="android:minHeight">40dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:insetTop">4dp</item>
+        <item name="android:insetBottom">4dp</item>
+    </style>
+
     <style name="Widget.SagerNet.Button.TextButton.Dialog" parent="Widget.Material3.Button.TextButton.Dialog">
         <item name="android:textColor">@color/dialog_button_text</item>
     </style>

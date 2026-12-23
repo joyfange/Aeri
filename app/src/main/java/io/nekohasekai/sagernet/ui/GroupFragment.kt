@@ -49,7 +49,8 @@ import io.nekohasekai.sagernet.ktx.*
 import io.nekohasekai.sagernet.utils.FormatFileSizeCompat
 import io.nekohasekai.sagernet.widget.QRCodeDialog
 import io.nekohasekai.sagernet.widget.UndoSnackbarManager
-import io.nekohasekai.sagernet.widget.Segmented
+import io.nekohasekai.sagernet.ui.appearance.Appearance
+import io.nekohasekai.sagernet.ui.appearance.Glass
 import com.google.android.material.card.MaterialCardView
 import java.util.*
 
@@ -76,8 +77,8 @@ class GroupFragment : ToolbarFragment(R.layout.layout_group),
                         or WindowInsetsCompat.Type.displayCutout()
             )
             v.updatePadding(
-                left = bars.left + dp2px(4),
-                right = bars.right + dp2px(4),
+                left = bars.left,
+                right = bars.right,
                 bottom = bars.bottom + bottomReserve(),
             )
             insets
@@ -88,10 +89,7 @@ class GroupFragment : ToolbarFragment(R.layout.layout_group),
         groupAdapter = GroupAdapter()
         GroupManager.addListener(groupAdapter)
         groupListView.adapter = groupAdapter
-        // round 14: Re-NekoBox segmented cards, corners kept right after moves / deletes
-        Segmented.keepShapes(groupListView) { holder, position, count ->
-            (holder.itemView as? MaterialCardView)?.let { Segmented.apply(it, position, count) }
-        }
+        // round 35: independent glass cards (no segmented corners)
 
         undoManager = UndoSnackbarManager(requireActivity() as ThemedActivity, groupAdapter)
 
@@ -133,12 +131,36 @@ class GroupFragment : ToolbarFragment(R.layout.layout_group),
                 return true
             }
 
+            // round 35: a long press released where it started opens the group's menu; one that
+            // moves reorders
+            private var dragging = false
+            private var moved = false
+
+            override fun onSelectedChanged(viewHolder: RecyclerView.ViewHolder?, actionState: Int) {
+                super.onSelectedChanged(viewHolder, actionState)
+                if (actionState == ItemTouchHelper.ACTION_STATE_DRAG) {
+                    dragging = true
+                    moved = false
+                }
+            }
+
+            override fun onMoved(
+                recyclerView: RecyclerView, viewHolder: RecyclerView.ViewHolder, fromPos: Int,
+                target: RecyclerView.ViewHolder, toPos: Int, x: Int, y: Int,
+            ) {
+                super.onMoved(recyclerView, viewHolder, fromPos, target, toPos, x, y)
+                moved = true
+            }
+
             override fun clearView(
                 recyclerView: RecyclerView,
                 viewHolder: RecyclerView.ViewHolder,
             ) {
                 super.clearView(recyclerView, viewHolder)
                 groupAdapter.commitMove()
+                if (dragging && !moved) (viewHolder as? GroupHolder)?.let { it.showOptions(it.itemView) }
+                dragging = false
+                moved = false
             }
         }).attachToRecyclerView(groupListView)
 
@@ -149,6 +171,9 @@ class GroupFragment : ToolbarFragment(R.layout.layout_group),
         when (item.itemId) {
             R.id.action_new_group -> {
                 startActivity(Intent(context, GroupSettingsActivity::class.java))
+            }
+            R.id.action_scan_qr_code -> { // round 35: a subscription or node link from a QR code
+                startActivity(Intent(context, ScannerActivity::class.java))
             }
             R.id.action_update_all_subscriptions -> {
                 val connected = SagerNet.started && DataStore.startedProfile > 0
@@ -270,7 +295,7 @@ class GroupFragment : ToolbarFragment(R.layout.layout_group),
 
         override fun onBindViewHolder(holder: GroupHolder, position: Int) {
             holder.bind(groupList[position])
-            (holder.itemView as? MaterialCardView)?.let { Segmented.apply(it, position, itemCount) }
+            (holder.itemView as? MaterialCardView)?.let { Glass.styleCard(it) }
         }
 
         override fun getItemCount(): Int {
@@ -404,6 +429,10 @@ class GroupFragment : ToolbarFragment(R.layout.layout_group),
         val subscriptionUpdateProgress = binding.subscriptionUpdateProgress
 
         override fun onMenuItemClick(item: MenuItem): Boolean {
+            if (item.itemId == R.id.action_edit_group) {
+                editButton.performClick()
+                return true
+            }
             fun showCode(link: String) {
                 QRCodeDialog(link).showAllowingStateLoss(parentFragmentManager)
             }
@@ -473,10 +502,42 @@ class GroupFragment : ToolbarFragment(R.layout.layout_group),
             return true
         }
 
+        /** round 35: 编辑 and the group's actions (分享 / 导出 / 清空), from a long press */
+        fun showOptions(anchor: View) {
+            val group = proxyGroup
+            selectedGroup = group
+            val popup = PopupMenu(requireContext(), anchor)
+            popup.menuInflater.inflate(R.menu.group_action_menu, popup.menu)
+            if (!group.ungrouped) popup.menu.add(0, R.id.action_edit_group, 0, R.string.edit).setIcon(R.drawable.ic_round_edit)
+            if (group.type != GroupType.SUBSCRIPTION) {
+                popup.menu.findItem(R.id.action_share).subMenu?.removeItem(R.id.action_export_backup)
+                popup.menu.findItem(R.id.action_share).subMenu?.removeItem(R.id.action_subscription_link)
+            }
+            if (showBackup) {
+                popup.menu.findItem(R.id.action_export_backup_of_all_profiles).isVisible = true
+            }
+            popup.setOnMenuItemClickListener(this)
+            popup.showWithIcons(anchor)
+        }
+
         fun bind(group: ProxyGroup) {
             proxyGroup = group
 
-            itemView.setOnClickListener(null)
+            // round 35: tap shows the group's nodes on 节点; long press opens its menu (a group that can
+            // be dragged gets it from the touch helper, see clearView)
+            itemView.setOnClickListener {
+                Appearance.haptic(it)
+                (activity as? MainActivity)?.showGroup(group.id)
+            }
+            if (group.ungrouped || group.id in GroupUpdater.updating) {
+                itemView.setOnLongClickListener { card ->
+                    Appearance.haptic(card)
+                    showOptions(card)
+                    true
+                }
+            } else {
+                itemView.setOnLongClickListener(null)
+            }
 
             editButton.isGone = group.ungrouped
             updateButton.isVisible = group.type == GroupType.SUBSCRIPTION
@@ -493,28 +554,13 @@ class GroupFragment : ToolbarFragment(R.layout.layout_group),
                 GroupUpdater.startUpdate(group, true)
             }
 
-            optionsButton.setOnClickListener {
-                selectedGroup = group
-
-                val popup = PopupMenu(requireContext(), it)
-                popup.menuInflater.inflate(R.menu.group_action_menu, popup.menu)
-
-                if (group.type != GroupType.SUBSCRIPTION) {
-                    popup.menu.findItem(R.id.action_share).subMenu?.removeItem(R.id.action_export_backup)
-                    popup.menu.findItem(R.id.action_share).subMenu?.removeItem(R.id.action_subscription_link)
-                }
-
-                if (showBackup) {
-                    popup.menu.findItem(R.id.action_export_backup_of_all_profiles).isVisible = true
-                }
-
-                popup.setOnMenuItemClickListener(this)
-                popup.showWithIcons(it)
-            }
-
+            optionsButton.setOnClickListener { showOptions(it) }
+            optionsButton.isGone = true
+            editButton.isGone = true
             if (group.id in GroupUpdater.updating) {
 
                 subscriptionUpdateProgress.isVisible = true
+                subscriptionUpdateProgress.setIndicatorColor(itemView.context.getColorAttr(androidx.appcompat.R.attr.colorPrimary))
 
                 if (!GroupUpdater.progress.containsKey(group.id)) {
                     subscriptionUpdateProgress.isIndeterminate = true
@@ -564,17 +610,25 @@ class GroupFragment : ToolbarFragment(R.layout.layout_group),
                             .replace("^下午(([1-9]|1[0-2]):([0-5][0-9]))+".toRegex(), "下午 $1")
                     ))
                 }
+                // round 35: the used share in per cent next to the traffic; the bar turns to the
+                // warning color above 80 %
+                val percent = if (subscription.bytesRemaining > 0L) {
+                    ((subscription.bytesUsed.toDouble() / (subscription.bytesUsed + subscription.bytesRemaining).toDouble()) * 100).toInt()
+                } else -1
+                if (percent >= 0 && text.isNotEmpty()) text[0] = text[0] + " · " + percent + "%"
                 if (text.isNotEmpty()) {
                     groupTraffic.isVisible = true
                     groupTraffic.text = text.joinToString("\n")
                     groupStatus.setPadding(0)
-                    if (proxyGroup.id !in GroupUpdater.updating && subscription.bytesRemaining > 0L) {
+                    if (proxyGroup.id !in GroupUpdater.updating && percent >= 0) {
                         subscriptionUpdateProgress.apply {
                             isVisible = true
-                            setProgressCompat(
-                                ((subscription.bytesUsed.toDouble() / (subscription.bytesUsed + subscription.bytesRemaining).toDouble()) * 100).toInt(),
-                                true
+                            setIndicatorColor(
+                                context.getColorAttr(
+                                    if (percent > 80) androidx.appcompat.R.attr.colorError else androidx.appcompat.R.attr.colorPrimary
+                                )
                             )
+                            setProgressCompat(percent, true)
                         }
                     }
                 } else {

@@ -57,6 +57,11 @@ class SettingsFragment : ToolbarFragment(R.layout.layout_config_settings) {
             parentFragmentManager.beginTransaction()
                 .replace(R.id.settings, SettingsPreferenceFragment())
                 .commitAllowingStateLoss()
+            // round 35: opened from a row of 我的 straight on its sub page (皮肤, 外观自定义)
+            arguments?.getString(ARG_OPEN_PAGE)?.let { page ->
+                arguments?.remove(ARG_OPEN_PAGE)
+                openPage(page)
+            }
         }
 
         (requireActivity() as? MainActivity)?.onBackPressedCallback?.isEnabled = true
@@ -95,4 +100,13 @@ class SettingsFragment : ToolbarFragment(R.layout.layout_config_settings) {
         }
     }
 
+
+    companion object {
+        private const val ARG_OPEN_PAGE = "openPage"
+
+        /** round 35: the settings opened on [page] (Key.UI_PAGE_*) */
+        fun newInstance(page: String) = SettingsFragment().apply {
+            arguments = Bundle().apply { putString(ARG_OPEN_PAGE, page) }
+        }
+    }
 }

@@ -188,6 +188,22 @@ class ConfigurationFragment @JvmOverloads constructor(
         }
     }
 
+    /** round 35: shows [groupId]'s page (a tap on its card on 分组) */
+    fun selectGroup(groupId: Long) {
+        if (!::adapter.isInitialized || view == null) {
+            DataStore.selectedGroup = groupId
+            return
+        }
+        val index = adapter.groupList.indexOfFirst { it.id == groupId }
+        if (index >= 0) {
+            if (::tabLayout.isInitialized) tabLayout.getTabAt(index)?.select()
+            if (::groupPager.isInitialized) groupPager.setCurrentItem(index, false)
+        } else {
+            DataStore.selectedGroup = groupId
+            adapter.reload()
+        }
+    }
+
     // round 35: "49 个节点 · 默认分组" under the title, for the group on screen
     private val nodeCounts = HashMap<Long, Int>()
 

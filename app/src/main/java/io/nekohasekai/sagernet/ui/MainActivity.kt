@@ -475,6 +475,19 @@ class MainActivity : ThemedActivity(),
         return true
     }
 
+    /** Round 35: the settings on one of their sub pages (rows of 我的) */
+    fun openSettingsPage(page: String) {
+        displayFragment(SettingsFragment.newInstance(page))
+        syncBottomNavigation()
+    }
+
+    /** Round 35: 节点 with [groupId]'s nodes (a tap on a group card) */
+    fun showGroup(groupId: Long) {
+        DataStore.selectedGroup = groupId
+        displayFragmentWithId(R.id.nav_configuration)
+        binding.root.post { keptConfiguration()?.selectGroup(groupId) }
+    }
+
     /** @param message shown instead of the generic reload hint, e.g. "已创建 2 条路由" */
     fun ruleCreated(message: String? = null) {
         // Round 27: goes through displayFragmentWithId like a drawer pick. A plain replace() left
