@@ -15,4 +15,6 @@
     <string name="me_traffic_summary">Connections and traffic by app</string>
     <string name="me_tools_summary">Backup and restore, network tools</string>
     <string name="node_in_use">In use</string>
+    <string name="status_connected">Connected</string>
+    <string name="status_mode_auto">Auto</string>
 </resources>

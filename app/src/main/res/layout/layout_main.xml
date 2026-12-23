@@ -22,27 +22,20 @@
         <!-- Round 15: Re-NekoBox ExpressiveConnectionDock as one control: a floating pill (16dp from
              the sides, 12dp above the navigation bar, see StatsBar) with the status / speed text and the
              round connect button at its end. The pill color follows the connection state. -->
-        <!-- Round 35 (界面重构): the connect area of 节点, its own glass card above the bottom
-             navigation: a 76dp round connect button in the middle (idle glass with a grey power
-             icon, connecting with the turning ring, connected primary with a halo), under it
-             ● 状态 · 节点 · 时长, under that the ↑ / ↓ speed pill. Only on 节点 (MainActivity). -->
+        <!-- Round 36: the connect area of 节点 without a card: the 76dp round connect button (Symbols
+             power; idle glass grey, connecting with the turning ring, connected primary with a
+             halo) floating in the middle above the bottom navigation, then the status pill
+             (● 已连接 · 节点 · 时长) and the speed pill (↑ · ↓), each on its own, 10dp apart. Only on 节点. -->
         <io.nekohasekai.sagernet.widget.StatsBar
             android:id="@+id/stats"
-            android:layout_width="match_parent"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_gravity="bottom"
-            android:layout_marginStart="16dp"
-            android:layout_marginLeft="16dp"
-            android:layout_marginEnd="16dp"
-            android:layout_marginRight="16dp"
-            android:layout_marginBottom="12dp"
+            android:layout_gravity="bottom|center_horizontal"
+            android:layout_marginBottom="8dp"
             android:clipChildren="false"
             android:clipToPadding="false"
-            android:focusable="true"
             android:gravity="center_horizontal"
-            android:orientation="vertical"
-            android:paddingTop="14dp"
-            android:paddingBottom="12dp">
+            android:orientation="vertical">
 
             <FrameLayout
                 android:layout_width="@dimen/connect_button_area"
@@ -69,7 +62,7 @@
                     app:indicatorColor="?colorPrimary"
                     app:indicatorSize="@dimen/connect_button_ring_size"
                     app:trackCornerRadius="@dimen/mtrl_progress_track_thickness"
-                    app:trackThickness="6dp" />
+                    app:trackThickness="4dp" />
 
                 <io.nekohasekai.sagernet.widget.ServiceButton
                     android:id="@+id/fab"
@@ -84,7 +77,7 @@
                     app:maxImageSize="34dp"
                     app:pressedTranslationZ="0dp"
                     app:shapeAppearanceOverlay="@style/ShapeAppearance.SagerNet.Pill"
-                    app:srcCompat="@drawable/ic_service_idle" />
+                    app:srcCompat="@drawable/ic_power" />
 
             </FrameLayout>
 
@@ -92,22 +85,25 @@
                 android:id="@+id/status"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:layout_marginStart="16dp"
-                android:layout_marginEnd="16dp"
+                android:layout_marginTop="2dp"
                 android:ellipsize="end"
                 android:fontFeatureSettings="tnum"
                 android:gravity="center"
+                android:maxWidth="300dp"
                 android:maxLines="1"
-                android:textAppearance="?attr/textAppearanceTitleSmall"
-                android:textStyle="bold"
+                android:minHeight="30dp"
+                android:paddingStart="14dp"
+                android:paddingLeft="14dp"
+                android:paddingEnd="14dp"
+                android:paddingRight="14dp"
+                android:textAppearance="?attr/textAppearanceLabelLarge"
                 tools:text="● 已连接 · 日本 · 00:12:36" />
 
             <LinearLayout
                 android:id="@+id/speed_pill"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="10dp"
                 android:gravity="center_vertical"
                 android:minHeight="30dp"
                 android:orientation="horizontal"

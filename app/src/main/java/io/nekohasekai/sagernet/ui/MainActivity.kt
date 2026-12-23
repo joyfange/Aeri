@@ -153,7 +153,7 @@ class MainActivity : ThemedActivity(),
                 null
             )
         }
-        binding.stats.setOnClickListener { if (state == BaseService.State.Connected) binding.stats.testConnection() }
+        // round 36: no "点击此处测试连接" on the status any more; 测速 is the top bar button
 
         setContentView(binding.root)
 

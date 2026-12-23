@@ -30,5 +30,5 @@
     <!-- round 35: the connect area of 节点 -->
     <dimen name="connect_button_size">76dp</dimen>
     <dimen name="connect_button_ring_size">88dp</dimen>
-    <dimen name="connect_button_area">100dp</dimen>
+    <dimen name="connect_button_area">96dp</dimen>
 </resources>

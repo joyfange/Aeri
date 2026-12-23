@@ -26,8 +26,6 @@ import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.res.ColorStateList
-import android.graphics.Color
-import android.graphics.drawable.RippleDrawable
 import android.util.AttributeSet
 import android.view.View
 import android.view.ViewGroup
@@ -78,7 +76,7 @@ class StatsBar @JvmOverloads constructor(
     private val density = resources.displayMetrics.density
     private val baseMargin = (16 * density).toInt()
     // round 35: above the bottom navigation (64dp) of the main screen
-    private val baseBottomMargin = (12 * density).toInt() + resources.getDimensionPixelSize(R.dimen.bottom_nav_height)
+    private val baseBottomMargin = (8 * density).toInt() + resources.getDimensionPixelSize(R.dimen.bottom_nav_height)
 
     private val idleColor = context.getColorAttr(R.attr.topBarPillColor)
     private val idleTextColor = context.getColorAttr(com.google.android.material.R.attr.colorOnSurface)
@@ -105,12 +103,8 @@ class StatsBar @JvmOverloads constructor(
     override fun getBehavior(): CoordinatorLayout.Behavior<*> = dockBehavior
 
     init {
-        val ripple = context.getColorAttr(com.google.android.material.R.attr.colorOnSurface)
-        background = RippleDrawable(
-            ColorStateList.valueOf(Color.argb(0x1F, Color.red(ripple), Color.green(ripple), Color.blue(ripple))),
-            shape,
-            null,
-        )
+        // round 36: no card behind the connect area; the button and the two pills stand on their own
+        background = null
         ViewCompat.setOnApplyWindowInsetsListener(this) { _, insets ->
             updateFloatingMargin(insets)
             insets
@@ -169,14 +163,16 @@ class StatsBar @JvmOverloads constructor(
 
     override fun onFinishInflate() {
         super.onFinishInflate()
-        val onSurfaceVariant = context.getColorAttr(com.google.android.material.R.attr.colorOnSurfaceVariant)
-        // round 35: the speed pill, onSurfaceVariant 10 % with the highlight outline
-        speedPill?.background = MaterialShapeDrawable(
+        // round 36: the status and speed pills, each glass with the highlight outline
+        val surface = context.getColorAttr(com.google.android.material.R.attr.colorSurfaceContainer)
+        fun pill() = MaterialShapeDrawable(
             ShapeAppearanceModel.builder().setAllCornerSizes(RelativeCornerSize(0.5f)).build()
         ).apply {
-            fillColor = ColorStateList.valueOf(Glass.tint(onSurfaceVariant, 10))
+            fillColor = ColorStateList.valueOf(Glass.fill(context, surface))
             setStroke(Glass.strokeWidth(context), Glass.highlight(context))
         }
+        speedPill?.background = pill()
+        statusText.background = pill()
         halo?.background = android.graphics.drawable.GradientDrawable().apply {
             shape = android.graphics.drawable.GradientDrawable.OVAL
             setColor(context.getColorAttr(androidx.appcompat.R.attr.colorPrimary))
@@ -191,8 +187,9 @@ class StatsBar @JvmOverloads constructor(
 
     /** round 35: ● 已连接 · node · 00:12:36 (the time since the connection was made) */
     private fun connectedText(): CharSequence {
-        val parts = arrayListOf("● " + context.getText(R.string.vpn_connected))
-        profileName?.let { parts.add(it) }
+        val parts = arrayListOf("● " + context.getText(R.string.status_connected))
+        // round 36: the automatic group reads 自动 instead of "Auto"
+        profileName?.let { parts.add(if (it.equals("auto", ignoreCase = true)) context.getString(R.string.status_mode_auto) else it) }
         val since = io.nekohasekai.sagernet.ui.appearance.ConnectionQuiet.connectedSince
         if (since > 0L) {
             val seconds = ((android.os.SystemClock.elapsedRealtime() - since) / 1000L).coerceAtLeast(0L)

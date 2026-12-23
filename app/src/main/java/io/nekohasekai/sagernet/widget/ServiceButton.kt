@@ -22,31 +22,24 @@
 package io.nekohasekai.sagernet.widget
 
 import android.content.Context
-import android.graphics.drawable.Drawable
 import android.os.Build
 import android.util.AttributeSet
 import android.view.PointerIcon
 import android.view.View
-import androidx.annotation.DrawableRes
 import androidx.appcompat.widget.TooltipCompat
 import androidx.dynamicanimation.animation.DynamicAnimation
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.withStarted
-import androidx.vectordrawable.graphics.drawable.Animatable2Compat
-import androidx.vectordrawable.graphics.drawable.AnimatedVectorDrawableCompat
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.google.android.material.progressindicator.BaseProgressIndicator
 import com.google.android.material.progressindicator.DeterminateDrawable
-import io.nekohasekai.sagernet.FabStyle
 import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.bg.BaseService
-import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.ktx.getColorAttr
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import java.util.*
 
 class ServiceButton @JvmOverloads constructor(
     context: Context,
@@ -61,42 +54,24 @@ class ServiceButton @JvmOverloads constructor(
         }
     }
 
-    private val callback = object : Animatable2Compat.AnimationCallback() {
-        override fun onAnimationEnd(drawable: Drawable) {
-            super.onAnimationEnd(drawable)
-            var next = animationQueue.peek() ?: return
-            if (next.icon.current == drawable) {
-                animationQueue.pop()
-                next = animationQueue.peek() ?: return
-            }
-            next.start()
-        }
-    }
-
+    /**
+     * Round 36: one state of the button. The icon is the Symbols power icon in every state (the old
+     * animated icons morphed into a paper plane); the state shows in the fill, the icon color and the
+     * ring (turning while connecting, full once connected), for every connect button style.
+     */
     private inner class AnimatedState(
-        @DrawableRes resId: Int,
         private val onStart: BaseProgressIndicator<*>.() -> Unit = { hideProgress() },
     ) {
-        val icon: AnimatedVectorDrawableCompat =
-            AnimatedVectorDrawableCompat.create(context, resId)!!.apply {
-                registerAnimationCallback(this@ServiceButton.callback)
-            }
-
         fun start() {
-            setImageDrawable(icon)
+            setImageResource(R.drawable.ic_power)
             setColorFilter(iconColor())
-            icon.start()
-            if (DataStore.fabStyle == FabStyle.SagerNet) {
-                progress.onStart()
-            }
+            progress.onStart()
         }
-
-        fun stop() = icon.stop()
     }
 
-    private val iconStopped by lazy { AnimatedState(R.drawable.ic_service_stopped) }
+    private val iconStopped by lazy { AnimatedState() }
     private val iconConnecting by lazy {
-        AnimatedState(R.drawable.ic_service_connecting) {
+        AnimatedState {
             hideProgress()
             delayedAnimation = (context as LifecycleOwner).lifecycleScope.launch {
                 delay(context.resources.getInteger(android.R.integer.config_mediumAnimTime) + 100L)
@@ -108,13 +83,12 @@ class ServiceButton @JvmOverloads constructor(
         }
     }
     private val iconConnected by lazy {
-        AnimatedState(R.drawable.ic_service_connected) {
+        AnimatedState {
             delayedAnimation?.cancel()
             setProgressCompat(1, true)
         }
     }
-    private val iconStopping by lazy { AnimatedState(R.drawable.ic_service_stopping) }
-    private val animationQueue = ArrayDeque<AnimatedState>()
+    private val iconStopping by lazy { AnimatedState() }
 
     private var checked = false
 
@@ -187,22 +161,8 @@ class ServiceButton @JvmOverloads constructor(
             if (enabled) PointerIcon.TYPE_HAND else PointerIcon.TYPE_WAIT)
     }
 
+    @Suppress("UNUSED_PARAMETER")
     private fun changeState(icon: AnimatedState, animate: Boolean) {
-        fun counters(a: AnimatedState, b: AnimatedState): Boolean =
-            a == iconStopped && b == iconConnecting ||
-                    a == iconConnecting && b == iconStopped ||
-                    a == iconConnected && b == iconStopping ||
-                    a == iconStopping && b == iconConnected
-        if (animate) {
-            if (animationQueue.size < 2 || !counters(animationQueue.last, icon)) {
-                animationQueue.add(icon)
-                if (animationQueue.size == 1) icon.start()
-            } else animationQueue.removeLast()
-        } else {
-            animationQueue.peekFirst()?.stop()
-            animationQueue.clear()
-            icon.start()    // force ensureAnimatorSet to be called so that stop() will work
-            icon.stop()
-        }
+        icon.start()
     }
 }
