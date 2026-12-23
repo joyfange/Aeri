@@ -23,7 +23,6 @@ import android.os.Bundle
 import android.view.KeyEvent
 import android.view.View
 import androidx.appcompat.widget.Toolbar
-import androidx.core.view.GravityCompat
 import androidx.fragment.app.Fragment
 import io.nekohasekai.sagernet.R
 
@@ -37,15 +36,37 @@ open class ToolbarFragment : Fragment {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         toolbar = view.findViewById(R.id.toolbar)
-        toolbar.setNavigationIcon(R.drawable.ic_navigation_menu)
-        toolbar.setNavigationOnClickListener {
-            (activity as MainActivity).binding.drawerLayout.openDrawer(GravityCompat.START)
-        }
+        setupNavigationButton()
         // round 16: the animated background shows through the top bar area (the pills stay opaque)
         (activity as? ThemedActivity)?.clearBarBackground(view.findViewById(R.id.appbar))
         // round 18: this page's own bar pads for the status bar (see ThemedActivity.applyTopBarInsets)
         view.findViewById<View>(R.id.appbar)?.let { ThemedActivity.applyTopBarInsets(it) }
     }
 
+    /**
+     * Round 35: no drawer. A tab page (节点 / 分组 / 路由 / 我的) has no navigation button; a page
+     * opened from 我的 has a back arrow to 我的.
+     */
+    fun setupNavigationButton() {
+        val main = activity as? MainActivity
+        if (main != null && main.isSubPage(this)) {
+            toolbar.setNavigationIcon(R.drawable.ic_round_arrow_back)
+            toolbar.setNavigationContentDescription(androidx.appcompat.R.string.abc_action_bar_up_description)
+            toolbar.setNavigationOnClickListener { main.displayFragmentWithId(R.id.nav_me) }
+        } else {
+            toolbar.navigationIcon = null
+            toolbar.setNavigationOnClickListener(null)
+        }
+    }
+
     open fun onKeyDown(ketCode: Int, event: KeyEvent) = false
+}
+
+/**
+ * Round 35: the room a page leaves under its content: the bottom navigation (64dp) and the dock
+ * (108dp) on the main screen; elsewhere the 108dp the floating dock used to need.
+ */
+fun Fragment.bottomReserve(): Int {
+    val density = resources.displayMetrics.density
+    return ((if (activity is MainActivity) 64 + 108 else 108) * density).toInt()
 }

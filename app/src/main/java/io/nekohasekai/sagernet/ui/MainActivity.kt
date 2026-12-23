@@ -42,13 +42,11 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.setPadding
 import androidx.core.view.updatePadding
-import androidx.drawerlayout.widget.DrawerLayout
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.FragmentTransaction
 import androidx.preference.PreferenceDataStore
 import io.nekohasekai.sagernet.widget.MaterialAlertDialogBuilder
-import com.google.android.material.navigation.NavigationView
 import com.google.android.material.snackbar.Snackbar
 import io.nekohasekai.sagernet.*
 import io.nekohasekai.sagernet.aidl.AppStats
@@ -70,26 +68,26 @@ import libexclavecore.Libexclavecore
 
 class MainActivity : ThemedActivity(),
     SagerConnection.Callback,
-    OnPreferenceDataStoreChangeListener,
-    NavigationView.OnNavigationItemSelectedListener {
+    OnPreferenceDataStoreChangeListener {
 
     lateinit var binding: LayoutMainBinding
-    lateinit var navigation: NavigationView
 
     val userInterface by lazy { GroupInterfaceAdapter(this) }
 
+    /**
+     * Round 35: back on a page opened from 我的 (设置, 日志, 流量, 工具, 关于) returns to 我的; on 分组 /
+     * 路由 / 我的 it returns to 节点; only 节点 leaves the app.
+     */
     override val onBackPressedCallback = object : OnBackPressedCallback(enabled = false) {
         override fun handleOnBackPressed() {
-            displayFragmentWithId(R.id.nav_configuration)
+            val shown = currentPage
+            displayFragmentWithId(if (shown != null && isSubPage(shown)) R.id.nav_me else R.id.nav_configuration)
         }
     }
 
-    /** round 22: back closes the open drawer first (asked before every page callback) */
-    private val drawerBackCallback = object : OnBackPressedCallback(enabled = false) {
-        override fun handleOnBackPressed() {
-            binding.drawerLayout.closeDrawers()
-        }
-    }
+    /** round 35: a page reached from 我的, with a back arrow instead of a bottom tab of its own */
+    fun isSubPage(fragment: Fragment) = fragment is SettingsFragment || fragment is LogcatFragment ||
+        fragment is TrafficFragment || fragment is ToolsFragment || fragment is AboutFragment
 
     /**
      * Round 22: back on any page other than 配置 returns to 配置 (Re-NekoBox); only 配置 leaves the
@@ -131,89 +129,21 @@ class MainActivity : ThemedActivity(),
         // child of the floating pill (layout_main.xml). The style still decides the progress ring
         // (SagerNet style), see ServiceButton.
         binding.fab.initProgress(binding.fabProgress)
-        if (themeResId !in intArrayOf(
-                R.style.Theme_SagerNet_Black, R.style.Theme_SagerNet_LightBlack
-            )
-        ) {
-            navigation = binding.navView
-            binding.drawerLayout.removeView(binding.navViewBlack)
-        } else {
-            navigation = binding.navViewBlack
-            binding.drawerLayout.removeView(binding.navView)
-        }
-        navigation.setNavigationItemSelectedListener(this)
-        // round 34 (统一玻璃): the drawer takes the card alpha too, never below 92 % (it covers text)
-        navigation.post {
-            (navigation.background as? com.google.android.material.shape.MaterialShapeDrawable)?.let { shape ->
-                val base = shape.fillColor?.defaultColor ?: return@let
-                val alpha = maxOf(io.nekohasekai.sagernet.ui.appearance.Appearance.cardAlpha(this), 235)
-                if (alpha < 255) shape.fillColor = android.content.res.ColorStateList.valueOf(
-                    androidx.core.graphics.ColorUtils.setAlphaComponent(base, android.graphics.Color.alpha(base) * alpha / 255)
-                )
-            }
+        // round 35: bottom navigation (节点 / 分组 / 路由 / 我的) instead of the drawer
+        setupBottomNavigation()
+        // every child gets the window insets (a FrameLayout stops at the first child consuming them
+        // before Android 11): the pages, the dock and the bottom navigation all pad for the bars
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { root, insets ->
+            val group = root as android.view.ViewGroup
+            for (i in 0 until group.childCount) ViewCompat.dispatchApplyWindowInsets(group.getChildAt(i), insets)
+            WindowInsetsCompat.CONSUMED
         }
         supportFragmentManager.registerFragmentLifecycleCallbacks(pageLifecycleCallbacks, false)
-        // added after the activity's page callback (ThemedActivity) so it is asked first
-        onBackPressedDispatcher.addCallback(this, drawerBackCallback)
-        binding.drawerLayout.addDrawerListener(object : DrawerLayout.SimpleDrawerListener() {
-            override fun onDrawerOpened(drawerView: View) {
-                // re-added so it comes before callbacks pages added later (设置 sub pages, search)
-                drawerBackCallback.remove()
-                onBackPressedDispatcher.addCallback(this@MainActivity, drawerBackCallback)
-                drawerBackCallback.isEnabled = true
-            }
-
-            override fun onDrawerClosed(drawerView: View) {
-                drawerBackCallback.isEnabled = false
-                val id = pendingNavigationId
-                if (id != 0) {
-                    pendingNavigationId = 0
-                    displayFragmentWithId(id)
-                }
-            }
-        })
-        if (resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL) {
-            ViewCompat.setOnApplyWindowInsetsListener(navigation) { v, insets ->
-                val bars = insets.getInsets(
-                    WindowInsetsCompat.Type.systemBars()
-                            or WindowInsetsCompat.Type.displayCutout()
-                )
-                v.updatePadding(
-                    top = bars.top,
-                    right = bars.right,
-                    bottom = bars.bottom,
-                )
-                insets
-            }
-        } else {
-            ViewCompat.setOnApplyWindowInsetsListener(navigation) { v, insets ->
-                val bars = insets.getInsets(
-                    WindowInsetsCompat.Type.systemBars()
-                            or WindowInsetsCompat.Type.displayCutout()
-                )
-                v.updatePadding(
-                    top = bars.top,
-                    left = bars.left,
-                    bottom = bars.bottom,
-                )
-                insets
-            }
-        }
-
         if (savedInstanceState == null) {
             displayFragmentWithId(R.id.nav_configuration)
         } else {
-            // a page picked in the drawer while it was still closing when the activity got recreated
-            // (e.g. rotation): the restored drawer is usually closed, so onDrawerClosed never comes
-            val pending = savedInstanceState.getInt(STATE_PENDING_NAVIGATION, 0)
-            if (pending != 0) binding.drawerLayout.post {
-                if (isFinishing || isDestroyed) return@post
-                if (binding.drawerLayout.isOpen) {
-                    pendingNavigationId = pending
-                } else {
-                    displayFragmentWithId(pending)
-                }
-            }
+            // round 35: the restored page marks its tab
+            binding.root.post { if (!isFinishing && !isDestroyed) syncBottomNavigation() }
         }
 
         binding.fab.setOnClickListener {
@@ -225,8 +155,6 @@ class MainActivity : ThemedActivity(),
         binding.stats.setOnClickListener { if (state == BaseService.State.Connected) binding.stats.testConnection() }
 
         setContentView(binding.root)
-        // round 22: a drawer restored open (recreated screen) gets no onDrawerOpened
-        binding.drawerLayout.post { drawerBackCallback.isEnabled = binding.drawerLayout.isOpen }
 
         changeState(BaseService.State.Idle)
         connection.connect(this, this)
@@ -406,25 +334,52 @@ class MainActivity : ThemedActivity(),
             ).show()
     }
 
-    // Page picked in the drawer, shown once the drawer has finished closing so that building
-    // the new page does not stall the close animation.
-    private var pendingNavigationId = 0
-
-    override fun onSaveInstanceState(outState: Bundle) {
-        super.onSaveInstanceState(outState)
-        if (pendingNavigationId != 0) outState.putInt(STATE_PENDING_NAVIGATION, pendingNavigationId)
-    }
-
-    override fun onNavigationItemSelected(item: MenuItem): Boolean {
-        if (item.isChecked) binding.drawerLayout.closeDrawers() else if (binding.drawerLayout.isOpen) {
-            pendingNavigationId = item.itemId
-            binding.drawerLayout.closeDrawers()
-        } else {
-            return displayFragmentWithId(item.itemId)
+    /** Round 35: the bottom navigation: a tap shows the tab's page, a second tap on 节点 does nothing */
+    private fun setupBottomNavigation() {
+        val nav = binding.bottomNav
+        nav.setOnItemSelectedListener { item ->
+            io.nekohasekai.sagernet.ui.appearance.Appearance.haptic(nav)
+            displayFragmentWithId(item.itemId)
+            true
         }
-        return true
+        nav.setOnItemReselectedListener { item ->
+            // 我的 shown again from a page opened there (设置, 日志 ...)
+            val page = currentPage
+            if (item.itemId == R.id.nav_me && page != null && isSubPage(page)) displayFragmentWithId(R.id.nav_me)
+        }
+        // glass: the card alpha of the screen, a highlight line on top, rounded top corners
+        nav.post {
+            val surface = getColorAttr(com.google.android.material.R.attr.colorSurfaceContainer)
+            nav.background = com.google.android.material.shape.MaterialShapeDrawable(
+                com.google.android.material.shape.ShapeAppearanceModel.builder()
+                    .setTopLeftCornerSize(io.nekohasekai.sagernet.ui.appearance.Glass.RADIUS_LARGE * resources.displayMetrics.density)
+                    .setTopRightCornerSize(io.nekohasekai.sagernet.ui.appearance.Glass.RADIUS_LARGE * resources.displayMetrics.density)
+                    .build()
+            ).apply {
+                fillColor = android.content.res.ColorStateList.valueOf(
+                    io.nekohasekai.sagernet.ui.appearance.Glass.fill(this@MainActivity, surface)
+                )
+                setStroke(
+                    io.nekohasekai.sagernet.ui.appearance.Glass.strokeWidth(this@MainActivity),
+                    io.nekohasekai.sagernet.ui.appearance.Glass.highlight(this@MainActivity),
+                )
+            }
+        }
     }
 
+    /** the tab of the page on screen (pages opened from 我的 keep 我的 marked) */
+    private fun syncBottomNavigation() {
+        val page = currentPage ?: supportFragmentManager.fragments.lastOrNull {
+            it.id == R.id.fragment_holder && it.isAdded && !it.isHidden
+        }
+        val id = when (page) {
+            is ConfigurationFragment, null -> R.id.nav_configuration
+            is GroupFragment -> R.id.nav_group
+            is RouteFragment -> R.id.nav_route
+            else -> R.id.nav_me
+        }
+        binding.bottomNav.menu.findItem(id)?.isChecked = true
+    }
 
     /**
      * Round 17: the 配置 page is kept (hidden) while another page is shown, so coming back to it is
@@ -475,7 +430,7 @@ class MainActivity : ThemedActivity(),
         currentPage = fragment
         transaction.commitAllowingStateLoss()
         onBackPressedCallback.isEnabled = fragment !is ConfigurationFragment // round 22
-        binding.drawerLayout.closeDrawers()
+        syncBottomNavigation()
     }
 
     /** round 17: shows the kept 配置 page again, or builds it when there is none (or it is outdated) */
@@ -492,7 +447,7 @@ class MainActivity : ThemedActivity(),
         currentPage = kept
         transaction.commitAllowingStateLoss()
         onBackPressedCallback.isEnabled = false // round 22: back on 配置 leaves the app
-        binding.drawerLayout.closeDrawers()
+        syncBottomNavigation()
     }
 
     fun displayFragmentWithId(@IdRes id: Int): Boolean {
@@ -511,9 +466,10 @@ class MainActivity : ThemedActivity(),
             R.id.nav_tools -> displayFragment(ToolsFragment())
             R.id.nav_logcat -> displayFragment(LogcatFragment())
             R.id.nav_about -> displayFragment(AboutFragment())
+            R.id.nav_me -> displayFragment(MeFragment())
             else -> return false
         }
-        navigation.menu.findItem(id).isChecked = true
+        syncBottomNavigation()
         return true
     }
 
@@ -757,27 +713,11 @@ class MainActivity : ThemedActivity(),
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
-        when (keyCode) {
-            KeyEvent.KEYCODE_DPAD_LEFT -> {
-                if (super.onKeyDown(keyCode, event)) return true
-                binding.drawerLayout.open()
-                navigation.requestFocus()
-            }
-            KeyEvent.KEYCODE_DPAD_RIGHT -> {
-                if (binding.drawerLayout.isOpen) {
-                    binding.drawerLayout.close()
-                    return true
-                }
-            }
-        }
-
         if (super.onKeyDown(keyCode, event)) return true
-        if (binding.drawerLayout.isOpen) return false
 
         val fragment = supportFragmentManager.findFragmentById(R.id.fragment_holder) as? ToolbarFragment
         return fragment != null && fragment.onKeyDown(keyCode, event)
     }
 
 }
-private const val STATE_PENDING_NAVIGATION = "pendingNavigationId"
 private const val TAG_CONFIGURATION = "configuration"

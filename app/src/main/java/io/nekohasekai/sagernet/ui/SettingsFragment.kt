@@ -22,7 +22,6 @@ package io.nekohasekai.sagernet.ui
 import android.os.Bundle
 import android.view.View
 import androidx.activity.OnBackPressedCallback
-import androidx.core.view.GravityCompat
 import io.nekohasekai.sagernet.Key
 import io.nekohasekai.sagernet.R
 
@@ -88,10 +87,7 @@ class SettingsFragment : ToolbarFragment(R.layout.layout_config_settings) {
         pageBackCallback.isEnabled = page != null
         if (page == null) {
             toolbar.setTitle(R.string.settings)
-            toolbar.setNavigationIcon(R.drawable.ic_navigation_menu)
-            toolbar.setNavigationOnClickListener {
-                (activity as MainActivity).binding.drawerLayout.openDrawer(GravityCompat.START)
-            }
+            setupNavigationButton() // round 35: back to 我的
         } else {
             toolbar.setTitle(AppearanceSettingsFragment.titleRes(page))
             toolbar.setNavigationIcon(R.drawable.ic_round_arrow_back)

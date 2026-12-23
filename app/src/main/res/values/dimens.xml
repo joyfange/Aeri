@@ -12,7 +12,7 @@
     <dimen name="segment_gap">4dp</dimen>
     <dimen name="segment_side_margin">16dp</dimen>
     <!-- floating top bar / dock (Re-NekoBox FloatingChrome) -->
-    <dimen name="floating_bar_height">56dp</dimen>
+    <dimen name="floating_bar_height">64dp</dimen>
     <dimen name="floating_bar_gap">8dp</dimen>
     <!-- round 15: connection dock (Re-NekoBox ExpressiveConnectionDock: 56dp button, 10dp padding) -->
     <dimen name="dock_min_height">76dp</dimen>
@@ -25,4 +25,6 @@
     <dimen name="segment_height">40dp</dimen>
     <!-- navigation drawer: Material 3 modal drawer width, capped (it used to take the 360dp maximum) -->
     <dimen name="drawer_width">280dp</dimen>
+    <!-- round 35: the bottom navigation bar (without the system navigation bar) -->
+    <dimen name="bottom_nav_height">64dp</dimen>
 </resources>

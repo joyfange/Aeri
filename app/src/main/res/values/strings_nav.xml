@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- round 35: bottom navigation and 我的 -->
+    <string name="nav_nodes">Nodes</string>
+    <string name="nav_me">Me</string>
+    <string name="me_section_app">App</string>
+    <string name="me_section_tools">Tools</string>
+</resources>

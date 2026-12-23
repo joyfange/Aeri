@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_nodes">节点</string>
+    <string name="nav_me">我的</string>
+    <string name="me_section_app">应用</string>
+    <string name="me_section_tools">工具</string>
+</resources>

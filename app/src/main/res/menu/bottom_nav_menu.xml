@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Round 35: the four tabs of the bottom navigation -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/nav_configuration"
+        android:icon="@drawable/ic_round_public"
+        android:title="@string/nav_nodes" />
+    <item
+        android:id="@+id/nav_group"
+        android:icon="@drawable/ic_round_folder_open"
+        android:title="@string/menu_group" />
+    <item
+        android:id="@+id/nav_route"
+        android:icon="@drawable/ic_maps_directions"
+        android:title="@string/menu_route" />
+    <item
+        android:id="@+id/nav_me"
+        android:icon="@drawable/ic_baseline_person_24"
+        android:title="@string/nav_me" />
+</menu>

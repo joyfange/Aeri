@@ -78,7 +78,8 @@ class StatsBar @JvmOverloads constructor(
 
     private val density = resources.displayMetrics.density
     private val baseMargin = (16 * density).toInt()
-    private val baseBottomMargin = (12 * density).toInt()
+    // round 35: above the bottom navigation (64dp) of the main screen
+    private val baseBottomMargin = (12 * density).toInt() + resources.getDimensionPixelSize(R.dimen.bottom_nav_height)
 
     private val idleColor = context.getColorAttr(R.attr.topBarPillColor)
     private val idleTextColor = context.getColorAttr(com.google.android.material.R.attr.colorOnSurface)

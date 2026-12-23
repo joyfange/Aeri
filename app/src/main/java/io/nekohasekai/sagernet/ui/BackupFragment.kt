@@ -89,7 +89,7 @@ class BackupFragment : NamedFragment(R.layout.layout_backup) {
             v.updatePadding(
                 left = bars.left,
                 right = bars.right,
-                bottom = bars.bottom + dp2px(108),
+                bottom = bars.bottom + bottomReserve(),
             )
             insets
         }

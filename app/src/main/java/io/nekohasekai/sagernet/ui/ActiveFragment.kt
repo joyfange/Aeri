@@ -53,7 +53,7 @@ class ActiveFragment : Fragment(R.layout.layout_traffic_list) {
                         or WindowInsetsCompat.Type.displayCutout()
             )
             v.updatePadding(
-                bottom = bars.bottom + dp2px(108),
+                bottom = bars.bottom + bottomReserve(),
             )
             insets
         }
@@ -67,7 +67,7 @@ class ActiveFragment : Fragment(R.layout.layout_traffic_list) {
             v.updatePadding(
                 left = bars.left + dp2px(12),
                 right = bars.right + dp2px(12),
-                bottom = maxOf(bars.bottom + dp2px(108), ime + dp2px(8)),
+                bottom = maxOf(bars.bottom + bottomReserve(), ime + dp2px(8)),
             )
             insets
         }

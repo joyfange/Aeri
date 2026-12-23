@@ -21,7 +21,6 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
-import android.graphics.Path
 import android.graphics.RectF
 import android.annotation.SuppressLint
 import android.util.AttributeSet
@@ -64,6 +63,9 @@ class FloatingToolbar @JvmOverloads constructor(
 ) : MaterialToolbar(context, attrs, defStyleAttr) {
 
     private val density = resources.displayMetrics.density
+    // round 35: 44dp icon circles, 10dp apart (48dp buttons with 3dp margins)
+    private val circleRadius = 22 * density
+    private val buttonMargin = (3 * density).toInt()
     private val gap = resources.getDimension(R.dimen.floating_bar_gap)
     private val menuPadding = 4 * density
     private val baseFill = context.getColorAttr(R.attr.topBarPillColor)
@@ -81,12 +83,13 @@ class FloatingToolbar @JvmOverloads constructor(
     }
     private val rect = RectF()
     private val edge = RectF()
-    private val clip = Path()
 
     init {
         setWillNotDraw(false)
         // round 34: 20sp semibold title
         setTitleTextAppearance(context, R.style.TextAppearance_SagerNet_TopBarTitle)
+        // round 35: the large page title (28sp bold) with a 13sp subtitle
+        setSubtitleTextAppearance(context, R.style.TextAppearance_SagerNet_TopBarSubtitle)
     }
 
     override fun inflateMenu(resId: Int) {
@@ -131,6 +134,13 @@ class FloatingToolbar @JvmOverloads constructor(
             val menuView = getChildAt(i) as? ActionMenuView ?: continue
             for (j in 0 until menuView.childCount) {
                 val button = menuView.getChildAt(j)
+                (button.layoutParams as? ActionMenuView.LayoutParams)?.let { lp ->
+                    if (lp.leftMargin != buttonMargin || lp.rightMargin != buttonMargin) {
+                        lp.leftMargin = buttonMargin
+                        lp.rightMargin = buttonMargin
+                        button.post { button.requestLayout() }
+                    }
+                }
                 if (button is ActionMenuItemView) {
                     // a long press shows the tooltip instead of dragging the old sub menu open
                     button.isLongClickable = button.itemData?.hasSubMenu() == true
@@ -176,27 +186,24 @@ class FloatingToolbar @JvmOverloads constructor(
         canvas.drawRoundRect(edge, r - half, r - half, outline)
     }
 
-    /** an expanded action view (the search box) or a custom view in the bar */
-    private fun hasCustomContent(): Boolean {
-        for (i in 0 until childCount) {
-            val child = getChildAt(i)
-            if (child.visibility != View.VISIBLE || child.width == 0) continue
-            if (child !is ActionMenuView && child !is ImageButton && child !is TextView) return true
-        }
-        return false
+    /** round 35: one 44dp glass circle centered on [child] (an icon button) */
+    private fun circle(canvas: Canvas, child: View, offsetX: Float = 0f) {
+        val cx = offsetX + (child.left + child.right) / 2f
+        val cy = height / 2f
+        val r = minOf(circleRadius, height / 2f)
+        canvas.drawCircle(cx, cy, r, fill)
+        canvas.drawCircle(cx, cy, r - outline.strokeWidth / 2f, outline)
     }
 
+    /**
+     * Round 35 (界面重构): every function is its own button. The navigation button and each action
+     * icon get their own 44dp glass circle, 10dp apart; the title stands on the page with no capsule
+     * behind it; an expanded action view (the search box) keeps its pill between them.
+     */
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
-        // round 34: the card alpha is known once the screen has set up its background
         fill.color = Glass.fill(context, baseFill)
         val w = width.toFloat()
-        val hasTitle = !title.isNullOrEmpty() || !subtitle.isNullOrEmpty()
-        if (hasTitle && !hasCustomContent()) {
-            // round 24: one capsule for navigation, title and actions
-            pill(canvas, 0f, w)
-            return
-        }
         var leadEnd = -1f
         var menuStart = -1f
         var customContent = false
@@ -205,30 +212,24 @@ class FloatingToolbar @JvmOverloads constructor(
             if (child.visibility != View.VISIBLE || child.width == 0) continue
             when {
                 child is ActionMenuView -> {
-                    if (child.childCount > 0) menuStart = child.left - menuPadding
+                    for (j in 0 until child.childCount) {
+                        val button = child.getChildAt(j)
+                        if (button.visibility != View.VISIBLE || button.width == 0) continue
+                        circle(canvas, button, child.left.toFloat())
+                    }
+                    if (child.childCount > 0) menuStart = child.left.toFloat()
                 }
-                // navigation / collapse button at the start: a circle (56dp button on a 56dp bar)
-                child is ImageButton && child.left < w / 2 -> {
-                    pill(canvas, child.left.toFloat(), child.right.toFloat())
-                    leadEnd = maxOf(leadEnd, child.right.toFloat())
+                child is ImageButton -> {
+                    circle(canvas, child)
+                    if (child.left < w / 2) leadEnd = maxOf(leadEnd, child.right.toFloat())
                 }
-                child is TextView -> Unit // title / subtitle: inside the title pill
+                child is TextView -> Unit // title / subtitle: on the page itself
                 else -> customContent = true // expanded action view (search) or custom view
             }
         }
-        if (menuStart >= 0f) {
-            menuStart = minOf(menuStart, w - height)
-            pill(canvas, menuStart, w)
-        }
-        if (customContent || hasTitle) {
+        if (customContent) {
             val start = if (leadEnd >= 0f) leadEnd + gap else 0f
-            val limit = if (menuStart >= 0f) menuStart - gap else w
-            // round 19: as in Re-NekoBox's FloatingTopBar (title Row weight 1f), the title pill fills
-            // the space between the start button and the actions; the round 16 pill that wrapped
-            // the title left a stray gap between it and the actions pill
-            val end = limit
-            // round 15: a title squeezed to nothing by a wide action view (an always-expanded search
-            // box in the actions) left a thin stray bar between the buttons: draw no sliver
+            val end = if (menuStart >= 0f) menuStart - gap else w
             if (end - start >= height) pill(canvas, start, end)
         }
     }

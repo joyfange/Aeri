@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Round 14: Re-NekoBox floating top bar. The bar area is the window surface; FloatingToolbar draws the
+<!-- Round 35 (界面重构): a 64dp bar with the large page title on the page and every action as its own
+     44dp glass circle (FloatingToolbar).
+     Round 14: Re-NekoBox floating top bar. The bar area is the window surface; FloatingToolbar draws the
      surfaceContainer circle / title pill / actions pill (16dp from the edges, 8dp below the status bar).
      Round 24: with a title, one capsule holds the navigation button, the title (4dp after its 56dp
      button, 20dp from the icon) and the actions. -->
@@ -32,9 +34,9 @@
         app:collapseIcon="@drawable/baseline_arrow_back_24"
         app:contentInsetEnd="0dp"
         app:contentInsetRight="0dp"
-        app:contentInsetStart="20dp"
-        app:contentInsetLeft="20dp"
-        app:contentInsetStartWithNavigation="60dp"
+        app:contentInsetStart="4dp"
+        app:contentInsetLeft="4dp"
+        app:contentInsetStartWithNavigation="58dp"
         app:materialThemeOverlay="@style/ThemeOverlay.SagerNet.TopBar"
         app:titleMarginEnd="12dp"
         app:titleTextAppearance="@style/TextAppearance.SagerNet.TopBarTitle"

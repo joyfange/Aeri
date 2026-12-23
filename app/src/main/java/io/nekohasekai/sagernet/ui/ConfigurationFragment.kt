@@ -1369,7 +1369,7 @@ class ConfigurationFragment @JvmOverloads constructor(
                 v.updatePadding(
                     left = bars.left + side,
                     right = bars.right + side,
-                    bottom = bars.bottom + dp2px(108), // round 14: room for the floating connection dock
+                    bottom = bars.bottom + bottomReserve(), // round 14: room for the floating connection dock
                 )
                 insets
             }

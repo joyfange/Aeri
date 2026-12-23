@@ -20,6 +20,34 @@
         <item name="cardElevation">0dp</item>
     </style>
 
+    <!-- round 35: the bottom navigation: 64dp (plus the system bar inset), glass (set in MainActivity),
+         icon + 11sp label, the selected tab primary with a pill under its icon -->
+    <style name="Widget.SagerNet.BottomNavigation" parent="Widget.Material3.BottomNavigationView">
+        <item name="android:minHeight">@dimen/bottom_nav_height</item>
+        <item name="backgroundTint">@null</item>
+        <item name="android:background">@android:color/transparent</item>
+        <item name="elevation">0dp</item>
+        <item name="labelVisibilityMode">labeled</item>
+        <item name="itemIconSize">24dp</item>
+        <item name="itemPaddingTop">8dp</item>
+        <item name="itemPaddingBottom">10dp</item>
+        <item name="itemIconTint">@color/bottom_nav_item</item>
+        <item name="itemTextColor">@color/bottom_nav_item</item>
+        <item name="itemTextAppearanceActive">@style/TextAppearance.SagerNet.BottomNav</item>
+        <item name="itemTextAppearanceInactive">@style/TextAppearance.SagerNet.BottomNav</item>
+        <item name="itemActiveIndicatorStyle">@style/Widget.SagerNet.BottomNavigation.Indicator</item>
+    </style>
+
+    <style name="Widget.SagerNet.BottomNavigation.Indicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:color">@color/bottom_nav_indicator</item>
+        <item name="android:width">56dp</item>
+        <item name="android:height">30dp</item>
+    </style>
+
+    <style name="TextAppearance.SagerNet.BottomNav" parent="TextAppearance.Material3.LabelSmall">
+        <item name="android:textSize">11sp</item>
+    </style>
+
     <style name="ShapeAppearance.SagerNet.Pill" parent="ShapeAppearance.MaterialComponents.SmallComponent">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">50%</item>
@@ -34,12 +62,18 @@
         <item name="shapeAppearanceOverlay">@style/ShapeAppearanceOverlay.SagerNet.Dialog</item>
     </style>
 
-    <!-- Material 3 top app bar title; round 34: 20sp semibold (was 22sp bold) -->
+    <!-- top bar title; round 35 (界面重构): the large page title, 28sp bold, on the page itself -->
     <style name="TextAppearance.SagerNet.TopBarTitle" parent="TextAppearance.Widget.AppCompat.Toolbar.Title">
-        <item name="android:textSize">20sp</item>
-        <item name="android:fontFamily">sans-serif-medium</item>
-        <item name="android:textStyle">normal</item>
+        <item name="android:textSize">28sp</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textStyle">bold</item>
         <item name="android:textColor">?colorOnSurface</item>
+    </style>
+
+    <!-- round 35: the 13sp line under the page title (e.g. 49 个节点 · 自动优选) -->
+    <style name="TextAppearance.SagerNet.TopBarSubtitle" parent="TextAppearance.Widget.AppCompat.Toolbar.Subtitle">
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">?colorOnSurfaceVariant</item>
     </style>
 
     <style name="MaterialAlertDialog.SagerNet.Title" parent="MaterialAlertDialog.Material3.Title.Text.CenterStacked">

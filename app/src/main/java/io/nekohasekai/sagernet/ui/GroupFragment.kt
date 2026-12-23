@@ -78,7 +78,7 @@ class GroupFragment : ToolbarFragment(R.layout.layout_group),
             v.updatePadding(
                 left = bars.left + dp2px(4),
                 right = bars.right + dp2px(4),
-                bottom = bars.bottom + dp2px(108),
+                bottom = bars.bottom + bottomReserve(),
             )
             insets
         }
