@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Round 16: AppCompat's popup menu row (overrides the library layout of the same name, same view ids)
+<!-- Round 37: compact menus, one width: rows 42dp with 14sp text, at least 176dp wide.
+     Round 16: AppCompat's popup menu row (overrides the library layout of the same name, same view ids)
      sized like Re-NekoBox's Material 3 DropdownMenuItem: wraps its content from 112dp (instead of a fixed
      196dp minimum), 48dp rows, 12dp padding, a 24dp leading icon with 12dp to the text. -->
 <androidx.appcompat.view.menu.ListMenuItemView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:minWidth="216dp"
+    android:minWidth="176dp"
     android:orientation="vertical">
 
     <ImageView
@@ -20,7 +21,7 @@
     <LinearLayout
         android:id="@+id/content"
         android:layout_width="match_parent"
-        android:layout_height="48dp"
+        android:layout_height="42dp"
         android:duplicateParentState="true"
         android:gravity="center_vertical"
         android:orientation="horizontal"
@@ -50,7 +51,8 @@
                 android:fadingEdge="horizontal"
                 android:singleLine="true"
                 android:textAlignment="viewStart"
-                android:textAppearance="?attr/textAppearanceLargePopupMenu" />
+                android:textAppearance="?attr/textAppearanceLargePopupMenu"
+                android:textSize="14sp" />
 
             <TextView
                 android:id="@+id/shortcut"

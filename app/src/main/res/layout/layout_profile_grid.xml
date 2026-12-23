@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Round 37: 110dp: a 16dp row for 使用中 above the name, the name 40dp (two lines at 1.15), the
+<!-- Round 37b: 88dp = 9 + 16 (protocol · port, 使用中) + 34 (name, two lines shrinking to 12sp) + 20 (latency, signal, traffic) + 9. Round 37: 110dp: a 16dp row for 使用中 above the name, the name 40dp (two lines at 1.15), the
      protocol 16dp, the bottom row 22dp with the latency, the signal bars and the traffic at the end.
      完整方案: a node card of the grid, fixed 104dp (a row is always equal), 18dp corners, 14dp
      inside at the sides and 10dp at top and bottom, three fixed zones with no empty half: the name
@@ -13,7 +13,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/content"
     android:layout_width="match_parent"
-    android:layout_height="110dp"
+    android:layout_height="88dp"
     android:layout_marginTop="5dp"
     android:layout_marginBottom="5dp"
     android:clickable="true"
@@ -34,80 +34,82 @@
             android:orientation="vertical"
             android:paddingStart="12dp"
             android:paddingLeft="12dp"
-            android:paddingTop="8dp"
+            android:paddingTop="9dp"
             android:paddingEnd="12dp"
             android:paddingRight="12dp"
-            android:paddingBottom="8dp">
+            android:paddingBottom="9dp">
 
-            <!-- Round 37: 使用中 on its own 16dp row above the name (it pushed the name onto a
-                 second line next to it) -->
-            <FrameLayout
-                android:layout_width="match_parent"
-                android:layout_height="16dp">
-
-                <TextView
-                    android:id="@+id/profile_in_use"
-                    android:layout_gravity="center_vertical|start"
-                    android:layout_width="wrap_content"
-                    android:layout_height="16dp"
-                    android:gravity="center"
-                    android:maxLines="1"
-                    android:paddingStart="7dp"
-                    android:paddingLeft="7dp"
-                    android:paddingEnd="7dp"
-                    android:paddingRight="7dp"
-                    android:text="@string/node_in_use"
-                    android:textColor="?attr/colorOnPrimary"
-                    android:textSize="10sp"
-                    android:visibility="gone"
-                    tools:visibility="visible" />
-            </FrameLayout>
-
+            <!-- Round 37b: the first 16dp row is protocol · port with 使用中 at its end (above the
+                 name, without an empty row on the other cards), then the name in 34dp -->
             <LinearLayout
                 android:id="@+id/container"
                 android:layout_width="match_parent"
-                android:layout_height="56dp"
+                android:layout_height="50dp"
                 android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="16dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/profile_type"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:ellipsize="end"
+                        android:includeFontPadding="false"
+                        android:maxLines="1"
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        android:textDirection="locale"
+                        android:textSize="11sp"
+                        tools:text="VLESS · 443" />
+
+                    <TextView
+                        android:id="@+id/profile_in_use"
+                        android:layout_width="wrap_content"
+                        android:layout_height="16dp"
+                        android:layout_marginStart="6dp"
+                        android:layout_marginLeft="6dp"
+                        android:gravity="center"
+                        android:maxLines="1"
+                        android:paddingStart="7dp"
+                        android:paddingLeft="7dp"
+                        android:paddingEnd="7dp"
+                        android:paddingRight="7dp"
+                        android:text="@string/node_in_use"
+                        android:textColor="?attr/colorOnPrimary"
+                        android:textSize="10sp"
+                        android:visibility="gone"
+                        tools:visibility="visible" />
+                </LinearLayout>
 
                 <TextView
                     android:id="@+id/profile_name"
                     android:layout_width="match_parent"
-                    android:layout_height="40dp"
+                    android:layout_height="34dp"
                     android:breakStrategy="balanced"
                     android:ellipsize="end"
                     android:fontFamily="sans-serif-medium"
                     android:gravity="center_vertical|start"
                     android:hyphenationFrequency="none"
                     android:includeFontPadding="false"
-                    android:lineSpacingMultiplier="1.15"
                     android:maxLines="2"
                     android:textColor="?attr/colorOnSurface"
                     android:textSize="15sp"
                     app:autoSizeMaxTextSize="15sp"
-                    app:autoSizeMinTextSize="13sp"
+                    app:autoSizeMinTextSize="12sp"
                     app:autoSizeStepGranularity="1sp"
                     app:autoSizeTextType="uniform"
                     tools:ignore="UnusedAttribute"
                     tools:text="🇯🇵 日本 · ISP · Sony Tokyo 01" />
-
-                <TextView
-                    android:id="@+id/profile_type"
-                    android:layout_width="match_parent"
-                    android:layout_height="16dp"
-                    android:ellipsize="end"
-                    android:gravity="center_vertical|start"
-                    android:includeFontPadding="false"
-                    android:maxLines="1"
-                    android:textColor="?attr/colorOnSurfaceVariant"
-                    android:textDirection="locale"
-                    android:textSize="11sp"
-                    tools:text="VLESS · 443" />
             </LinearLayout>
 
             <LinearLayout
                 android:id="@+id/latency_block"
                 android:layout_width="match_parent"
-                android:layout_height="22dp"
+                android:layout_height="20dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 

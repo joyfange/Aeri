@@ -586,7 +586,7 @@ class RouteFragment : ToolbarFragment(R.layout.layout_route), Toolbar.OnMenuItem
             fun bind(ruleEntity: RuleEntity) {
                 rule = ruleEntity
                 profileName.text = rule.displayName()
-                profileType.text = rule.mkSummary()
+                profileType.text = rule.mkSummary().replace("\n", " · ") // round 37b: one line
                 routeOutbound.text = rule.displayOutbound()
                 // round 35: tap edits the rule, the switch turns it on / off
                 itemView.setOnClickListener { editButton.performClick() }

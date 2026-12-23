@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 完整方案: a node row of the single column density, fixed 72dp, 18dp corners, 16dp inside: the
+<!-- Round 37b: 64dp, 15sp name, 11sp details, 15sp latency. 完整方案: a node row of the single column density, fixed 72dp, 18dp corners, 16dp inside: the
      name on one line with 使用中 next to it, under it protocol · transport · port (12sp); at the end
      the latency (17sp + small ms, tier color) with signal bars. No traffic. Selected: primary
      outline + primaryContainer and a check at the top end. -->
@@ -8,7 +8,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/content"
     android:layout_width="match_parent"
-    android:layout_height="72dp"
+    android:layout_height="64dp"
     android:layout_marginTop="5dp"
     android:layout_marginBottom="5dp"
     android:clickable="true"
@@ -28,10 +28,10 @@
             android:focusable="true"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingStart="16dp"
-            android:paddingLeft="16dp"
-            android:paddingEnd="16dp"
-            android:paddingRight="16dp">
+            android:paddingStart="14dp"
+            android:paddingLeft="14dp"
+            android:paddingEnd="14dp"
+            android:paddingRight="14dp">
 
             <LinearLayout
                 android:id="@+id/container"
@@ -73,7 +73,7 @@
                         android:fontFamily="sans-serif-medium"
                         android:maxLines="1"
                         android:textColor="?attr/colorOnSurface"
-                        android:textSize="16sp"
+                        android:textSize="15sp"
                         tools:text="🇯🇵 日本 · ISP · Sony" />
 
 
@@ -83,12 +83,12 @@
                     android:id="@+id/profile_type"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="3dp"
+                    android:layout_marginTop="2dp"
                     android:ellipsize="end"
                     android:maxLines="1"
                     android:textColor="?attr/colorOnSurfaceVariant"
                     android:textDirection="locale"
-                    android:textSize="12sp"
+                    android:textSize="11sp"
                     tools:text="VLESS · REALITY · 443" />
             </LinearLayout>
 
@@ -117,7 +117,7 @@
                     android:fontFeatureSettings="tnum"
                     android:maxLines="1"
                     android:textDirection="locale"
-                    android:textSize="17sp"
+                    android:textSize="15sp"
                     tools:text="27 ms" />
 
                 <ImageView

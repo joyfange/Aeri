@@ -200,14 +200,15 @@ class FloatingToolbar @JvmOverloads constructor(
         canvas.drawRoundRect(edge, r - half, r - half, outline)
     }
 
+    /** round 37b: the one radius every circle of the bar gets this frame */
+    private var barRadius = 0f
+    private val minGap = 8 * density
+
     /** round 35: one 44dp glass circle centered on [child] (an icon button) */
     private fun circle(canvas: Canvas, child: View, offsetX: Float = 0f) {
         val cx = offsetX + (child.left + child.right) / 2f
         val cy = height / 2f
-        // round 37: never wider than the button itself, so neighbours (4dp margins each) always keep
-        // at least 8dp between their circles; on a crowded bar the buttons got narrower than 44dp
-        // and the circles ran into each other
-        val r = minOf(circleRadius, height / 2f, child.width / 2f)
+        val r = barRadius
         canvas.drawCircle(cx, cy, r, fill)
         canvas.drawCircle(cx, cy, r - outline.strokeWidth / 2f, outline)
     }
@@ -220,6 +221,24 @@ class FloatingToolbar @JvmOverloads constructor(
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         fill.color = Glass.fill(context, baseFill)
+        // round 37b: one size for every button, small enough that neighbours keep 8dp between their
+        // circles. The action buttons sat 44dp apart (their margins are not kept by ActionMenuView),
+        // so the circles touched, and capping each by its own width made the narrower ⋮ smaller.
+        val centers = ArrayList<Float>()
+        for (i in 0 until childCount) {
+            val child = getChildAt(i)
+            if (child.visibility != View.VISIBLE || child.width == 0) continue
+            if (child is ActionMenuView) {
+                for (j in 0 until child.childCount) {
+                    val button = child.getChildAt(j)
+                    if (button.visibility == View.VISIBLE && button.width > 0) centers.add(child.left + (button.left + button.right) / 2f)
+                }
+            }
+        }
+        centers.sort()
+        var spacing = Float.MAX_VALUE
+        for (k in 1 until centers.size) spacing = minOf(spacing, centers[k] - centers[k - 1])
+        barRadius = minOf(circleRadius, height / 2f, (spacing - minGap) / 2f).coerceAtLeast(16 * density)
         val w = width.toFloat()
         var leadEnd = -1f
         var menuStart = -1f

@@ -2322,7 +2322,7 @@ class ConfigurationFragment @JvmOverloads constructor(
 
                 showTraffic(tx, rx)
                 showAddress(proxyEntity)
-                if (proxyEntity.status <= 0) profileStatus.text = "—"
+                if (proxyEntity.status <= 0) profileStatus.setText(R.string.latency_untested) // round 37b: as updateState
                 styleLatency(proxyEntity)
             }
 
