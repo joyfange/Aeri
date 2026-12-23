@@ -31,7 +31,12 @@ import io.nekohasekai.sagernet.ktx.app
 import io.nekohasekai.sagernet.ui.ThemedActivity
 import io.nekohasekai.sagernet.utils.Theme
 import org.json.JSONObject
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
 import java.io.File
+import java.util.zip.ZipEntry
+import java.util.zip.ZipInputStream
+import java.util.zip.ZipOutputStream
 import java.util.UUID
 
 /** Round 31: an import that was refused, with the message shown to the user */
@@ -79,6 +84,7 @@ object SkinManager {
         backgroundParallax = DataStore.uiBackgroundParallax,
         cardOpacity = Appearance.cardOpacityPercent,
         seasonalThemes = DataStore.uiSeasonalThemes,
+        backgroundImage = Appearance.backgroundImage() ?: "",
     )
 
     /**
@@ -91,6 +97,7 @@ object SkinManager {
         Appearance.resetRandomPick()
         Theme.currentNightMode = skin.nightTheme
         Theme.applyNightTheme()
+        SkinImages.collectGarbage(listUserSkins())
         if (activity == null) return
         if (activity is ThemedActivity) activity.recreateSmoothly() else ActivityCompat.recreate(activity)
     }
@@ -108,6 +115,7 @@ object SkinManager {
         DataStore.uiBackgroundParallax = skin.backgroundParallax
         DataStore.uiCardOpacity = skin.cardOpacity.coerceIn(Appearance.CARD_OPACITY_MIN, Appearance.CARD_OPACITY_MAX)
         DataStore.uiSeasonalThemes = skin.seasonalThemes
+        DataStore.uiBackgroundImage = skin.backgroundImage.takeIf { SkinImages.exists(it) } ?: ""
     }
 
     /** the skin applied last, while the settings still match it; null = 自定义 */
@@ -140,7 +148,7 @@ object SkinManager {
                 if (file.length() > MAX_FILE_BYTES) return@mapNotNull null
                 val id = file.name.removeSuffix(".json")
                 if (!USER_ID_REGEX.matches(id)) return@mapNotNull null
-                parse(JSONObject(file.readText()), id, null)
+                parse(JSONObject(file.readText()), id, null, keepImage = true)
             } catch (e: Exception) {
                 Logs.w(e)
                 null
@@ -175,7 +183,16 @@ object SkinManager {
     fun deleteUserSkin(id: String) {
         fileOf(id)?.delete()
         if (DataStore.uiCurrentSkinId == id) DataStore.uiCurrentSkinId = ""
+        SkinImages.collectGarbage(listUserSkins())
     }
+
+    /**
+     * Round 32: a skin already there with the same look, so that importing one twice does not add it
+     * twice: a built-in skin with that look, or a user skin with that look and name.
+     */
+    fun findDuplicate(skin: Skin): Skin? =
+        BuiltinSkins.all.firstOrNull { it.sameLook(skin) }
+            ?: listUserSkins().firstOrNull { it.sameLook(skin) && it.name == skin.name }
 
     fun cleanName(name: String, fallback: String): String {
         val cleaned = name.filter { !it.isISOControl() }.trim().take(MAX_NAME_LENGTH)
@@ -184,15 +201,81 @@ object SkinManager {
 
     // ------------------------------------------------------------------ sharing
 
-    /** the skin as a share code: "EXSKIN1:" + Base64 of its JSON */
+    /** the skin as a share code: "EXSKIN1:" + Base64 of its JSON (without the background image) */
     fun exportCode(context: Context, skin: Skin): String {
-        val json = skin.copy(name = displayName(context, skin)).toJson().toString()
+        val json = skin.copy(name = displayName(context, skin), backgroundImage = "").toJson().toString()
         return CODE_PREFIX + Base64.encodeToString(json.toByteArray(Charsets.UTF_8), Base64.NO_WRAP)
     }
 
-    /** the skin as the content of an exported file (readable JSON) */
-    fun exportFile(context: Context, skin: Skin): String =
-        skin.copy(name = displayName(context, skin)).toJson().toString(2)
+    /** Round 32: whether the exported file of [skin] is a package (.exskin, with its image) */
+    fun exportsPackage(skin: Skin) = skin.backgroundImage.isNotEmpty() && SkinImages.exists(skin.backgroundImage)
+
+    /**
+     * The content of an exported file: readable JSON, or for a skin with a background image a
+     * .exskin package (a zip holding skin.json and background.jpg).
+     */
+    fun exportFile(context: Context, skin: Skin): ByteArray {
+        val named = skin.copy(name = displayName(context, skin))
+        val image = if (exportsPackage(skin)) SkinImages.bytes(skin.backgroundImage) else null
+        if (image == null) return named.copy(backgroundImage = "").toJson().toString(2).toByteArray(Charsets.UTF_8)
+        val out = ByteArrayOutputStream()
+        ZipOutputStream(out).use { zip ->
+            zip.putNextEntry(ZipEntry(PACKAGE_SKIN))
+            zip.write(named.toJson().toString(2).toByteArray(Charsets.UTF_8))
+            zip.closeEntry()
+            zip.putNextEntry(ZipEntry(PACKAGE_IMAGE))
+            zip.write(image)
+            zip.closeEntry()
+        }
+        return out.toByteArray()
+    }
+
+    private const val PACKAGE_SKIN = "skin.json"
+    private const val PACKAGE_IMAGE = "background.jpg"
+    private val PACKAGE_IMAGES = setOf(PACKAGE_IMAGE, "background.jpeg", "background.png", "background.webp")
+    private const val PACKAGE_MAX_ENTRIES = 4
+
+    /** the most an imported file may hold: a package with its image */
+    const val MAX_PACKAGE_BYTES = SkinImages.MAX_BYTES + MAX_FILE_BYTES + 64 * 1024
+
+    private fun isZip(bytes: ByteArray) = bytes.size >= 4 &&
+        bytes[0] == 'P'.code.toByte() && bytes[1] == 'K'.code.toByte() && bytes[2] == 3.toByte() && bytes[3] == 4.toByte()
+
+    /**
+     * Reads a .exskin package: only skin.json and one background image (no folders, nothing else,
+     * every entry read with its own size limit), then checks the image (SkinImages.importPackaged).
+     */
+    private fun importPackage(bytes: ByteArray, defaultName: String): Skin {
+        var json: String? = null
+        var image: ByteArray? = null
+        var entries = 0
+        ZipInputStream(ByteArrayInputStream(bytes)).use { zip ->
+            while (true) {
+                val entry = zip.nextEntry ?: break
+                if (++entries > PACKAGE_MAX_ENTRIES || entry.isDirectory) throw SkinImportException(R.string.skin_error_package)
+                when (entry.name) {
+                    PACKAGE_SKIN -> {
+                        if (json != null) throw SkinImportException(R.string.skin_error_package)
+                        json = String(
+                            SkinImages.readLimited(zip, MAX_FILE_BYTES, SkinImportException(R.string.skin_error_too_large)),
+                            Charsets.UTF_8,
+                        )
+                    }
+                    in PACKAGE_IMAGES -> {
+                        if (image != null) throw SkinImportException(R.string.skin_error_package)
+                        image = SkinImages.readLimited(
+                            zip, SkinImages.MAX_BYTES,
+                            SkinImportException(R.string.skin_image_error_large, SkinImages.MAX_BYTES / 1024 / 1024),
+                        )
+                    }
+                    else -> throw SkinImportException(R.string.skin_error_package)
+                }
+            }
+        }
+        val skin = parseImported(json ?: throw SkinImportException(R.string.skin_error_package), defaultName)
+        val hash = image?.let { SkinImages.importPackaged(it) } ?: ""
+        return skin.copy(backgroundImage = hash)
+    }
 
     /**
      * Reads a share code (or the JSON of an exported file, which [importFile] passes) as a new user
@@ -210,8 +293,15 @@ object SkinManager {
         parseImported(String(bytes, Charsets.UTF_8), defaultName)
     }
 
-    /** reads an imported file: a share code or the JSON of an exported skin, at most 64 KB */
+    /**
+     * Reads an imported file: a .exskin package (Round 32), a share code or the JSON of an exported
+     * skin (at most 64 KB).
+     */
     fun importFile(bytes: ByteArray, defaultName: String): Result<Skin> = runCatching {
+        if (isZip(bytes)) {
+            if (bytes.size > MAX_PACKAGE_BYTES) throw SkinImportException(R.string.skin_error_too_large)
+            return@runCatching importPackage(bytes, defaultName)
+        }
         if (bytes.size > MAX_FILE_BYTES) throw SkinImportException(R.string.skin_error_too_large)
         val text = String(bytes, Charsets.UTF_8).trim().removePrefix("\uFEFF")
         if (text.startsWith(CODE_PREFIX)) return importCode(text, defaultName)
@@ -224,7 +314,7 @@ object SkinManager {
         } catch (_: Exception) {
             throw SkinImportException(R.string.skin_error_format)
         }
-        return parse(obj, newUserId(), defaultName)
+        return parse(obj, newUserId(), defaultName, keepImage = false)
     }
 
     /**
@@ -232,7 +322,7 @@ object SkinManager {
      * unknown palette style / background / contrast / night mode is refused naming the field; the card
      * opacity is clamped. [defaultName] null = a stored skin (lenient about its name).
      */
-    private fun parse(obj: JSONObject, id: String, defaultName: String?): Skin {
+    private fun parse(obj: JSONObject, id: String, defaultName: String?, keepImage: Boolean): Skin {
         val version = obj.optInt("schemaVersion", Skin.SCHEMA_VERSION)
         if (version > Skin.SCHEMA_VERSION) throw SkinImportException(R.string.skin_error_version, version)
         if (version < 1) throw SkinImportException(R.string.skin_error_format)
@@ -292,6 +382,61 @@ object SkinManager {
             backgroundParallax = boolean("backgroundParallax", true),
             cardOpacity = int("cardOpacity", 100).coerceIn(Appearance.CARD_OPACITY_MIN, Appearance.CARD_OPACITY_MAX),
             seasonalThemes = boolean("seasonalThemes", true),
+            // an image comes only with a package or a stored skin, never from a hash in a share code
+            backgroundImage = if (keepImage) string("backgroundImage", "").takeIf { SkinImages.isHash(it) } ?: "" else "",
         )
+    }
+
+    // ------------------------------------------------------------------ backup (Round 32)
+
+    /** the user skins for a backup, one JSON text each */
+    fun backupSkins(): List<String> = listUserSkins().map { it.toJson().toString() }
+
+    /**
+     * The background images the user skins and the current look use, hash to Base64, for a backup;
+     * at most [BACKUP_IMAGES_MAX_BYTES] in all (the rest is left out and those skins come back
+     * without their image).
+     */
+    fun backupImages(): Map<String, String> {
+        val hashes = LinkedHashSet<String>()
+        Appearance.backgroundImage()?.let { hashes.add(it) }
+        listUserSkins().forEach { if (it.backgroundImage.isNotEmpty()) hashes.add(it.backgroundImage) }
+        val images = LinkedHashMap<String, String>()
+        var total = 0L
+        for (hash in hashes) {
+            val bytes = SkinImages.bytes(hash) ?: continue
+            if (total + bytes.size > BACKUP_IMAGES_MAX_BYTES) continue
+            total += bytes.size
+            images[hash] = Base64.encodeToString(bytes, Base64.NO_WRAP)
+        }
+        return images
+    }
+
+    private const val BACKUP_IMAGES_MAX_BYTES = 32L * 1024 * 1024
+
+    /**
+     * Restores the user skins of a backup (kept by id, replacing a skin of the same id) and their
+     * images (each checked against its hash and the image limits). Broken entries are skipped.
+     */
+    fun restoreBackup(skins: List<String>, images: Map<String, String>) {
+        for ((hash, data) in images) {
+            try {
+                if (data.length > SkinImages.MAX_BYTES * 2) continue
+                SkinImages.restore(hash, Base64.decode(data, Base64.DEFAULT))
+            } catch (e: Exception) {
+                Logs.w(e)
+            }
+        }
+        for (text in skins) {
+            try {
+                if (text.length > MAX_FILE_BYTES) continue
+                val obj = JSONObject(text)
+                val id = obj.optString("id").takeIf { USER_ID_REGEX.matches(it) } ?: newUserId()
+                val skin = parse(obj, id, obj.optString("name").ifEmpty { id }, keepImage = true)
+                saveUserSkin(skin.copy(backgroundImage = skin.backgroundImage.takeIf { SkinImages.exists(it) } ?: ""))
+            } catch (e: Exception) {
+                Logs.w(e)
+            }
+        }
     }
 }

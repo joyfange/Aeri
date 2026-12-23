@@ -21,7 +21,9 @@ package io.nekohasekai.sagernet.ui.appearance
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Paint
 import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
@@ -71,10 +73,13 @@ class AnimatedBackgroundView(
     context: Context,
     val type: Appearance.BackgroundType,
     private val parallax: Boolean,
+    /** round 32: a still background image (center crop), shown instead of an animated background */
+    private val image: Bitmap? = null,
 ) : View(context), SensorEventListener {
 
-    private val renderer: BackgroundRenderer? =
+    private val renderer: BackgroundRenderer? = if (image != null) null else
         Backgrounds.create(type, BackgroundPalette.of(context), resources.displayMetrics.density)
+    private val imagePaint = Paint(Paint.FILTER_BITMAP_FLAG)
     private var time = 0f
     private var lastFrame = 0L
     private var running = false
@@ -183,6 +188,12 @@ class AnimatedBackgroundView(
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
+        if (image != null) {
+            if (!image.isRecycled && width > 0 && height > 0) {
+                canvas.drawBitmap(image, SkinImages.coverMatrix(image, width.toFloat(), height.toFloat()), imagePaint)
+            }
+            return
+        }
         val renderer = renderer ?: return
         val now = SystemClock.uptimeMillis()
         val delta = if (lastFrame == 0L) 0f else (now - lastFrame).coerceIn(0L, 64L).toFloat()

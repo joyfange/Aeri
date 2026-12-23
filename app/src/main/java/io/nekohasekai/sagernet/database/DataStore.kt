@@ -165,6 +165,8 @@ object DataStore : OnPreferenceDataStoreChangeListener {
     var uiCardOpacity by configurationStore.int(Key.UI_CARD_OPACITY) { 100 }
     /** round 31: id of the skin last applied ("" = none); the appearance keys are the real state */
     var uiCurrentSkinId by configurationStore.string(Key.UI_CURRENT_SKIN_ID) { "" }
+    /** round 32: hash of the background image shown instead of the animated background, "" = none */
+    var uiBackgroundImage by configurationStore.string(Key.UI_BACKGROUND_IMAGE) { "" }
     var serviceMode by configurationStore.string(Key.SERVICE_MODE) { Key.MODE_VPN }
 
     var domainStrategy by configurationStore.string(Key.DOMAIN_STRATEGY) { "AsIs" }

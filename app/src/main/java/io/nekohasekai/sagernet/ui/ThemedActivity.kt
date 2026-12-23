@@ -53,6 +53,7 @@ import io.nekohasekai.sagernet.utils.Theme
 import io.nekohasekai.sagernet.ui.appearance.AnimatedBackgroundView
 import io.nekohasekai.sagernet.ui.appearance.Appearance
 import io.nekohasekai.sagernet.ui.appearance.HapticTouch
+import io.nekohasekai.sagernet.ui.appearance.SkinImages
 import android.view.MotionEvent
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.Fragment
@@ -235,9 +236,11 @@ abstract class ThemedActivity : AppCompatActivity {
             backgroundView = existing
             cardAlpha = Appearance.cardOpacityAlpha()
         } else {
-            val background = Appearance.activeBackground()
-            if (background == Appearance.BackgroundType.NONE) return
-            val view = AnimatedBackgroundView(this, background, DataStore.uiBackgroundParallax)
+            // round 32: a background image of the look comes before the animated / seasonal background
+            val image = Appearance.backgroundImage()?.let { SkinImages.backgroundBitmap(it) }
+            val background = if (image != null) Appearance.BackgroundType.NONE else Appearance.activeBackground()
+            if (image == null && background == Appearance.BackgroundType.NONE) return
+            val view = AnimatedBackgroundView(this, background, DataStore.uiBackgroundParallax, image)
             content.addView(
                 view, 0,
                 FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)

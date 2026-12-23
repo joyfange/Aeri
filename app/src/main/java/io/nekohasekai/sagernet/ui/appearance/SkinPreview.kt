@@ -29,13 +29,19 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
-import android.os.Build
+import android.util.LruCache
+import android.util.TypedValue
+import android.view.ContextThemeWrapper
 import android.util.AttributeSet
 import android.view.View
 import androidx.core.graphics.ColorUtils
 import com.google.android.material.color.MaterialColorUtilitiesHelper
 import com.google.android.material.color.MaterialColors
+import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.ktx.Logs
+import io.nekohasekai.sagernet.ktx.getColorAttr
+import io.nekohasekai.sagernet.utils.Theme
+import kotlin.math.abs
 import kotlin.math.min
 
 /** Round 31: the colors a skin preview is drawn with */
@@ -53,8 +59,6 @@ class SkinPreviewColors(
 ) {
     companion object {
 
-        private const val FALLBACK_SEED = 0xFF415F91.toInt()
-
         /** night as the system has it (the app's own night mode may differ) */
         private fun systemNight() =
             (Resources.getSystem().configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
@@ -65,64 +69,116 @@ class SkinPreviewColors(
             else -> systemNight()
         }
 
+        /** Round 32: computed colors by look, so a page of previews is generated once */
+        private val cache = LruCache<String, SkinPreviewColors>(96)
+
+        private fun cacheKey(skin: Skin, dark: Boolean) = buildString {
+            append(skin.appTheme).append('/').append(dark).append('/').append(skin.dynamicColor)
+            append('/').append(skin.customColor).append('/').append(skin.paletteStyle)
+            append('/').append(Skin.contrastValue(skin.contrast)).append('/').append(skin.amoled)
+        }
+
+        /** drops the cached colors (the wallpaper colors may have changed) */
+        fun clearCache() = cache.evictAll()
+
         /**
-         * The colors [skin] gives the app, generated the way Appearance.applyColors does: the wallpaper
-         * accent for dynamic colors, else the custom seed (Android 12+) or the color theme's preset seed.
+         * The colors [skin] gives the app, resolved the way the app itself gets them (Round 32): the
+         * color theme's XML style (or the Material You style) in the skin's night mode, with the
+         * generated scheme laid over it exactly when Appearance.applyColors would lay one (Android 12+,
+         * a custom seed, palette style or contrast), then the AMOLED overlay at night. Safe to call off
+         * the main thread.
          */
         @SuppressLint("RestrictedApi")
         fun of(context: Context, skin: Skin): SkinPreviewColors {
             val dark = darkOf(skin)
+            val key = cacheKey(skin, dark)
+            cache.get(key)?.let { return it }
+
+            val config = Configuration(context.resources.configuration).apply {
+                uiMode = (uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or
+                    (if (dark) Configuration.UI_MODE_NIGHT_YES else Configuration.UI_MODE_NIGHT_NO)
+            }
             val schemeSupported = Appearance.schemeSupported
             val dynamic = schemeSupported && skin.dynamicColor
-            val seed = when {
-                dynamic && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ->
-                    context.getColor(android.R.color.system_accent1_500)
-                schemeSupported && skin.customColor != 0 -> skin.customColor or 0xFF000000.toInt()
-                else -> Appearance.presetSeed(context, skin.appTheme) ?: FALLBACK_SEED
+            val appTheme = skin.appTheme.takeIf { it != Theme.DYNAMIC } ?: Theme.RENEKO
+            val styleRes = when {
+                dynamic -> Theme.getTheme(Theme.DYNAMIC)
+                appTheme == Theme.BLACK -> if (dark) R.style.Theme_SagerNet_Black else R.style.Theme_SagerNet_LightBlack
+                else -> Theme.getTheme(appTheme)
             }
-            val style = if (dynamic) Appearance.PaletteStyle.TonalSpot else {
-                Appearance.PaletteStyle.entries.firstOrNull { it.name == skin.paletteStyle } ?: Appearance.PaletteStyle.TonalSpot
-            }
-            val level = if (dynamic || !schemeSupported) 0.0 else Skin.contrastValue(skin.contrast).coerceIn(-1.0, 1.0)
-            val values = try {
-                MaterialColorUtilitiesHelper.createColorResourcesIdsToColorValues(
-                    Appearance.scheme(seed, dark, style, level)
-                )
+            val themed = ContextThemeWrapper(context.createConfigurationContext(config), styleRes)
+
+            // the generated scheme, only where Appearance.applyColors uses one
+            val generated: Map<Int, Int> = if (schemeSupported && !dynamic) {
+                val style = Appearance.PaletteStyle.entries.firstOrNull { it.name == skin.paletteStyle }
+                    ?: Appearance.PaletteStyle.TonalSpot
+                val level = Skin.contrastValue(skin.contrast).coerceIn(-1.0, 1.0)
+                val seed = when {
+                    skin.customColor != 0 -> skin.customColor
+                    style != Appearance.PaletteStyle.TonalSpot || abs(level) > 0.01 -> Appearance.presetSeed(context, appTheme)
+                    else -> null
+                }
+                if (seed == null) emptyMap() else try {
+                    MaterialColorUtilitiesHelper.createColorResourcesIdsToColorValues(Appearance.scheme(seed, dark, style, level))
+                } catch (e: Exception) {
+                    Logs.w(e)
+                    emptyMap<Int, Int>()
+                }
+            } else emptyMap()
+            if (skin.amoled && dark) themed.theme.applyStyle(R.style.ThemeOverlay_SagerNet_Amoled, true)
+
+            fun attr(attr: Int, fallback: Int): Int = try {
+                val value = TypedValue()
+                if (themed.theme.resolveAttribute(attr, value, true)) themed.getColorAttr(attr) else fallback
             } catch (e: Exception) {
-                Logs.w(e)
-                emptyMap<Int, Int>()
+                fallback
             }
-            fun color(id: Int, fallback: Int) = values[id] ?: fallback
-            val primary = color(com.google.android.material.R.color.material_personalized_color_primary, seed)
+            fun pick(resource: Int, attr: Int, fallback: Int) = generated[resource] ?: attr(attr, fallback)
+
+            val primary = pick(
+                com.google.android.material.R.color.material_personalized_color_primary,
+                androidx.appcompat.R.attr.colorPrimary, 0xFF415F91.toInt(),
+            )
             val amoled = skin.amoled && dark
-            val surface = if (amoled) Color.BLACK else color(
+            val surface = if (amoled) attr(com.google.android.material.R.attr.colorSurface, Color.BLACK) else pick(
                 com.google.android.material.R.color.material_personalized_color_surface,
+                com.google.android.material.R.attr.colorSurface,
                 if (dark) 0xFF121316.toInt() else 0xFFFAF9FD.toInt(),
             )
-            val container = if (amoled) 0xFF121214.toInt() else color(
+            val container = if (amoled) attr(com.google.android.material.R.attr.colorSurfaceContainerHigh, 0xFF1B1B1E.toInt()) else pick(
                 com.google.android.material.R.color.material_personalized_color_surface_container_high,
+                com.google.android.material.R.attr.colorSurfaceContainerHigh,
                 if (dark) 0xFF292A2D.toInt() else 0xFFE9E7EC.toInt(),
             )
-            val latencyBase = if (dark) {
+            val latencyFallback = if (dark) {
                 intArrayOf(0xFF5BC663.toInt(), 0xFFE79703.toInt(), 0xFFFF7F73.toInt())
             } else {
                 intArrayOf(0xFF046F1C.toInt(), 0xFF845502.toInt(), 0xFFB7191C.toInt())
             }
+            val latencyAttrs = intArrayOf(R.attr.latencyFastColor, R.attr.latencyMediumColor, R.attr.latencySlowColor)
+            val latency = IntArray(3) { i ->
+                val color = attr(latencyAttrs[i], latencyFallback[i])
+                // the node list harmonizes them with the wallpaper primary under Material You (LatencyColors)
+                if (dynamic) MaterialColors.harmonize(color, primary) else color
+            }
             return SkinPreviewColors(
                 primary = primary,
-                onPrimary = color(com.google.android.material.R.color.material_personalized_color_on_primary,
+                onPrimary = pick(com.google.android.material.R.color.material_personalized_color_on_primary,
+                    com.google.android.material.R.attr.colorOnPrimary,
                     if (ColorUtils.calculateLuminance(primary) > 0.5) Color.BLACK else Color.WHITE),
-                secondary = color(com.google.android.material.R.color.material_personalized_color_secondary, primary),
-                tertiary = color(com.google.android.material.R.color.material_personalized_color_tertiary, primary),
+                secondary = pick(com.google.android.material.R.color.material_personalized_color_secondary,
+                    com.google.android.material.R.attr.colorSecondary, primary),
+                tertiary = pick(com.google.android.material.R.color.material_personalized_color_tertiary,
+                    com.google.android.material.R.attr.colorTertiary, primary),
                 surface = surface,
                 container = container,
-                onSurface = color(com.google.android.material.R.color.material_personalized_color_on_surface,
-                    if (dark) Color.WHITE else Color.BLACK),
-                onSurfaceVariant = color(com.google.android.material.R.color.material_personalized_color_on_surface_variant,
-                    if (dark) Color.LTGRAY else Color.DKGRAY),
-                latency = IntArray(3) { MaterialColors.harmonize(latencyBase[it], primary) },
+                onSurface = pick(com.google.android.material.R.color.material_personalized_color_on_surface,
+                    com.google.android.material.R.attr.colorOnSurface, if (dark) Color.WHITE else Color.BLACK),
+                onSurfaceVariant = pick(com.google.android.material.R.color.material_personalized_color_on_surface_variant,
+                    com.google.android.material.R.attr.colorOnSurfaceVariant, if (dark) Color.LTGRAY else Color.DKGRAY),
+                latency = latency,
                 dark = dark,
-            )
+            ).also { cache.put(key, it) }
         }
     }
 }
@@ -273,6 +329,21 @@ class SkinPreviewView @JvmOverloads constructor(
      * RGB_565: null when the skin has no background.
      */
     private fun renderFrame(skin: Skin, colors: SkinPreviewColors): Bitmap? {
+        // round 32: the background image comes first, as in the app
+        if (skin.backgroundImage.isNotEmpty()) {
+            val image = SkinImages.thumbnail(skin.backgroundImage)
+            if (image != null) return try {
+                val scale = min(0.5f, FRAME_MAX_SIDE / maxOf(width, height).toFloat())
+                val fw = (width * scale).toInt().coerceAtLeast(1)
+                val fh = (height * scale).toInt().coerceAtLeast(1)
+                Bitmap.createBitmap(fw, fh, Bitmap.Config.RGB_565).also { bitmap ->
+                    Canvas(bitmap).drawBitmap(image, SkinImages.coverMatrix(image, fw.toFloat(), fh.toFloat()), framePaint)
+                }
+            } catch (e: Throwable) {
+                Logs.w(e)
+                null
+            }
+        }
         val type = backgroundOverride ?: Appearance.BackgroundType.entries.firstOrNull { it.name == skin.background }
             ?: Appearance.BackgroundType.NONE
         if (type == Appearance.BackgroundType.NONE || type == Appearance.BackgroundType.RANDOM) return null

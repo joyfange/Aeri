@@ -55,9 +55,13 @@ import io.nekohasekai.sagernet.ktx.runOnDefaultDispatcher
 import io.nekohasekai.sagernet.ui.appearance.Appearance
 import io.nekohasekai.sagernet.ui.appearance.BuiltinSkins
 import io.nekohasekai.sagernet.ui.appearance.Skin
+import io.nekohasekai.sagernet.ui.appearance.SkinImages
 import io.nekohasekai.sagernet.ui.appearance.SkinImportException
 import io.nekohasekai.sagernet.ui.appearance.SkinManager
+import io.nekohasekai.sagernet.ui.appearance.SkinPreviewColors
 import io.nekohasekai.sagernet.ui.appearance.SkinPreviewView
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.isActive
 import io.nekohasekai.sagernet.widget.MaterialAlertDialogBuilder
 
 /**
@@ -71,8 +75,35 @@ import io.nekohasekai.sagernet.widget.MaterialAlertDialogBuilder
 class SkinGalleryFragment : Fragment() {
 
     private lateinit var content: LinearLayout
-    /** the skin whose export file is being written (CreateDocument result) */
-    private var pendingExport: Skin? = null
+    /**
+     * id of the skin whose export file is being written (CreateDocument result); Round 32: kept in the
+     * saved state, so a rotation while the file picker is open does not lose the export
+     */
+    private var pendingExportId: String? = null
+
+    /** Round 32: what the page shows, read off the main thread; rebuilt only when it changed */
+    private class GalleryState(
+        val signature: String,
+        val current: Skin?,
+        val currentLook: Skin,
+        val currentBackground: Appearance.BackgroundType,
+        val userSkins: List<Skin>,
+    )
+
+    private var shownSignature: String? = null
+    private var loading: Job? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        pendingExportId = savedInstanceState?.getString(STATE_PENDING_EXPORT)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        pendingExportId?.let { outState.putString(STATE_PENDING_EXPORT, it) }
+    }
+
+    private fun skinById(id: String): Skin? = BuiltinSkins.byId(id) ?: SkinManager.listUserSkins().firstOrNull { it.id == id }
 
     private val importFile = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         if (uri == null) return@registerForActivityResult
@@ -81,7 +112,7 @@ class SkinGalleryFragment : Fragment() {
             val result: Result<Skin> = try {
                 val bytes = context.contentResolver.openInputStream(uri)?.use { input ->
                     // read one byte past the limit, so that a larger file is refused instead of cut
-                    val buffer = ByteArray(SkinManager.MAX_FILE_BYTES + 1)
+                    val buffer = ByteArray(SkinManager.MAX_PACKAGE_BYTES + 1)
                     var total = 0
                     while (total < buffer.size) {
                         val read = input.read(buffer, total, buffer.size - total)
@@ -99,24 +130,37 @@ class SkinGalleryFragment : Fragment() {
         }
     }
 
-    private val exportFile = registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
-        val skin = pendingExport
-        pendingExport = null
-        if (uri == null || skin == null) return@registerForActivityResult
-        val context = requireContext()
-        val text = SkinManager.exportFile(context, skin)
+    private val exportJson = registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        writeExport(uri)
+    }
+
+    /** Round 32: a skin with a background image is exported as a .exskin package */
+    private val exportPackage = registerForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
+        writeExport(uri)
+    }
+
+    private fun writeExport(uri: android.net.Uri?) {
+        val id = pendingExportId
+        pendingExportId = null
+        if (uri == null || id == null) return
+        val context = context ?: return
         val app = context.applicationContext
         runOnDefaultDispatcher {
-            val error = try {
-                app.contentResolver.openOutputStream(uri)?.use { it.write(text.toByteArray(Charsets.UTF_8)) }
+            val failure: String? = try {
+                val skin = skinById(id) ?: error("skin not found")
+                val bytes = SkinManager.exportFile(context, skin)
+                app.contentResolver.openOutputStream(uri)?.use { it.write(bytes) } ?: error("cannot open the file")
                 null
             } catch (e: Exception) {
                 Logs.w(e)
                 e.message ?: e.javaClass.simpleName
             }
             onMainDispatcher {
-                if (error == null) toast(app.getString(R.string.skin_exported))
-                else toast(app.getString(R.string.skin_export_failed, error))
+                Toast.makeText(
+                    app,
+                    if (failure == null) app.getString(R.string.skin_exported) else app.getString(R.string.skin_export_failed, failure),
+                    Toast.LENGTH_SHORT,
+                ).show()
             }
         }
     }
@@ -145,20 +189,63 @@ class SkinGalleryFragment : Fragment() {
         rebuild()
     }
 
+    override fun onDestroyView() {
+        loading?.cancel()
+        loading = null
+        shownSignature = null
+        super.onDestroyView()
+    }
+
     // ------------------------------------------------------------------ layout
 
-    private fun rebuild() {
+    /**
+     * Round 32: reads the skins and generates every preview's colors (and image thumbnails) off the
+     * main thread, then lays the page out, only when something it shows changed.
+     */
+    private fun rebuild(force: Boolean = false) {
+        val context = context ?: return
+        loading?.cancel()
+        loading = runOnDefaultDispatcher {
+            val current = SkinManager.currentSkin()
+            val userSkins = SkinManager.listUserSkins()
+            val look = SkinManager.captureCurrent("", current?.id ?: "")
+            val background = Appearance.activeBackground()
+            val signature = buildString {
+                append(current?.id).append('|').append(look.toJson()).append('|').append(background.name)
+                userSkins.forEach { append('|').append(it.toJson()) }
+            }
+            if (!force && signature == shownSignature) return@runOnDefaultDispatcher
+            for (skin in BuiltinSkins.all + userSkins + look) {
+                if (!isActive) return@runOnDefaultDispatcher
+                try {
+                    SkinPreviewColors.of(context, skin)
+                    if (skin.backgroundImage.isNotEmpty()) SkinImages.thumbnail(skin.backgroundImage)
+                } catch (e: Exception) {
+                    Logs.w(e)
+                }
+            }
+            val state = GalleryState(signature, current, look, background, userSkins)
+            onMainDispatcher {
+                if (isAdded && view != null) {
+                    shownSignature = state.signature
+                    show(state)
+                }
+            }
+        }
+    }
+
+    private fun show(state: GalleryState) {
         val context = context ?: return
         content.removeAllViews()
-        val current = SkinManager.currentSkin()
-        val userSkins = SkinManager.listUserSkins()
+        val current = state.current
+        val userSkins = state.userSkins
 
         // 1. the current look
         val currentName = current?.let { SkinManager.displayName(context, it) } ?: getString(R.string.skin_custom)
         content.addView(header(getString(R.string.skin_current_look, currentName), top = false))
         content.addView(card(context).apply {
             addView(SkinPreviewView(context).apply {
-                bind(SkinManager.captureCurrent(currentName, current?.id ?: ""), Appearance.activeBackground())
+                bind(state.currentLook, state.currentBackground)
                 contentDescription = getString(R.string.skin_current_look, currentName)
             }, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(200)))
         }, matchWrap())
@@ -248,12 +335,11 @@ class SkinGalleryFragment : Fragment() {
                 Appearance.haptic(it)
                 if (!selected) SkinManager.apply(skin, activity)
             }
-            if (user) {
-                setOnLongClickListener {
-                    Appearance.haptic(it)
-                    showUserMenu(it, skin)
-                    true
-                }
+            // round 32: built-in skins can be exported too (apply / export)
+            setOnLongClickListener {
+                Appearance.haptic(it)
+                if (user) showUserMenu(it, skin) else showBuiltinMenu(it, skin)
+                true
             }
         }
     }
@@ -271,6 +357,20 @@ class SkinGalleryFragment : Fragment() {
 
     // ------------------------------------------------------------------ actions
 
+    private fun showBuiltinMenu(anchor: View, skin: Skin) {
+        val popup = PopupMenu(requireContext(), anchor)
+        popup.menu.add(0, 1, 0, R.string.skin_action_apply)
+        popup.menu.add(0, 3, 1, R.string.skin_action_export)
+        popup.setOnMenuItemClickListener { item ->
+            when (item.itemId) {
+                1 -> SkinManager.apply(skin, activity)
+                3 -> showExport(skin)
+            }
+            true
+        }
+        popup.show()
+    }
+
     private fun showUserMenu(anchor: View, skin: Skin) {
         val popup = PopupMenu(requireContext(), anchor)
         popup.menu.add(0, 1, 0, R.string.skin_action_apply)
@@ -282,7 +382,7 @@ class SkinGalleryFragment : Fragment() {
                 1 -> SkinManager.apply(skin, activity)
                 2 -> askName(skin.name) { name ->
                     SkinManager.renameUserSkin(skin, name)
-                    rebuild()
+                    rebuild(force = true)
                 }
                 3 -> showExport(skin)
                 4 -> MaterialAlertDialogBuilder(requireContext())
@@ -290,7 +390,7 @@ class SkinGalleryFragment : Fragment() {
                     .setMessage(getString(R.string.skin_delete_confirm, skin.name))
                     .setPositiveButton(R.string.skin_action_delete) { _, _ ->
                         SkinManager.deleteUserSkin(skin.id)
-                        rebuild()
+                        rebuild(force = true)
                     }
                     .setNegativeButton(R.string.ui_cancel, null)
                     .show()
@@ -319,7 +419,7 @@ class SkinGalleryFragment : Fragment() {
                 Logs.w(e)
                 toast(e.message ?: e.javaClass.simpleName)
             }
-            rebuild()
+            rebuild(force = true)
         }
     }
 
@@ -345,16 +445,22 @@ class SkinGalleryFragment : Fragment() {
 
     private fun showExport(skin: Skin) {
         val context = requireContext()
+        val name = SkinManager.displayName(context, skin)
         val code = SkinManager.exportCode(context, skin)
-        val view = TextView(context).apply {
-            text = code
-            setTextIsSelectable(true)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
-            typeface = android.graphics.Typeface.MONOSPACE
+        val withImage = SkinManager.exportsPackage(skin)
+        val view = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
             setPadding(dp(24), dp(8), dp(24), 0)
+            if (withImage) addView(note(getString(R.string.skin_code_no_image)).apply { setPadding(0, 0, 0, dp(8)) })
+            addView(TextView(context).apply {
+                text = code
+                setTextIsSelectable(true)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+                typeface = android.graphics.Typeface.MONOSPACE
+            })
         }
         MaterialAlertDialogBuilder(context)
-            .setTitle(getString(R.string.skin_export_title, skin.name))
+            .setTitle(getString(R.string.skin_export_title, name))
             .setView(NestedScrollView(context).apply { addView(view) })
             .setPositiveButton(R.string.skin_export_copy) { _, _ ->
                 val clipboard = ContextCompat.getSystemService(context, ClipboardManager::class.java)
@@ -362,12 +468,13 @@ class SkinGalleryFragment : Fragment() {
                 if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) toast(getString(R.string.skin_copied))
             }
             .setNeutralButton(R.string.skin_export_file) { _, _ ->
-                pendingExport = skin
+                pendingExportId = skin.id
                 try {
-                    exportFile.launch(fileName(skin.name))
+                    if (withImage) exportPackage.launch(fileName(name, "exskin"))
+                    else exportJson.launch(fileName(name, "exskin.json"))
                 } catch (e: Exception) {
                     Logs.w(e)
-                    pendingExport = null
+                    pendingExportId = null
                     toast(getString(R.string.skin_export_failed, e.message ?: e.javaClass.simpleName))
                 }
             }
@@ -376,9 +483,9 @@ class SkinGalleryFragment : Fragment() {
     }
 
     /** a file name made of the skin's name, only letters, digits and a few safe characters */
-    private fun fileName(name: String): String {
+    private fun fileName(name: String, extension: String): String {
         val safe = name.map { if (it.isLetterOrDigit() || it == '-' || it == '_') it else '_' }.joinToString("").trim('_')
-        return "${safe.ifEmpty { "skin" }.take(SkinManager.MAX_NAME_LENGTH)}.exskin.json"
+        return "${safe.ifEmpty { "skin" }.take(SkinManager.MAX_NAME_LENGTH)}.$extension"
     }
 
     private fun showImport() {
@@ -415,6 +522,12 @@ class SkinGalleryFragment : Fragment() {
     private fun finishImport(result: Result<Skin>) {
         val context = context ?: return
         result.onSuccess { skin ->
+            // round 32: importing the same skin again applies the one already there
+            SkinManager.findDuplicate(skin)?.let { existing ->
+                toast(getString(R.string.skin_exists, SkinManager.displayName(context, existing)))
+                SkinManager.apply(existing, activity)
+                return
+            }
             try {
                 SkinManager.saveUserSkin(skin)
             } catch (e: SkinImportException) {
@@ -473,6 +586,10 @@ class SkinGalleryFragment : Fragment() {
     private fun matchWrap() = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
 
     private fun dp(value: Int) = (value * resources.displayMetrics.density + 0.5f).toInt()
+
+    companion object {
+        private const val STATE_PENDING_EXPORT = "pendingExport"
+    }
 
     private fun toast(text: String) {
         val context = context ?: return

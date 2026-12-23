@@ -8,6 +8,11 @@
         app:icon="@drawable/ic_round_animation"
         app:key="uiBackground"
         app:title="@string/ui_choose_background" />
+    <!-- round 32: a still background image (shown instead of the animated background) -->
+    <Preference
+        app:icon="@drawable/ic_round_image"
+        app:key="uiBackgroundImage"
+        app:title="@string/skin_background_image" />
     <io.nekohasekai.sagernet.widget.SimpleMenuPreference
         app:defaultValue="ON_LAUNCH"
         app:entries="@array/ui_random_interval_entries"

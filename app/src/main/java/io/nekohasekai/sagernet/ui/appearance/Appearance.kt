@@ -294,6 +294,15 @@ object Appearance {
         }
     }
 
+    /**
+     * Round 32: hash of the background image of the current look when its file is there, else null.
+     * The image is shown instead of the animated background (and of a seasonal one).
+     */
+    fun backgroundImage(): String? = DataStore.uiBackgroundImage.takeIf { it.isNotEmpty() && SkinImages.exists(it) }
+
+    /** something is drawn behind the screens (an image or an animated background) */
+    fun hasBackground() = backgroundImage() != null || backgroundType != BackgroundType.NONE
+
     /** a new pick on the next screen (the random background changed in settings) */
     fun resetRandomPick() {
         launchPick = null

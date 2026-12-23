@@ -44,6 +44,10 @@ import io.nekohasekai.sagernet.ktx.runOnDefaultDispatcher
 import io.nekohasekai.sagernet.ui.appearance.Appearance
 import io.nekohasekai.sagernet.ui.appearance.AppearanceDialogs
 import io.nekohasekai.sagernet.ui.appearance.ColorExtraction
+import io.nekohasekai.sagernet.ui.appearance.SkinImportException
+import io.nekohasekai.sagernet.ui.appearance.SkinImages
+import io.nekohasekai.sagernet.ui.appearance.SkinManager
+import io.nekohasekai.sagernet.widget.MaterialAlertDialogBuilder
 import io.nekohasekai.sagernet.utils.Theme
 import io.nekohasekai.sagernet.widget.ColorPickerPreference
 import io.nekohasekai.sagernet.widget.applySegmentedStyle
@@ -124,6 +128,28 @@ class AppearanceSettingsFragment : PreferenceFragmentCompat() {
                         DataStore.uiCustomColor = color
                         recreateActivity()
                     }
+                }
+            }
+        }
+    }
+
+    /** round 32: a background image picked for the current look */
+    private val pickBackground = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri == null) return@registerForActivityResult
+        val context = requireContext()
+        val app = context.applicationContext
+        Toast.makeText(context, R.string.ui_reading_image, Toast.LENGTH_SHORT).show()
+        runOnDefaultDispatcher {
+            val result = runCatching { SkinImages.importPicked(app, uri) }
+            onMainDispatcher {
+                result.onSuccess { hash ->
+                    DataStore.uiBackgroundImage = hash
+                    SkinImages.collectGarbage(SkinManager.listUserSkins())
+                    if (isAdded) recreateActivity()
+                }.onFailure { e ->
+                    Logs.w(e)
+                    val message = (e as? SkinImportException)?.message(app) ?: app.getString(R.string.ui_failed_read_image)
+                    Toast.makeText(app, message, Toast.LENGTH_LONG).show()
                 }
             }
         }
@@ -234,18 +260,48 @@ class AppearanceSettingsFragment : PreferenceFragmentCompat() {
         val parallax = findPreference<SwitchPreference>(Key.UI_BACKGROUND_PARALLAX)!!
         val seasonal = findPreference<SwitchPreference>(Key.UI_SEASONAL_THEMES)!!
         val cardOpacity = findPreference<Preference>(Key.UI_CARD_OPACITY)!!
+        val backgroundImage = findPreference<Preference>(Key.UI_BACKGROUND_IMAGE)!!
         val type = Appearance.backgroundType
-        val none = type == Appearance.BackgroundType.NONE
+        // round 32: a background image counts as a background (card opacity applies over it)
+        val image = Appearance.backgroundImage()
+        val none = type == Appearance.BackgroundType.NONE && image == null
         background.summary = "${getString(type.labelRes)}: ${getString(type.descriptionRes)}"
-        randomInterval.isVisible = type == Appearance.BackgroundType.RANDOM
-        parallax.isEnabled = !none
-        seasonal.isEnabled = !none
+        backgroundImage.setSummary(if (image != null) R.string.skin_background_image_set else R.string.skin_background_image_none)
+        backgroundImage.setOnPreferenceClickListener {
+            if (image == null) {
+                pickBackground.launch("image/*")
+            } else {
+                MaterialAlertDialogBuilder(requireContext())
+                    .setTitle(R.string.skin_background_image)
+                    .setItems(
+                        arrayOf(getString(R.string.skin_background_image_change), getString(R.string.skin_background_image_remove))
+                    ) { _, which ->
+                        if (which == 0) {
+                            pickBackground.launch("image/*")
+                        } else {
+                            DataStore.uiBackgroundImage = ""
+                            SkinImages.collectGarbage(SkinManager.listUserSkins())
+                            recreateActivity()
+                        }
+                    }
+                    .setNegativeButton(R.string.ui_cancel, null)
+                    .show()
+            }
+            true
+        }
+        randomInterval.isVisible = type == Appearance.BackgroundType.RANDOM && image == null
+        parallax.isEnabled = !none && image == null
+        seasonal.isEnabled = !none && image == null
         // round 17: 卡片不透明度 only does something over a dynamic background
         cardOpacity.isEnabled = !none
         if (none) {
             parallax.setSummary(R.string.ui_background_pick_first)
             seasonal.setSummary(R.string.ui_background_pick_first)
             cardOpacity.setSummary(R.string.ui_background_pick_first)
+        } else if (image != null) {
+            parallax.setSummary(R.string.skin_background_image_overrides)
+            seasonal.setSummary(R.string.skin_background_image_overrides)
+            cardOpacity.summary = getString(R.string.ui_card_opacity_desc, Appearance.cardOpacityPercent)
         } else {
             Appearance.SeasonalEvent.on()?.let { event ->
                 seasonal.summary = getString(R.string.ui_seasonal_themes_active, getString(event.labelRes), event.endLabel)

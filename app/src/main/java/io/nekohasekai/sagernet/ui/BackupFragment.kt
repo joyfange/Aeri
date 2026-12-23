@@ -42,6 +42,7 @@ import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.SagerNet
 import io.nekohasekai.sagernet.database.*
 import io.nekohasekai.sagernet.database.preference.KeyValuePair
+import io.nekohasekai.sagernet.ui.appearance.SkinManager
 import io.nekohasekai.sagernet.database.preference.PublicDatabase
 import io.nekohasekai.sagernet.databinding.LayoutBackupBinding
 import io.nekohasekai.sagernet.databinding.LayoutImportBinding
@@ -184,6 +185,14 @@ class BackupFragment : NamedFragment(R.layout.layout_backup) {
                 PublicDatabase.kvPairDao.all().forEach {
                     add(it.toBase64Str())
                 }
+            })
+            // round 32: the user's skins (filesDir/skins) and the background images they and the
+            // current look use; older versions ignore both keys
+            out.add("skins", JsonArray().apply {
+                SkinManager.backupSkins().forEach { add(it) }
+            })
+            out.add("skin_images", JsonObject().apply {
+                SkinManager.backupImages().forEach { (hash, data) -> addProperty(hash, data) }
             })
         }
         return GsonBuilder().setPrettyPrinting().create().toJson(out)
@@ -363,6 +372,14 @@ class BackupFragment : NamedFragment(R.layout.layout_backup) {
             }
             PublicDatabase.kvPairDao.reset()
             PublicDatabase.kvPairDao.insert(settings)
+
+            // round 32: skins and their background images
+            val skins = if (content.contains("skins")) content.getStringArray("skins") ?: emptyList() else emptyList()
+            val images = LinkedHashMap<String, String>()
+            content.get("skin_images")?.takeIf { it.isJsonObject }?.asJsonObject?.entrySet()?.forEach { (hash, value) ->
+                if (value.isJsonPrimitive) images[hash] = value.asString
+            }
+            if (skins.isNotEmpty() || images.isNotEmpty()) SkinManager.restoreBackup(skins, images)
         }
     }
 

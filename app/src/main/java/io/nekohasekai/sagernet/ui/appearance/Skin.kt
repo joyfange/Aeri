@@ -59,6 +59,8 @@ data class Skin(
     /** percent, Appearance.CARD_OPACITY_MIN..CARD_OPACITY_MAX */
     val cardOpacity: Int,
     val seasonalThemes: Boolean,
+    /** Round 32: hash of the background image (SkinImages), "" = none; drawn instead of [background] */
+    val backgroundImage: String = "",
 ) {
 
     /** true when both hold the same appearance (id and name aside) */
@@ -72,7 +74,8 @@ data class Skin(
         background == other.background &&
         backgroundParallax == other.backgroundParallax &&
         cardOpacity == other.cardOpacity &&
-        seasonalThemes == other.seasonalThemes
+        seasonalThemes == other.seasonalThemes &&
+        backgroundImage == other.backgroundImage
 
     fun toJson(): JSONObject = JSONObject().apply {
         put("schemaVersion", schemaVersion)
@@ -89,6 +92,7 @@ data class Skin(
         put("backgroundParallax", backgroundParallax)
         put("cardOpacity", cardOpacity)
         put("seasonalThemes", seasonalThemes)
+        if (backgroundImage.isNotEmpty()) put("backgroundImage", backgroundImage)
     }
 
     companion object {

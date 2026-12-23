@@ -48,4 +48,17 @@
     <string name="skin_error_field">皮肤里「%1$s」的值不合法。</string>
     <string name="skin_dynamic_needs_12">壁纸取色需要 Android 12，当前使用默认配色。</string>
     <string name="skin_seed_needs_12">Android 12 以下使用最接近的预设配色。</string>
+    <string name="skin_background_image">背景图片</string>
+    <string name="skin_background_image_none">未设置，可选一张图片显示在页面背后</string>
+    <string name="skin_background_image_set">已设置，代替动态背景显示</string>
+    <string name="skin_background_image_change">更换图片</string>
+    <string name="skin_background_image_remove">移除图片</string>
+    <string name="skin_background_image_overrides">已设置背景图片，动态背景的这项不生效</string>
+    <string name="skin_image_error_read">无法读取这张图片。</string>
+    <string name="skin_image_error_too_big">图片太大，无法处理。</string>
+    <string name="skin_image_error_large">背景图片超过 %1$d MB。</string>
+    <string name="skin_image_error_side">背景图片的长边超过 %1$d 像素。</string>
+    <string name="skin_error_package">皮肤包内容不对（只能包含 skin.json 和一张背景图）。</string>
+    <string name="skin_code_no_image">分享码不含背景图片，要带上图片请用「保存为文件」。</string>
+    <string name="skin_exists">已有相同的皮肤「%1$s」，已直接应用。</string>
 </resources>
