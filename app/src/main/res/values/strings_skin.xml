@@ -54,11 +54,12 @@
     <string name="skin_background_image_change">Choose another image</string>
     <string name="skin_background_image_remove">Remove the image</string>
     <string name="skin_background_image_overrides">The background image is shown instead of the animated background</string>
-    <string name="skin_image_error_read">The image could not be read.</string>
+    <string name="skin_image_error_read">The image could not be read. It may not be downloaded to this device yet.</string>
     <string name="skin_image_error_too_big">The image is too large to process.</string>
     <string name="skin_image_error_large">The background image is larger than %1$d MB.</string>
     <string name="skin_image_error_side">The background image is larger than %1$d pixels on its long side.</string>
     <string name="skin_error_package">The skin package is not valid (it may only hold skin.json and one background image).</string>
     <string name="skin_code_no_image">Share codes do not carry the background image. Use “Save as file” to include it.</string>
     <string name="skin_exists">“%1$s” is already here, applied it.</string>
+    <string name="skin_image_error_format">This image format is not supported. Please use JPG, PNG or WebP.</string>
 </resources>

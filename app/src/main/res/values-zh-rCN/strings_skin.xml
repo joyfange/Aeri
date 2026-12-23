@@ -54,11 +54,12 @@
     <string name="skin_background_image_change">更换图片</string>
     <string name="skin_background_image_remove">移除图片</string>
     <string name="skin_background_image_overrides">已设置背景图片，动态背景的这项不生效</string>
-    <string name="skin_image_error_read">无法读取这张图片。</string>
+    <string name="skin_image_error_read">无法读取这张图片，可能还没下载到本地。</string>
     <string name="skin_image_error_too_big">图片太大，无法处理。</string>
     <string name="skin_image_error_large">背景图片超过 %1$d MB。</string>
     <string name="skin_image_error_side">背景图片的长边超过 %1$d 像素。</string>
     <string name="skin_error_package">皮肤包内容不对（只能包含 skin.json 和一张背景图）。</string>
     <string name="skin_code_no_image">分享码不含背景图片，要带上图片请用「保存为文件」。</string>
     <string name="skin_exists">已有相同的皮肤「%1$s」，已直接应用。</string>
+    <string name="skin_image_error_format">这张图片的格式不支持，请换 JPG/PNG/WebP。</string>
 </resources>

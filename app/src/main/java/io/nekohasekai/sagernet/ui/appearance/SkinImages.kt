@@ -72,34 +72,125 @@ object SkinImages {
 
     // ------------------------------------------------------------------ adding images
 
-    /** an image the user picked: scaled down to [MAX_SIDE], re-encoded; returns its hash */
+    /** the largest picked file read (Round 33) */
+    private const val MAX_SOURCE_BYTES = 64 * 1024 * 1024
+
+    /** formats the app can not be sure to decode on every device (the message names the fix) */
+    private val UNSUPPORTED_TYPES = setOf("image/heic", "image/heif", "image/heic-sequence", "image/heif-sequence", "image/avif", "image/svg+xml")
+    private val COMMON_TYPES = setOf("image/jpeg", "image/jpg", "image/png", "image/webp", "image/gif", "image/bmp", "image/x-ms-bmp")
+
+    /**
+     * An image the user picked: scaled down to [MAX_SIDE], rotated upright, re-encoded; returns its hash.
+     *
+     * Round 33: the file is opened once and read whole (at most 64 MB), as cloud galleries and some
+     * providers return nothing for a second stream; bounds, decoding and EXIF all read those bytes.
+     * Android 9+ decodes with ImageDecoder first (HEIC / HEIF / AVIF / WebP), BitmapFactory after;
+     * every decode result is checked, and the failure says whether the format is unsupported, the
+     * file could not be read or the image is too large. Failures log the type and bounds, not the Uri.
+     */
     fun importPicked(context: Context, uri: Uri): String {
         val resolver = context.contentResolver
+        val type = try {
+            resolver.getType(uri)?.lowercase()
+        } catch (_: Exception) {
+            null
+        }
+        val bytes = try {
+            resolver.openInputStream(uri)?.use {
+                readLimited(it, MAX_SOURCE_BYTES, SkinImportException(R.string.skin_image_error_too_big))
+            }
+        } catch (e: SkinImportException) {
+            throw e
+        } catch (e: Exception) {
+            Logs.w("skin image: cannot read, type=$type: ${e.javaClass.simpleName}")
+            null
+        }
+        if (bytes == null || bytes.isEmpty()) {
+            Logs.w("skin image: empty stream, type=$type")
+            throw SkinImportException(R.string.skin_image_error_read)
+        }
+
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
-            ?: throw SkinImportException(R.string.skin_image_error_read)
-        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) throw SkinImportException(R.string.skin_image_error_read)
-        if (bounds.outWidth.toLong() * bounds.outHeight > MAX_SOURCE_PIXELS) {
+        try {
+            BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+        } catch (_: Exception) {
+        }
+        val boundsMime = bounds.outMimeType?.lowercase()
+        val boundsKnown = bounds.outWidth > 0 && bounds.outHeight > 0
+        if (boundsKnown && bounds.outWidth.toLong() * bounds.outHeight > MAX_SOURCE_PIXELS) {
             throw SkinImportException(R.string.skin_image_error_too_big)
         }
-        val options = BitmapFactory.Options().apply {
-            inSampleSize = sampleSize(bounds.outWidth, bounds.outHeight, MAX_SIDE)
+
+        var tooBig = false
+        var bitmap: Bitmap? = null
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            bitmap = try {
+                decodeWithImageDecoder(bytes) { tooBig = true }
+            } catch (e: Exception) {
+                if (!tooBig) Logs.w("skin image: ImageDecoder failed, type=$type bounds=$boundsMime ${bounds.outWidth}x${bounds.outHeight}: ${e.javaClass.simpleName}")
+                null
+            }
+            if (tooBig) throw SkinImportException(R.string.skin_image_error_too_big)
         }
-        val decoded = resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, options) }
-            ?: throw SkinImportException(R.string.skin_image_error_read)
-        val rotation = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) try {
-            resolver.openInputStream(uri)?.use {
-                when (ExifInterface(it).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)) {
-                    ExifInterface.ORIENTATION_ROTATE_90 -> 90
-                    ExifInterface.ORIENTATION_ROTATE_180 -> 180
-                    ExifInterface.ORIENTATION_ROTATE_270 -> 270
-                    else -> 0
-                }
-            } ?: 0
+        var rotation = 0
+        if (bitmap == null && boundsKnown) {
+            val options = BitmapFactory.Options().apply {
+                inSampleSize = sampleSize(bounds.outWidth, bounds.outHeight, MAX_SIDE)
+            }
+            bitmap = try {
+                BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
+            } catch (e: OutOfMemoryError) {
+                throw SkinImportException(R.string.skin_image_error_too_big)
+            } catch (_: Exception) {
+                null
+            }
+            // ImageDecoder applies the EXIF orientation itself; BitmapFactory does not
+            if (bitmap != null) rotation = exifRotation(bytes)
+        }
+        if (bitmap == null) {
+            Logs.w("skin image: cannot decode, type=$type bounds=$boundsMime ${bounds.outWidth}x${bounds.outHeight}")
+            val format = type ?: boundsMime
+            val unsupported = format in UNSUPPORTED_TYPES || boundsMime in UNSUPPORTED_TYPES ||
+                (format != null && format.startsWith("image/") && format !in COMMON_TYPES) ||
+                (format != null && !format.startsWith("image/"))
+            throw SkinImportException(if (unsupported) R.string.skin_image_error_format else R.string.skin_image_error_read)
+        }
+        return store(fit(bitmap, rotation))
+    }
+
+    /** ImageDecoder (Android 9+), software bitmap, sampled down to about [MAX_SIDE]; null when it fails */
+    @androidx.annotation.RequiresApi(Build.VERSION_CODES.P)
+    private fun decodeWithImageDecoder(bytes: ByteArray, onTooBig: () -> Unit): Bitmap? {
+        val source = android.graphics.ImageDecoder.createSource(java.nio.ByteBuffer.wrap(bytes))
+        return android.graphics.ImageDecoder.decodeBitmap(source) { decoder, info, _ ->
+            val width = info.size.width
+            val height = info.size.height
+            if (width <= 0 || height <= 0) throw IllegalStateException("no size")
+            if (width.toLong() * height > MAX_SOURCE_PIXELS) {
+                onTooBig()
+                throw IllegalStateException("too large")
+            }
+            decoder.allocator = android.graphics.ImageDecoder.ALLOCATOR_SOFTWARE
+            decoder.isMutableRequired = false
+            val sample = sampleSize(width, height, MAX_SIDE)
+            if (sample > 1) decoder.setTargetSampleSize(sample)
+        }
+    }
+
+    private fun exifRotation(bytes: ByteArray): Int {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) return 0
+        return try {
+            when (ExifInterface(java.io.ByteArrayInputStream(bytes)).getAttributeInt(
+                ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL
+            )) {
+                ExifInterface.ORIENTATION_ROTATE_90 -> 90
+                ExifInterface.ORIENTATION_ROTATE_180 -> 180
+                ExifInterface.ORIENTATION_ROTATE_270 -> 270
+                else -> 0
+            }
         } catch (_: Exception) {
             0
-        } else 0
-        return store(fit(decoded, rotation))
+        }
     }
 
     /**
