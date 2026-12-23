@@ -83,4 +83,17 @@
     <string name="skin_background_intensity">Background strength</string>
     <string name="skin_background_intensity_desc">%1$d%%, halved while connected</string>
     <string name="skin_background_intensity_dialog_desc">How strongly the animated background shows. While the proxy is connected it is halved and slowed down, and back when disconnected.</string>
+    <string name="skin_match_night_battery">Dark with battery saver</string>
+    <string name="skin_match_hint_preset">Below Android 12 the closest preset color theme is used for the color.</string>
+    <string-array name="skin_match_focus_positions">
+        <item>top left</item>
+        <item>top</item>
+        <item>top right</item>
+        <item>left</item>
+        <item>center</item>
+        <item>right</item>
+        <item>bottom left</item>
+        <item>bottom</item>
+        <item>bottom right</item>
+    </string-array>
 </resources>

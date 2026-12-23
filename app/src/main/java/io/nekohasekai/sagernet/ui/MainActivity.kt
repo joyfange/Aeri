@@ -546,8 +546,6 @@ class MainActivity : ThemedActivity(),
 
         binding.fab.changeState(state, this.state, animate)
         binding.stats.changeState(state)
-        // round 33: the background turns quieter while connected (eased, no jump)
-        backgroundView?.setConnected(started, animate)
         if (msg != null) snackbar(msg).show()
         this.state = state
 
@@ -686,6 +684,8 @@ class MainActivity : ThemedActivity(),
     override fun onServiceConnected(service: ISagerNetService) = changeState(try {
         BaseService.State.entries[service.state].also {
             SagerNet.started = it.canStop
+            // round 34: the state found on binding (a recreated screen keeps its quiet background)
+            io.nekohasekai.sagernet.ui.appearance.ConnectionQuiet.update(it == BaseService.State.Connected)
         }
     } catch (_: RemoteException) {
         BaseService.State.Idle

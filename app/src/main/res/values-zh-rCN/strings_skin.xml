@@ -83,4 +83,17 @@
     <string name="skin_background_intensity">背景强度</string>
     <string name="skin_background_intensity_desc">%1$d%%，连接后自动减半</string>
     <string name="skin_background_intensity_dialog_desc">动态背景显示的强度。代理连接后会自动减半并放慢，断开后恢复。</string>
+    <string name="skin_match_night_battery">省电时深色</string>
+    <string name="skin_match_hint_preset">Android 12 以下会改用最接近这个颜色的预设颜色主题。</string>
+    <string-array name="skin_match_focus_positions">
+        <item>左上</item>
+        <item>上</item>
+        <item>右上</item>
+        <item>左</item>
+        <item>中间</item>
+        <item>右</item>
+        <item>左下</item>
+        <item>下</item>
+        <item>右下</item>
+    </string-array>
 </resources>

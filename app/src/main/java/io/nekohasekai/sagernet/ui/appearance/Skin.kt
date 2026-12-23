@@ -83,9 +83,10 @@ data class Skin(
         cardOpacity == other.cardOpacity &&
         seasonalThemes == other.seasonalThemes &&
         backgroundImage == other.backgroundImage &&
-        backgroundDim == other.backgroundDim &&
-        backgroundFocusX == other.backgroundFocusX &&
-        backgroundFocusY == other.backgroundFocusY &&
+        // round 34: the scrim and the focus point only matter with an image
+        (backgroundImage.isEmpty() || backgroundDim == other.backgroundDim &&
+            backgroundFocusX == other.backgroundFocusX &&
+            backgroundFocusY == other.backgroundFocusY) &&
         backgroundIntensity == other.backgroundIntensity
 
     fun toJson(): JSONObject = JSONObject().apply {

@@ -95,18 +95,32 @@ object SkinImages {
         } catch (_: Exception) {
             null
         }
+        // round 34: what goes to the log, cleaned (no path or name can reach it)
+        val logType = type?.filter { it in 'a'..'z' || it in '0'..'9' || it in "/+.-*" }?.take(40)
+        // round 34: a file of known length is read into one array of that size (no second copy as
+        // ByteArrayOutputStream.toByteArray made, about 128 MB at the 64 MB limit); out of memory is
+        // reported as too big instead of crashing
+        val knownLength = try {
+            resolver.openAssetFileDescriptor(uri, "r")?.use { it.length } ?: -1L
+        } catch (_: Exception) {
+            -1L
+        }
+        if (knownLength > MAX_SOURCE_BYTES) throw SkinImportException(R.string.skin_image_error_too_big)
         val bytes = try {
             resolver.openInputStream(uri)?.use {
-                readLimited(it, MAX_SOURCE_BYTES, SkinImportException(R.string.skin_image_error_too_big))
+                if (knownLength > 0) readExactly(it, knownLength.toInt())
+                else readLimited(it, MAX_SOURCE_BYTES, SkinImportException(R.string.skin_image_error_too_big))
             }
         } catch (e: SkinImportException) {
             throw e
+        } catch (_: OutOfMemoryError) {
+            throw SkinImportException(R.string.skin_image_error_too_big)
         } catch (e: Exception) {
-            Logs.w("skin image: cannot read, type=$type: ${e.javaClass.simpleName}")
+            Logs.w("skin image: cannot read, type=$logType: ${e.javaClass.simpleName}")
             null
         }
         if (bytes == null || bytes.isEmpty()) {
-            Logs.w("skin image: empty stream, type=$type")
+            Logs.w("skin image: empty stream, type=$logType")
             throw SkinImportException(R.string.skin_image_error_read)
         }
 
@@ -127,7 +141,7 @@ object SkinImages {
             bitmap = try {
                 decodeWithImageDecoder(bytes) { tooBig = true }
             } catch (e: Exception) {
-                if (!tooBig) Logs.w("skin image: ImageDecoder failed, type=$type bounds=$boundsMime ${bounds.outWidth}x${bounds.outHeight}: ${e.javaClass.simpleName}")
+                if (!tooBig) Logs.w("skin image: ImageDecoder failed, type=$logType bounds=${boundsMime?.filter { it in 'a'..'z' || it in '0'..'9' || it in "/+.-" }?.take(40)} ${bounds.outWidth}x${bounds.outHeight}: ${e.javaClass.simpleName}")
                 null
             }
             if (tooBig) throw SkinImportException(R.string.skin_image_error_too_big)
@@ -148,11 +162,14 @@ object SkinImages {
             if (bitmap != null) rotation = exifRotation(bytes)
         }
         if (bitmap == null) {
-            Logs.w("skin image: cannot decode, type=$type bounds=$boundsMime ${bounds.outWidth}x${bounds.outHeight}")
+            Logs.w("skin image: cannot decode, type=$logType bounds=${boundsMime?.filter { it in 'a'..'z' || it in '0'..'9' || it in "/+.-" }?.take(40)} ${bounds.outWidth}x${bounds.outHeight}")
             val format = type ?: boundsMime
-            val unsupported = format in UNSUPPORTED_TYPES || boundsMime in UNSUPPORTED_TYPES ||
-                (format != null && format.startsWith("image/") && format !in COMMON_TYPES) ||
-                (format != null && !format.startsWith("image/"))
+            // round 34: a generic or missing type (image/*, application/octet-stream) is not proof of
+            // a wrong format: then only what the bounds read says counts
+            val specific = format?.takeIf { it.startsWith("image/") && it != "image/*" }
+            val unsupported = specific in UNSUPPORTED_TYPES || boundsMime in UNSUPPORTED_TYPES ||
+                (specific != null && specific !in COMMON_TYPES) ||
+                (boundsMime != null && boundsMime !in COMMON_TYPES)
             throw SkinImportException(if (unsupported) R.string.skin_image_error_format else R.string.skin_image_error_read)
         }
         return store(fit(bitmap, rotation))
@@ -186,12 +203,20 @@ object SkinImages {
                 ExifInterface.ORIENTATION_ROTATE_90 -> 90
                 ExifInterface.ORIENTATION_ROTATE_180 -> 180
                 ExifInterface.ORIENTATION_ROTATE_270 -> 270
+                // round 34: mirrored orientations, as a rotation plus a horizontal flip (fit)
+                ExifInterface.ORIENTATION_TRANSPOSE -> 90 + MIRROR
+                ExifInterface.ORIENTATION_TRANSVERSE -> 270 + MIRROR
+                ExifInterface.ORIENTATION_FLIP_HORIZONTAL -> MIRROR
+                ExifInterface.ORIENTATION_FLIP_VERTICAL -> 180 + MIRROR
                 else -> 0
             }
         } catch (_: Exception) {
             0
         }
     }
+
+    /** added to a rotation: also flip horizontally (after rotating) */
+    private const val MIRROR = 1000
 
     /**
      * An image from a skin package: refused when larger than [MAX_BYTES], when its long side is over
@@ -236,9 +261,12 @@ object SkinImages {
     private fun fit(source: Bitmap, rotation: Int): Bitmap {
         val longSide = max(source.width, source.height)
         val scale = if (longSide > MAX_SIDE) MAX_SIDE.toFloat() / longSide else 1f
+        val mirror = rotation >= MIRROR
+        val degrees = rotation % MIRROR
         val matrix = Matrix().apply {
             if (scale != 1f) postScale(scale, scale)
-            if (rotation != 0) postRotate(rotation.toFloat())
+            if (degrees != 0) postRotate(degrees.toFloat())
+            if (mirror) postScale(-1f, 1f)
         }
         val transformed = if (matrix.isIdentity) source else {
             Bitmap.createBitmap(source, 0, 0, source.width, source.height, matrix, true).also {
@@ -357,8 +385,14 @@ object SkinImages {
 
     /** Round 33: what the match panel proposes from an image */
     class Analysis(val colors: List<Int>, val luminance: Double) {
-        val bright get() = luminance >= 0.5
+        /**
+         * Round 34: mean relative luminance 0.2 (about L* 52, grey #7C) and up counts as a bright
+         * image; 0.5 (grey #BC) left most daylight photos "dark"
+         */
+        val bright get() = luminance >= BRIGHT_LUMINANCE
     }
+
+    const val BRIGHT_LUMINANCE = 0.2
 
     /** the seed color candidates (best first) and the mean relative luminance of an image */
     fun analyze(hash: String): Analysis? {
@@ -394,6 +428,18 @@ object SkinImages {
     }
 
     /** reads an entry of a package, failing with [tooLarge] past [limit] bytes */
+    /** [length] bytes (a provider that sends fewer gives what it sent; more is cut off) */
+    private fun readExactly(input: java.io.InputStream, length: Int): ByteArray {
+        val bytes = ByteArray(length)
+        var offset = 0
+        while (offset < length) {
+            val read = input.read(bytes, offset, length - offset)
+            if (read < 0) break
+            offset += read
+        }
+        return if (offset == length) bytes else bytes.copyOf(offset)
+    }
+
     fun readLimited(input: java.io.InputStream, limit: Int, tooLarge: SkinImportException): ByteArray {
         val buffer = ByteArrayOutputStream()
         val chunk = ByteArray(16 * 1024)

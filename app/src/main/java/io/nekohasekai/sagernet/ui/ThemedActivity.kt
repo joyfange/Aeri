@@ -54,7 +54,7 @@ import io.nekohasekai.sagernet.ui.appearance.AnimatedBackgroundView
 import io.nekohasekai.sagernet.ui.appearance.Appearance
 import io.nekohasekai.sagernet.ui.appearance.HapticTouch
 import io.nekohasekai.sagernet.ui.appearance.SkinImages
-import io.nekohasekai.sagernet.SagerNet
+import io.nekohasekai.sagernet.ui.appearance.ConnectionQuiet
 import android.view.MotionEvent
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.Fragment
@@ -94,6 +94,20 @@ abstract class ThemedActivity : AppCompatActivity {
     override fun attachBaseContext(newBase: Context) {
         // round 16: Re-NekoBox 界面缩放 (display scale / font size / auto scale)
         super.attachBaseContext(Appearance.wrapScale(newBase))
+    }
+
+    /** round 34: the background eases into / out of its quieter look when the connection changes */
+    private val quietListener: (Boolean) -> Unit = { connected -> backgroundView?.setConnected(connected, animate = true) }
+
+    override fun onStart() {
+        super.onStart()
+        ConnectionQuiet.addListener(quietListener)
+        backgroundView?.setConnected(ConnectionQuiet.connected, animate = true)
+    }
+
+    override fun onStop() {
+        ConnectionQuiet.removeListener(quietListener)
+        super.onStop()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -251,8 +265,9 @@ abstract class ThemedActivity : AppCompatActivity {
                 focusY = DataStore.uiBackgroundFocusY,
                 intensity = DataStore.uiBackgroundIntensity,
             )
-            // round 33: quieter while connected; MainActivity follows the service state from here on
-            view.setConnected(SagerNet.started, animate = false)
+            // round 33 / 34: quieter while connected, on every screen (ConnectionQuiet, fed by the
+            // service callbacks); the first frame starts in the current state, without a fade
+            view.setConnected(ConnectionQuiet.connected, animate = false)
             content.addView(
                 view, 0,
                 FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)

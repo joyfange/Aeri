@@ -71,6 +71,8 @@ class SagerConnection(private var listenForDeath: Boolean = false) : ServiceConn
         override fun stateChanged(state: Int, profileName: String?, msg: String?) {
             val s = BaseService.State.entries[state]
             SagerNet.started = s.canStop
+            // round 34: the quieter background on every screen follows the service (no polling)
+            runOnMainDispatcher { io.nekohasekai.sagernet.ui.appearance.ConnectionQuiet.update(s == BaseService.State.Connected) }
             val callback = callback ?: return
             runOnMainDispatcher {
                 callback.stateChanged(s, profileName, msg)

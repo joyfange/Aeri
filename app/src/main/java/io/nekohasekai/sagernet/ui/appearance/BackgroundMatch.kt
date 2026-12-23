@@ -47,7 +47,7 @@ import kotlin.math.roundToInt
  */
 object BackgroundMatch {
 
-    class Choice(
+    data class Choice(
         var seed: Int,
         var style: Appearance.PaletteStyle,
         var night: Int,
@@ -88,18 +88,68 @@ object BackgroundMatch {
     )
 
     /** writes [choice] and the image (the caller recreates the screen once) */
-    fun apply(hash: String, choice: Choice) {
+    fun apply(context: Context, hash: String, choice: Choice) {
         DataStore.uiBackgroundImage = hash
-        DataStore.uiDynamicColor = false
-        DataStore.uiCustomColor = choice.seed or 0xFF000000.toInt()
+        writeSeed(context, choice.seed)
         DataStore.uiPaletteStyle = choice.style.name
-        DataStore.nightTheme = choice.night
         DataStore.uiBackgroundDim = choice.dim.coerceIn(0, Appearance.BACKGROUND_DIM_MAX)
         DataStore.uiBackgroundFocusX = choice.focusX.coerceIn(0, 100)
         DataStore.uiBackgroundFocusY = choice.focusY.coerceIn(0, 100)
         DataStore.uiCardOpacity = CARD_OPACITY
-        io.nekohasekai.sagernet.utils.Theme.currentNightMode = choice.night
+        writeNight(choice.night)
+    }
+
+    /**
+     * Round 34 (调整搭配): only what was changed in the panel is written, so opening it and applying
+     * as it is leaves the look alone (Round 33 turned dynamic colors off, set the cards to 92 %,
+     * fixed an automatic scrim and dropped 省电模式时深色).
+     */
+    fun applyChanges(context: Context, initial: Choice, choice: Choice) {
+        if (choice.seed != initial.seed) writeSeed(context, choice.seed)
+        if (choice.style != initial.style) DataStore.uiPaletteStyle = choice.style.name
+        if (choice.dim != initial.dim) DataStore.uiBackgroundDim = choice.dim.coerceIn(0, Appearance.BACKGROUND_DIM_MAX)
+        if (choice.focusX != initial.focusX) DataStore.uiBackgroundFocusX = choice.focusX.coerceIn(0, 100)
+        if (choice.focusY != initial.focusY) DataStore.uiBackgroundFocusY = choice.focusY.coerceIn(0, 100)
+        if (choice.night != initial.night) writeNight(choice.night)
+    }
+
+    private fun writeNight(night: Int) {
+        DataStore.nightTheme = night
+        io.nekohasekai.sagernet.utils.Theme.currentNightMode = night
         io.nekohasekai.sagernet.utils.Theme.applyNightTheme()
+    }
+
+    /**
+     * the seed color; Round 34: below Android 12 the app has no generated schemes, so the preset
+     * color theme closest to the seed is chosen too (else picking a color did nothing there)
+     */
+    private fun writeSeed(context: Context, seed: Int) {
+        DataStore.uiDynamicColor = false
+        DataStore.uiCustomColor = seed or 0xFF000000.toInt()
+        if (!Appearance.schemeSupported) nearestPreset(context, seed)?.let { DataStore.appTheme = it }
+    }
+
+    /** the preset color theme closest to [seed] in hue, colorfulness and lightness (HCT) */
+    @android.annotation.SuppressLint("RestrictedApi")
+    fun nearestPreset(context: Context, seed: Int): Int? {
+        val target = com.google.android.material.color.utilities.Hct.fromInt(seed)
+        val ids = context.resources.getIntArray(R.array.material_color_ids)
+        var best: Int? = null
+        var bestDistance = Double.MAX_VALUE
+        for (id in ids) {
+            if (id <= 0 || id > io.nekohasekai.sagernet.utils.Theme.BLUE_GREY) continue
+            val preset = Appearance.presetSeed(context, id) ?: continue
+            val hct = com.google.android.material.color.utilities.Hct.fromInt(preset)
+            val hue = Math.abs(target.hue - hct.hue).let { if (it > 180) 360 - it else it } / 180.0
+            val colorful = minOf(target.chroma, hct.chroma) / 40.0
+            val distance = hue * colorful.coerceAtMost(1.0) * 2.0 +
+                Math.abs(target.chroma - hct.chroma) / 100.0 + Math.abs(target.tone - hct.tone) / 200.0
+            if (distance < bestDistance) {
+                bestDistance = distance
+                best = id
+            }
+        }
+        return best
     }
 
     fun show(
@@ -110,7 +160,7 @@ object BackgroundMatch {
         onApply: (Choice) -> Unit,
         onImageOnly: (() -> Unit)?,
         onCancel: () -> Unit,
-    ) {
+    ): androidx.appcompat.app.AlertDialog {
         val choice = initial
         val density = context.resources.displayMetrics.density
         fun dp(value: Int) = (value * density).roundToInt()
@@ -128,13 +178,18 @@ object BackgroundMatch {
             setPadding(0, dp(14), 0, dp(6))
         }
 
+        // round 34: a portrait preview (the screen's own shape), so the focus point reads right
         val previewView = SkinPreviewView(context)
-        content.addView(FrameLayout(context).apply { addView(previewView) },
-            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(190)))
+        content.addView(FrameLayout(context).apply {
+            addView(previewView, FrameLayout.LayoutParams(dp(124), dp(232), Gravity.CENTER))
+        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(232)))
         fun refresh() = previewView.bind(preview(hash, choice))
 
         // colors from the image
-        val colors = analysis?.colors?.take(3).orEmpty().ifEmpty { listOf(choice.seed) }
+        // round 34: the color in use is offered too, so the current choice is always marked
+        val fromImage = analysis?.colors?.take(3).orEmpty()
+        val colors = if (choice.seed in fromImage || fromImage.isEmpty()) fromImage.ifEmpty { listOf(choice.seed) }
+        else listOf(choice.seed) + fromImage
         content.addView(label(context.getString(R.string.skin_match_colors)))
         val swatches = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
         fun drawSwatches() {
@@ -171,11 +226,14 @@ object BackgroundMatch {
 
         // light / dark
         content.addView(label(context.getString(R.string.skin_match_night)))
-        content.addView(radios(context, listOf(
+        val nights = arrayListOf(
             context.getString(R.string.skin_match_night_follow) to 0,
             context.getString(R.string.skin_match_night_light) to 2,
             context.getString(R.string.skin_match_night_dark) to 1,
-        ), choice.night) {
+        )
+        // round 34: 省电模式时深色 (3) is offered when it is the current setting, so it stays marked
+        if (choice.night == 3) nights.add(context.getString(R.string.skin_match_night_battery) to 3)
+        content.addView(radios(context, nights, choice.night) {
             choice.night = it
             refresh()
         })
@@ -206,17 +264,20 @@ object BackgroundMatch {
             rowCount = 3
         }
         val cells = ArrayList<View>()
+        val positions = context.resources.getStringArray(R.array.skin_match_focus_positions)
         fun paintCells() {
             cells.forEachIndexed { index, cell ->
                 val selected = FOCUS_STEPS[index % 3] == choice.focusX && FOCUS_STEPS[index / 3] == choice.focusY
-                cell.background = GradientDrawable().apply {
+                // round 34: 48dp cells, the mark drawn 8dp inside; named for TalkBack
+                cell.background = android.graphics.drawable.InsetDrawable(GradientDrawable().apply {
                     cornerRadius = dp(6).toFloat()
                     if (selected) setColor(primary) else {
                         setColor(0)
                         setStroke(dp(1), onSurfaceVariant)
                     }
-                }
-                cell.contentDescription = context.getString(R.string.skin_match_focus)
+                }, dp(8))
+                cell.isSelected = selected
+                cell.contentDescription = context.getString(R.string.skin_match_focus) + " " + positions.getOrElse(index) { "" }
             }
         }
         for (index in 0 until 9) {
@@ -233,13 +294,18 @@ object BackgroundMatch {
             }
             cells.add(cell)
             grid.addView(cell, GridLayout.LayoutParams().apply {
-                width = dp(36)
-                height = dp(26)
-                setMargins(dp(3), dp(3), dp(3), dp(3))
+                width = dp(48)
+                height = dp(48)
             })
         }
         paintCells()
         content.addView(grid)
+        if (!Appearance.schemeSupported) content.addView(TextView(context).apply {
+            setText(R.string.skin_match_hint_preset)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+            setTextColor(onSurfaceVariant)
+            setPadding(0, dp(12), 0, 0)
+        })
         content.addView(TextView(context).apply {
             setText(R.string.skin_match_hint)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
@@ -264,7 +330,7 @@ object BackgroundMatch {
             }
         }
         builder.setOnDismissListener { if (!decided) onCancel() }
-        builder.show()
+        return builder.show()
     }
 
     private fun <T> radios(context: Context, options: List<Pair<String, T>>, selected: T, onSelect: (T) -> Unit): View {

@@ -63,6 +63,8 @@ class AppearanceSettingsFragment : PreferenceFragmentCompat() {
 
     companion object {
         private const val ARG_PAGE = "page"
+        private const val STATE_MATCH_HASH = "match_hash"
+        private const val STATE_MATCH_IMAGE_ONLY = "match_image_only"
 
         fun newInstance(page: String) = AppearanceSettingsFragment().apply {
             arguments = bundleOf(ARG_PAGE to page)
@@ -81,6 +83,7 @@ class AppearanceSettingsFragment : PreferenceFragmentCompat() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         applySegmentedStyle() // round 14: Re-NekoBox grouped rows
+        reopenMatch()
 
         listView.layoutManager = FixedLinearLayoutManager(listView)
         listView.setPadding(0, 0, 0, dp2px(64))
@@ -142,20 +145,62 @@ class AppearanceSettingsFragment : PreferenceFragmentCompat() {
         Toast.makeText(context, R.string.ui_reading_image, Toast.LENGTH_SHORT).show()
         runOnDefaultDispatcher {
             val result = runCatching { SkinImages.importPicked(app, uri) }
-            // round 33: what goes with the image, worked out before the panel opens
+            // round 33: what goes with the image, worked out before the panel opens; round 34: a
+            // failure here (out of memory) leaves the panel without proposals instead of crashing
             val analysis = result.getOrNull()?.let { hash ->
-                SkinImages.thumbnail(hash)
-                SkinImages.analyze(hash)
+                runCatching {
+                    SkinImages.thumbnail(hash)
+                    SkinImages.analyze(hash)
+                }.getOrNull()
             }
             onMainDispatcher {
                 result.onSuccess { hash ->
                     if (isAdded) showMatch(hash, analysis, imageOnly = true) else SkinImages.collectGarbage(SkinManager.listUserSkins())
                 }.onFailure { e ->
                     Logs.w(e)
-                    val message = (e as? SkinImportException)?.message(app) ?: app.getString(R.string.ui_failed_read_image)
+                    val message = (e as? SkinImportException)?.message(app)
+                        ?: if (e is OutOfMemoryError) app.getString(R.string.skin_image_error_too_big)
+                        else app.getString(R.string.ui_failed_read_image)
                     Toast.makeText(app, message, Toast.LENGTH_LONG).show()
                 }
             }
+        }
+    }
+
+    // round 34: the match panel survives a rotation (the picked image is kept, the panel reopens)
+    private var matchDialog: androidx.appcompat.app.AlertDialog? = null
+    private var pendingMatchHash: String? = null
+    private var pendingMatchImageOnly = false
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        pendingMatchHash = savedInstanceState?.getString(STATE_MATCH_HASH)?.takeIf { SkinImages.isHash(it) }
+        pendingMatchImageOnly = savedInstanceState?.getBoolean(STATE_MATCH_IMAGE_ONLY) ?: false
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        pendingMatchHash?.let {
+            outState.putString(STATE_MATCH_HASH, it)
+            outState.putBoolean(STATE_MATCH_IMAGE_ONLY, pendingMatchImageOnly)
+        }
+    }
+
+    override fun onDestroyView() {
+        // a rotation: the dialog goes, the picked image and the pending panel stay (onCancel checks
+        // isChangingConfigurations, the dismiss callback comes later)
+        matchDialog?.let { if (it.isShowing) it.dismiss() }
+        matchDialog = null
+        super.onDestroyView()
+    }
+
+    private fun reopenMatch() {
+        val hash = pendingMatchHash ?: return
+        if (matchDialog != null || !SkinImages.exists(hash)) return
+        val imageOnly = pendingMatchImageOnly
+        runOnDefaultDispatcher {
+            val analysis = runCatching { SkinImages.analyze(hash) }.getOrNull()
+            onMainDispatcher { if (isAdded && view != null && matchDialog == null) showMatch(hash, analysis, imageOnly) }
         }
     }
 
@@ -173,22 +218,37 @@ class AppearanceSettingsFragment : PreferenceFragmentCompat() {
             focusX = DataStore.uiBackgroundFocusX,
             focusY = DataStore.uiBackgroundFocusY,
         )
-        BackgroundMatch.show(
+        val baseline = initial.copy()
+        pendingMatchHash = hash
+        pendingMatchImageOnly = imageOnly
+        matchDialog = BackgroundMatch.show(
             context, hash, analysis, initial,
             onApply = { choice ->
-                BackgroundMatch.apply(hash, choice)
+                pendingMatchHash = null
+                matchDialog = null
+                // round 34: a new image takes the whole proposal; 调整搭配 writes only what changed
+                if (imageOnly) BackgroundMatch.apply(context, hash, choice)
+                else BackgroundMatch.applyChanges(context, baseline, choice)
                 SkinImages.collectGarbage(SkinManager.listUserSkins())
                 Toast.makeText(context, R.string.skin_match_applied, Toast.LENGTH_LONG).show()
                 if (isAdded) recreateActivity()
             },
             onImageOnly = if (!imageOnly) null else {
                 {
+                    pendingMatchHash = null
+                    matchDialog = null
                     DataStore.uiBackgroundImage = hash
                     SkinImages.collectGarbage(SkinManager.listUserSkins())
                     if (isAdded) recreateActivity()
                 }
             },
-            onCancel = { SkinImages.collectGarbage(SkinManager.listUserSkins()) },
+            onCancel = {
+                if (activity?.isChangingConfigurations != true && !isDetached && isAdded) {
+                    pendingMatchHash = null
+                    matchDialog = null
+                    SkinImages.collectGarbage(SkinManager.listUserSkins())
+                }
+            },
         )
     }
 

@@ -121,7 +121,8 @@ class AnimatedBackgroundView(
     /** round 33: the scrim over the image, its alpha changing with [quiet] (Round 33 task 4) */
     private val dimPaint = Paint().apply { color = surfaceColor }
 
-    private val renderer: BackgroundRenderer? = if (image != null) null else
+    // round 34: strength 0 draws nothing and runs no frames (saves battery)
+    private val renderer: BackgroundRenderer? = if (image != null || intensity <= 0) null else
         Backgrounds.create(type, BackgroundPalette.of(context), resources.displayMetrics.density)
     private val imagePaint = Paint(Paint.FILTER_BITMAP_FLAG)
     private var time = 0f
