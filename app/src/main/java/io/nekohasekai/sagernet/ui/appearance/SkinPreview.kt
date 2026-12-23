@@ -56,6 +56,9 @@ class SkinPreviewColors(
     val onSurfaceVariant: Int,
     val latency: IntArray,
     val dark: Boolean,
+    /** round 34: the selected card */
+    val primaryContainer: Int = primary,
+    val onPrimaryContainer: Int = onSurface,
 ) {
     companion object {
 
@@ -178,6 +181,10 @@ class SkinPreviewColors(
                     com.google.android.material.R.attr.colorOnSurfaceVariant, if (dark) Color.LTGRAY else Color.DKGRAY),
                 latency = latency,
                 dark = dark,
+                primaryContainer = pick(com.google.android.material.R.color.material_personalized_color_primary_container,
+                    com.google.android.material.R.attr.colorPrimaryContainer, primary),
+                onPrimaryContainer = pick(com.google.android.material.R.color.material_personalized_color_on_primary_container,
+                    com.google.android.material.R.attr.colorOnPrimaryContainer, if (dark) Color.WHITE else Color.BLACK),
             ).also { cache.put(key, it) }
         }
     }
@@ -264,63 +271,107 @@ class SkinPreviewView @JvmOverloads constructor(
             (skin.cardOpacity.coerceIn(Appearance.CARD_OPACITY_MIN, Appearance.CARD_OPACITY_MAX) * 255 + 50) / 100
         } else 255
 
+        // round 34: the same material and card layout as the app: glass surfaces (card alpha, a
+        // highlight outline), 24dp-like corners, the region badge, the selected bar, the dock
         val unit = min(w / 160f, h / 200f).coerceAtLeast(0.1f)
-        val pad = 10f * unit
+        val pad = 9f * unit
+        val highlight = if (colors.dark) Color.argb(0x2E, 0xFF, 0xFF, 0xFF) else Color.argb(0x66, 0xFF, 0xFF, 0xFF)
+        fun glass(color: Int) = ColorUtils.setAlphaComponent(color, Color.alpha(color) * cardAlpha / 255)
+        fun surfaceRect(r: Float, fill: Int) {
+            paint.style = Paint.Style.FILL
+            paint.color = fill
+            canvas.drawRoundRect(rect, r, r, paint)
+            paint.style = Paint.Style.STROKE
+            paint.strokeWidth = 0.6f * unit
+            paint.color = highlight
+            canvas.drawRoundRect(rect, r, r, paint)
+            paint.style = Paint.Style.FILL
+        }
 
-        // connect button
-        val buttonRadius = 18f * unit
-        val cx = w / 2f
-        val cy = pad + buttonRadius + 4f * unit
-        paint.style = Paint.Style.FILL
-        paint.color = colors.primary
-        canvas.drawCircle(cx, cy, buttonRadius, paint)
-        paint.style = Paint.Style.STROKE
-        paint.strokeWidth = 2.2f * unit
-        paint.strokeCap = Paint.Cap.ROUND
-        paint.color = colors.onPrimary
-        val glyph = buttonRadius * 0.45f
-        rect.set(cx - glyph, cy - glyph, cx + glyph, cy + glyph)
-        canvas.drawArc(rect, -60f, 300f, false, paint)
-        canvas.drawLine(cx, cy - glyph * 1.15f, cx, cy - glyph * 0.15f, paint)
-        paint.style = Paint.Style.FILL
+        // top bar capsule with the title
+        val barHeight = 18f * unit
+        rect.set(pad, pad, w - pad, pad + barHeight)
+        surfaceRect(barHeight / 2f, glass(colors.container))
+        paint.color = ColorUtils.setAlphaComponent(colors.onSurface, 200)
+        rect.set(pad + 12f * unit, pad + barHeight / 2f - 2.5f * unit, pad + 50f * unit, pad + barHeight / 2f + 2.5f * unit)
+        canvas.drawRoundRect(rect, 2.5f * unit, 2.5f * unit, paint)
 
-        // three nodes, each with a latency badge of one tier
-        val rowHeight = 24f * unit
-        val gap = 6f * unit
-        var top = cy + buttonRadius + 10f * unit
+        // three node cards, the first one selected
+        val dockHeight = 26f * unit
+        val rowHeight = 26f * unit
+        val gap = 5f * unit
+        var top = pad + barHeight + 8f * unit
         for (i in 0 until 3) {
-            if (top + rowHeight > h - 22f * unit) break
+            if (top + rowHeight > h - pad - dockHeight - 6f * unit) break
+            val selected = i == 0
             rect.set(pad, top, w - pad, top + rowHeight)
-            paint.color = ColorUtils.setAlphaComponent(colors.container, Color.alpha(colors.container) * cardAlpha / 255)
-            canvas.drawRoundRect(rect, 8f * unit, 8f * unit, paint)
-            val textHeight = 5f * unit
-            val nameLeft = pad + 8f * unit
-            val badgeWidth = BADGE_WIDTHS[i] * unit
-            val nameRight = nameLeft + (w - 2 * pad - badgeWidth - 24f * unit) * NAME_WIDTHS[i]
-            rect.set(nameLeft, top + rowHeight / 2f - textHeight / 2f, nameRight, top + rowHeight / 2f + textHeight / 2f)
-            paint.color = ColorUtils.setAlphaComponent(colors.onSurface, 210)
+            surfaceRect(rowHeight / 3f, glass(if (selected) colors.primaryContainer else colors.container))
+            if (selected) {
+                paint.color = colors.primary
+                rect.set(pad + 1.5f * unit, top + 7f * unit, pad + 3f * unit, top + rowHeight - 7f * unit)
+                canvas.drawRoundRect(rect, unit, unit, paint)
+            }
+            val cy = top + rowHeight / 2f
+            // region badge
+            val badgeRadius = 7f * unit
+            val bx = pad + 6f * unit + badgeRadius
+            paint.color = ColorUtils.setAlphaComponent(colors.primary, 0x1F)
+            canvas.drawCircle(bx, cy, badgeRadius, paint)
+            paint.color = colors.primary
+            canvas.drawCircle(bx, cy, 2.2f * unit, paint)
+            // name and protocol
+            val textHeight = 4.5f * unit
+            val nameLeft = bx + badgeRadius + 5f * unit
+            val pillWidth = BADGE_WIDTHS[i] * unit
+            val nameRight = nameLeft + (w - pad - 8f * unit - pillWidth - nameLeft) * NAME_WIDTHS[i]
+            rect.set(nameLeft, cy - 5.5f * unit, nameRight, cy - 5.5f * unit + textHeight)
+            paint.color = ColorUtils.setAlphaComponent(if (selected) colors.onPrimaryContainer else colors.onSurface, 215)
             canvas.drawRoundRect(rect, textHeight / 2f, textHeight / 2f, paint)
-            val badgeRight = w - pad - 8f * unit
-            val badgeHeight = 12f * unit
-            rect.set(badgeRight - badgeWidth, top + rowHeight / 2f - badgeHeight / 2f, badgeRight, top + rowHeight / 2f + badgeHeight / 2f)
-            paint.color = ColorUtils.setAlphaComponent(colors.latency[i], 60)
-            canvas.drawRoundRect(rect, badgeHeight / 2f, badgeHeight / 2f, paint)
+            rect.set(nameLeft, cy + 2f * unit, nameLeft + 16f * unit, cy + 2f * unit + 3.5f * unit)
+            paint.color = ColorUtils.setAlphaComponent(colors.onSurfaceVariant, 150)
+            canvas.drawRoundRect(rect, 1.75f * unit, 1.75f * unit, paint)
+            // latency pill
+            val pillRight = w - pad - 6f * unit
+            val pillHeight = 9f * unit
+            rect.set(pillRight - pillWidth, cy + 0.5f * unit, pillRight, cy + 0.5f * unit + pillHeight)
+            paint.color = ColorUtils.setAlphaComponent(colors.latency[i], 0x24)
+            canvas.drawRoundRect(rect, pillHeight / 2f, pillHeight / 2f, paint)
             paint.color = colors.latency[i]
-            canvas.drawCircle(rect.left + 6f * unit, rect.centerY(), 3f * unit, paint)
-            rect.set(rect.left + 11f * unit, rect.centerY() - 2f * unit, rect.right - 5f * unit, rect.centerY() + 2f * unit)
-            canvas.drawRoundRect(rect, 2f * unit, 2f * unit, paint)
+            canvas.drawCircle(rect.left + 4.5f * unit, rect.centerY(), 1.8f * unit, paint)
+            rect.set(rect.left + 8f * unit, rect.centerY() - 1.5f * unit, rect.right - 4f * unit, rect.centerY() + 1.5f * unit)
+            canvas.drawRoundRect(rect, 1.5f * unit, 1.5f * unit, paint)
             top += rowHeight + gap
         }
 
-        // traffic numbers at the bottom
-        val bottom = h - pad
-        val lineHeight = 5f * unit
+        // the dock: glass capsule, connected button at the start, state and speed, two icon buttons
+        val dockTop = h - pad - dockHeight
+        rect.set(pad, dockTop, w - pad, h - pad)
+        surfaceRect(dockHeight / 2f, glass(colors.container))
+        val buttonRadius = 9.5f * unit
+        val bcx = pad + 3.5f * unit + buttonRadius
+        val bcy = dockTop + dockHeight / 2f
+        paint.color = colors.primary
+        canvas.drawCircle(bcx, bcy, buttonRadius, paint)
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = 1.6f * unit
+        paint.strokeCap = Paint.Cap.ROUND
+        paint.color = colors.onPrimary
+        val glyph = buttonRadius * 0.45f
+        rect.set(bcx - glyph, bcy - glyph, bcx + glyph, bcy + glyph)
+        canvas.drawArc(rect, -60f, 300f, false, paint)
+        canvas.drawLine(bcx, bcy - glyph * 1.15f, bcx, bcy - glyph * 0.15f, paint)
+        paint.style = Paint.Style.FILL
+        val textLeft = bcx + buttonRadius + 5f * unit
+        paint.color = ColorUtils.setAlphaComponent(colors.onSurface, 210)
+        rect.set(textLeft, bcy - 5f * unit, textLeft + 28f * unit, bcy - 1f * unit)
+        canvas.drawRoundRect(rect, 2f * unit, 2f * unit, paint)
         paint.color = colors.secondary
-        rect.set(pad, bottom - lineHeight, pad + (w - 2 * pad) * 0.3f, bottom)
-        canvas.drawRoundRect(rect, lineHeight / 2f, lineHeight / 2f, paint)
-        paint.color = colors.tertiary
-        rect.set(w - pad - (w - 2 * pad) * 0.3f, bottom - lineHeight, w - pad, bottom)
-        canvas.drawRoundRect(rect, lineHeight / 2f, lineHeight / 2f, paint)
+        rect.set(textLeft, bcy + 2f * unit, textLeft + 20f * unit, bcy + 5f * unit)
+        canvas.drawRoundRect(rect, 1.5f * unit, 1.5f * unit, paint)
+        paint.color = ColorUtils.setAlphaComponent(colors.onSurfaceVariant, 0x24)
+        val iconRadius = 6f * unit
+        canvas.drawCircle(w - pad - 5f * unit - iconRadius, bcy, iconRadius, paint)
+        canvas.drawCircle(w - pad - 8f * unit - iconRadius * 3f, bcy, iconRadius, paint)
         canvas.restore()
     }
 
@@ -382,7 +433,7 @@ class SkinPreviewView @JvmOverloads constructor(
         private const val STILL_FRAME_STEPS = 90
         private const val STILL_FRAME_TIME = 6_000f
         private const val FRAME_MAX_SIDE = 360f
-        private val BADGE_WIDTHS = floatArrayOf(26f, 30f, 34f)
+        private val BADGE_WIDTHS = floatArrayOf(22f, 26f, 30f)
         private val NAME_WIDTHS = floatArrayOf(1f, 0.76f, 0.9f)
     }
 }
