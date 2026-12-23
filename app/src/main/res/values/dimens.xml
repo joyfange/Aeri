@@ -31,4 +31,7 @@
     <dimen name="connect_button_size">76dp</dimen>
     <dimen name="connect_button_ring_size">88dp</dimen>
     <dimen name="connect_button_area">96dp</dimen>
+    <!-- round 36: smaller switches everywhere, a 48 x 28dp track (Material's is 52 x 32dp) -->
+    <dimen name="mtrl_switch_track_width" tools:override="true">48dp</dimen>
+    <dimen name="mtrl_switch_track_height" tools:override="true">28dp</dimen>
 </resources>

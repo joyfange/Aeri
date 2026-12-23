@@ -29,6 +29,7 @@ import androidx.appcompat.widget.Toolbar
 import androidx.core.net.toUri
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import androidx.recyclerview.widget.ItemTouchHelper
 import io.nekohasekai.sagernet.widget.HapticItemTouchCallback
@@ -551,7 +552,18 @@ class RouteFragment : ToolbarFragment(R.layout.layout_route), Toolbar.OnMenuItem
         }
 
         inner class DocumentHolder(binding: LayoutEmptyRouteBinding) : RecyclerView.ViewHolder(binding.root) {
+            private val close = binding.routeHintClose
+
             fun bind() {
+                // round 36: closed once, the hint stays hidden
+                itemView.isVisible = !DataStore.routeHintClosed
+                itemView.layoutParams = itemView.layoutParams?.apply {
+                    height = if (DataStore.routeHintClosed) 0 else ViewGroup.LayoutParams.WRAP_CONTENT
+                }
+                close.setOnClickListener {
+                    DataStore.routeHintClosed = true
+                    bind()
+                }
                 itemView.setOnClickListener {
                     startActivity(Intent(
                         Intent.ACTION_VIEW,

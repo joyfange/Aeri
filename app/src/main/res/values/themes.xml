@@ -2082,9 +2082,10 @@
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">28dp</item>
     </style>
+    <!-- round 36: dialogs 24dp (was 36dp) -->
     <style name="ShapeAppearance.SagerNet.Corner.ExtraLarge" parent="">
         <item name="cornerFamily">rounded</item>
-        <item name="cornerSize">36dp</item>
+        <item name="cornerSize">24dp</item>
     </style>
 
     <style name="ThemeOverlay.SagerNet.TopBar" parent="ThemeOverlay.Material3.Toolbar.Surface">

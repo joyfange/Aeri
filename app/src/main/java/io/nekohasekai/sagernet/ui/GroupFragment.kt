@@ -553,6 +553,14 @@ class GroupFragment : ToolbarFragment(R.layout.layout_group),
             updateButton.setOnClickListener {
                 GroupUpdater.startUpdate(group, true)
             }
+            // round 36: 更新 as a primary text pill on primary 12 %, apart from the card; the traffic
+            // bar's track in surfaceContainerHighest
+            val primary = itemView.context.getColorAttr(androidx.appcompat.R.attr.colorPrimary)
+            updateButton.setTextColor(primary)
+            updateButton.backgroundTintList = android.content.res.ColorStateList.valueOf(Glass.tint(primary, 12))
+            updateButton.strokeWidth = 0
+            subscriptionUpdateProgress.trackColor =
+                itemView.context.getColorAttr(com.google.android.material.R.attr.colorSurfaceContainerHighest)
 
             optionsButton.setOnClickListener { showOptions(it) }
             optionsButton.isGone = true
