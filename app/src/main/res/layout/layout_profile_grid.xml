@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Round 40: a node card of the grid, 88dp, three lines with room to breathe: the name (with its
+<!-- Round 41: no scrollbars on the card texts (the latency, its row too short for 15sp, scrolled inside its TextView on every update and drew a grey vertical scrollbar); the latency row 20dp, the name 34dp. Round 40: a node card of the grid, 88dp, three lines with room to breathe: the name (with its
      flag, up to two lines, 15sp shrinking to 12sp) in 36dp; protocol · port at the start and the
      latency (15sp semibold + small ms, tier color, a spinner while testing) at the end of a 18dp line;
      upload and download apart on the 16dp line under it. No signal bars, no 使用中 tag: the card in
@@ -39,13 +39,15 @@
             <LinearLayout
                 android:id="@+id/container"
                 android:layout_width="match_parent"
-                android:layout_height="36dp"
+                android:layout_height="34dp"
                 android:orientation="vertical">
 
                 <TextView
                     android:id="@+id/profile_name"
+                    android:scrollbars="none"
+                    android:verticalScrollBarEnabled="false"
                     android:layout_width="match_parent"
-                    android:layout_height="36dp"
+                    android:layout_height="34dp"
                     android:breakStrategy="balanced"
                     android:ellipsize="end"
                     android:fontFamily="sans-serif-medium"
@@ -66,12 +68,14 @@
             <LinearLayout
                 android:id="@+id/latency_block"
                 android:layout_width="match_parent"
-                android:layout_height="18dp"
+                android:layout_height="20dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
                 <TextView
                     android:id="@+id/profile_type"
+                    android:scrollbars="none"
+                    android:verticalScrollBarEnabled="false"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
@@ -85,6 +89,8 @@
 
                 <TextView
                     android:id="@+id/profile_status"
+                    android:scrollbars="none"
+                    android:verticalScrollBarEnabled="false"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="6dp"
@@ -109,6 +115,8 @@
 
             <TextView
                 android:id="@+id/traffic_text"
+                    android:scrollbars="none"
+                    android:verticalScrollBarEnabled="false"
                 android:layout_width="match_parent"
                 android:layout_height="16dp"
                 android:ellipsize="end"
