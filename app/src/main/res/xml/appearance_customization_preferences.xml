@@ -4,6 +4,16 @@
      toolbar title. -->
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
+    <!-- round 44: 夜间模式 moved here from the settings -->
+    <io.nekohasekai.sagernet.widget.SimpleMenuPreference
+        app:defaultValue="0"
+        app:entries="@array/night_mode"
+        app:entryValues="@array/int_array_4"
+        app:icon="@drawable/ic_round_brightness_medium"
+        app:key="nightTheme"
+        app:singleLineTitle="false"
+        app:title="@string/night_mode"
+        app:useSimpleSummaryProvider="true" />
     <io.nekohasekai.sagernet.widget.ColorPickerPreference
         app:icon="@drawable/ic_round_palette"
         app:key="appTheme"

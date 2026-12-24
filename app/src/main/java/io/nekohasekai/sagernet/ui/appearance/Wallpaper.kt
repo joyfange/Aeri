@@ -24,10 +24,12 @@ import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.ktx.Logs
 import io.nekohasekai.sagernet.ktx.getColorAttr
 import org.json.JSONObject
+import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
 import kotlin.math.roundToInt
+import kotlin.math.sqrt
 
 /**
  * Round 42: 个性背景, the wallpaper of the app, after Bettbox's wallpaper settings
@@ -43,11 +45,12 @@ import kotlin.math.roundToInt
 object Wallpaper {
 
     enum class Effect(@StringRes val labelRes: Int) {
+        // Bettbox's order
+        TOP(R.string.wallpaper_effect_top),
         CLEAR(R.string.wallpaper_effect_clear),
         MUTED(R.string.wallpaper_effect_muted),
         BLUR(R.string.wallpaper_effect_blur),
         FADE(R.string.wallpaper_effect_fade),
-        TOP(R.string.wallpaper_effect_top),
         ORIGINAL(R.string.wallpaper_effect_original),
         ;
 
@@ -99,13 +102,15 @@ object Wallpaper {
     }
 
     const val MAX_IMAGES = 12
-    const val FADE_MAX = 95
+    // round 44: every slider from 0 to 100 % (blur 0 to 30), as Bettbox's
+    const val FADE_MAX = 100
     const val BLUR_MAX = 30
     const val TITLE_MAX = 100
-    const val CARD_MIN = 30
-    const val NAV_MIN = 50
     const val VEIL_AUTO = 60
-    const val VEIL_MAX = 90
+    const val VEIL_MAX = 100
+
+    /** with 自适应底色 on, the cards and the bottom navigation are never under this (Bettbox's minWallpaperOpacity) */
+    const val LEGIBLE_MIN = 50
 
     /** how far below its automatic value 自适应底色 lets a value go at most (Bettbox's floor slack) */
     private const val FLOOR_SLACK = 20
@@ -126,10 +131,10 @@ object Wallpaper {
     fun fade(dark: Boolean) = DataStore.uiWallpaperFade.takeIf { it >= 0 }?.coerceIn(0, FADE_MAX) ?: fadeAuto(dark)
     fun blur() = DataStore.uiWallpaperBlur.takeIf { it >= 0 }?.coerceIn(0, BLUR_MAX) ?: blurAuto()
     fun title(dark: Boolean) = DataStore.uiWallpaperTitle.takeIf { it >= 0 }?.coerceIn(0, TITLE_MAX) ?: titleAuto(dark)
-    fun card(dark: Boolean) = DataStore.uiWallpaperCard.takeIf { it >= 0 }?.coerceIn(CARD_MIN, 100) ?: cardAuto(dark)
+    fun card(dark: Boolean) = DataStore.uiWallpaperCard.takeIf { it >= 0 }?.coerceIn(0, 100) ?: cardAuto(dark)
 
     /** the bottom navigation and connect bar opacity, null = 跟随卡片 */
-    fun nav(): Int? = DataStore.uiWallpaperNav.takeIf { it >= 0 }?.coerceIn(NAV_MIN, 100)
+    fun nav(): Int? = DataStore.uiWallpaperNav.takeIf { it >= 0 }?.coerceIn(0, 100)
     fun veil() = DataStore.uiWallpaperVeil.takeIf { it >= 0 }?.coerceIn(0, VEIL_MAX) ?: VEIL_AUTO
 
     /** an effect picked: its own values again (the sliders back on 自动) */
@@ -212,6 +217,7 @@ object Wallpaper {
         val title: Int,
         val card: Int,
         val nav: Int,
+        val veil: Int,
         val focusX: Int,
         val focusY: Int,
     ) {
@@ -222,6 +228,7 @@ object Wallpaper {
             put("title", title)
             put("card", card)
             put("nav", nav)
+            put("veil", veil)
             put("focusX", focusX)
             put("focusY", focusY)
         }
@@ -234,6 +241,7 @@ object Wallpaper {
                 json.optInt("title", -1),
                 json.optInt("card", -1),
                 json.optInt("nav", -1),
+                json.optInt("veil", -1),
                 json.optInt("focusX", 50),
                 json.optInt("focusY", 50),
             )
@@ -247,6 +255,7 @@ object Wallpaper {
         DataStore.uiWallpaperTitle,
         DataStore.uiWallpaperCard,
         DataStore.uiWallpaperNav,
+        DataStore.uiWallpaperVeil,
         DataStore.uiBackgroundFocusX,
         DataStore.uiBackgroundFocusY,
     )
@@ -258,6 +267,7 @@ object Wallpaper {
         DataStore.uiWallpaperTitle = look.title
         DataStore.uiWallpaperCard = look.card
         DataStore.uiWallpaperNav = look.nav
+        DataStore.uiWallpaperVeil = look.veil
         DataStore.uiBackgroundFocusX = look.focusX.coerceIn(0, 100)
         DataStore.uiBackgroundFocusY = look.focusY.coerceIn(0, 100)
     }
@@ -312,45 +322,118 @@ object Wallpaper {
         val hash = image() ?: return null
         val source = SkinImages.backgroundBitmap(hash) ?: return null
         val effect = effect
-        val blur = blur()
-        val bitmap = processedBitmap(hash, source, blur, effect.saturation)
-        val page = context.getColorAttr(android.R.attr.colorBackground) or 0xFF000000.toInt()
-        val fade = fade(dark)
-        var veil = veil()
-        var title = title(dark)
-        var cardOpacity = card(dark)
-        val floors = minimums(context, dark)
-        if (floors != null) {
-            veil = max(veil, floors.veil)
-            title = max(title, floors.title)
-            cardOpacity = max(cardOpacity, floors.card)
-        }
-        val (positions, alphas) = stops(effect, fade / 100f, title / 100f)
-        val cardAlpha = (cardOpacity.coerceIn(0, 100) * 255 + 50) / 100
-        val chromeAlpha = nav()?.let { (max(it, floors?.card ?: 0) * 255 + 50) / 100 } ?: max(cardAlpha, 235)
+        val bitmap = processedBitmap(hash, source, blur(), effect.saturation)
+        val look = resolve(context, dark) ?: return null
+        val (positions, alphas) = stops(effect, look.fade / 100f, look.title / 100f)
         return Frame(
-            bitmap, DataStore.uiBackgroundFocusX, DataStore.uiBackgroundFocusY, page,
-            positions, alphas, cardAlpha, chromeAlpha, (veil * 255 + 50) / 100,
+            bitmap, DataStore.uiBackgroundFocusX, DataStore.uiBackgroundFocusY, look.page,
+            positions, alphas, percentAlpha(look.card), percentAlpha(look.nav), percentAlpha(look.veil),
         )
     }
 
+    private fun percentAlpha(percent: Int) = (percent.coerceIn(0, 100) * 255 + 50) / 100
+
     /**
-     * Round 43: with 自适应底色 on, the least top mask, card opacity and page mask the image allows
-     * (percent; the sliders stop there, as Bettbox's), null when it is off or cannot be worked out
+     * Round 44: the values the screen uses, worked out as Bettbox's layoutWallpaper: each automatic
+     * value is the effect's, raised to what 自适应底色 needs; a value set by hand is kept, but never
+     * under the least the image allows ([Floors], which the sliders stop at). With 自适应底色 on, the
+     * cards and the bottom navigation are never under 50 %. Percent.
      */
-    fun minimums(context: Context, dark: Boolean): Floors? {
-        if (!DataStore.uiWallpaperLegible) return null
+    class Resolved(
+        val page: Int,
+        val fade: Int,
+        val title: Int,
+        val titleAuto: Int,
+        val card: Int,
+        val cardAuto: Int,
+        val nav: Int,
+        val veil: Int,
+        val veilAuto: Int,
+        val floors: Floors,
+    )
+
+    class Floors(val title: Int, val card: Int, val veil: Int)
+
+    private var resolvedKey: String? = null
+    private var resolvedValue: Resolved? = null
+
+    fun resolve(context: Context, dark: Boolean): Resolved? {
         val hash = image() ?: return null
+        val effect = effect
         val page = context.getColorAttr(android.R.attr.colorBackground) or 0xFF000000.toInt()
         val card = context.getColorAttr(com.google.android.material.R.attr.colorSurfaceContainer) or 0xFF000000.toInt()
-        val text = context.getColorAttr(com.google.android.material.R.attr.colorOnSurface) or 0xFF000000.toInt()
-        val floors = floors(hash, effect, page, card, text, fade(dark)) ?: return null
-        return Floors(
-            limit(floors.title, titleAuto(dark)),
-            limit(floors.card, cardAuto(dark)),
-            limit(floors.veil, VEIL_AUTO),
+        val text = context.getColorAttr(com.google.android.material.R.attr.colorOnSurfaceVariant) or 0xFF000000.toInt()
+        val metrics = context.resources.displayMetrics
+        val ratio = metrics.widthPixels.toFloat() / max(1, metrics.heightPixels)
+        val legible = DataStore.uiWallpaperLegible
+        val key = listOf(
+            hash, effect, page, card, text, ratio, legible, DataStore.uiBackgroundFocusX, DataStore.uiBackgroundFocusY,
+            DataStore.uiWallpaperFade, DataStore.uiWallpaperTitle, DataStore.uiWallpaperCard, DataStore.uiWallpaperNav,
+            DataStore.uiWallpaperVeil, dark,
+        ).joinToString("|")
+        if (key == resolvedKey) resolvedValue?.let { return it }
+
+        val fade = fade(dark)
+        val sample = if (legible) sample(hash, effect, ratio) else null
+        fun rows(from: Int, to: Int, positions: FloatArray?, alphas: FloatArray?): List<Int> {
+            sample ?: return emptyList()
+            val out = ArrayList<Int>((to - from) * sample.columns)
+            for (row in from until to) {
+                val alpha = if (positions == null || alphas == null) 0f else overlayAlpha(positions, alphas, (row + 0.5f) / sample.rows)
+                for (column in 0 until sample.columns) out.add(mix(sample.at(row, column), page, alpha))
+            }
+            return out
+        }
+        val headRows = sample?.let { min(it.rows, ceil(it.rows * HEAD).toInt()) } ?: 0
+        val titleFloor = if (sample != null) percent(required(rows(0, headRows, null, null), page, text, effect.titleContrast)) else 0
+        val titleAuto = max(effect.title(fade), titleFloor)
+        val titleLimit = limit(titleFloor, titleAuto)
+        val title = max(DataStore.uiWallpaperTitle.takeIf { it >= 0 }?.coerceIn(0, TITLE_MAX) ?: titleAuto, titleLimit)
+        val (positions, alphas) = stops(effect, fade / 100f, title / 100f)
+        val cardFloor = if (sample != null) {
+            max(LEGIBLE_MIN, percent(required(rows(headRows, sample.rows, positions, alphas), card, text, 4.5)))
+        } else 0
+        val veilFloor = if (sample != null) percent(required(rows(0, sample.rows, positions, alphas), page, text, 4.5)) else 0
+        val cardAuto = max(effect.card(dark), cardFloor)
+        val cardLimit = if (sample != null) max(LEGIBLE_MIN, limit(cardFloor, cardAuto)) else 0
+        val cardValue = max(DataStore.uiWallpaperCard.takeIf { it >= 0 }?.coerceIn(0, 100) ?: cardAuto, cardLimit)
+        val veilAuto = max(VEIL_AUTO, veilFloor)
+        val veilLimit = limit(veilFloor, veilAuto)
+        val veil = max(DataStore.uiWallpaperVeil.takeIf { it >= 0 }?.coerceIn(0, 100) ?: veilAuto, veilLimit)
+        val nav = max(DataStore.uiWallpaperNav.takeIf { it >= 0 }?.coerceIn(0, 100) ?: cardValue, cardLimit)
+        val resolved = Resolved(
+            page, fade, title, titleAuto, cardValue, cardAuto, nav, veil, veilAuto,
+            Floors(titleLimit, cardLimit, veilLimit),
         )
+        resolvedKey = key
+        resolvedValue = resolved
+        return resolved
     }
+
+    /** round 44: the mask of [effect] at its own values, for its preview tile */
+    fun previewStops(effect: Effect, dark: Boolean): Pair<FloatArray, FloatArray> {
+        val fade = effect.fade(dark)
+        return stops(effect, fade / 100f, effect.title(fade) / 100f)
+    }
+
+    /** round 44: a slider moved by hand, or back on 自动 (Bettbox's reset of one value) */
+    val isAdjusted: Boolean
+        get() = listOf(
+            DataStore.uiWallpaperFade, DataStore.uiWallpaperBlur, DataStore.uiWallpaperTitle,
+            DataStore.uiWallpaperCard, DataStore.uiWallpaperNav, DataStore.uiWallpaperVeil,
+        ).any { it >= 0 }
+
+    fun resetAll() {
+        DataStore.uiWallpaperFade = -1
+        DataStore.uiWallpaperBlur = -1
+        DataStore.uiWallpaperTitle = -1
+        DataStore.uiWallpaperCard = -1
+        DataStore.uiWallpaperNav = -1
+        DataStore.uiWallpaperVeil = -1
+        saveForCurrent()
+    }
+
+    private fun percent(alpha: Float) = (alpha * 100).roundToInt()
 
     /** a floor is used up to 20 points under the automatic value (Bettbox's _limitOf) */
     private fun limit(floor: Int, auto: Int) = max(0, min(floor, auto - FLOOR_SLACK))
@@ -383,29 +466,55 @@ object Wallpaper {
         return positions.toFloatArray() to alphas.toFloatArray()
     }
 
-    class Floors(val title: Int, val card: Int, val veil: Int)
+    /** Bettbox's _overlayAlpha: the mask at [position] (0 top, 1 bottom) */
+    private fun overlayAlpha(positions: FloatArray, alphas: FloatArray, position: Float): Float {
+        for (i in 1 until positions.size) {
+            val from = positions[i - 1]
+            val to = positions[i]
+            if (position > to) continue
+            if (to <= from) return alphas[i]
+            return alphas[i - 1] + (alphas[i] - alphas[i - 1]) * ((position - from) / (to - from))
+        }
+        return alphas.last()
+    }
 
-    /**
-     * 自适应底色 (Bettbox's _requiredAlpha): from a small copy of the image, the mask over the top
-     * bar, the card opacity and the page mask the text needs (98 % of the pixels readable)
-     */
-    private fun floors(hash: String, effect: Effect, page: Int, card: Int, text: Int, fade: Int): Floors? {
-        val sample = SkinImages.thumbnail(hash, 64) ?: return null
+    /** the part of the image the screen shows, as a grid of about 1200 pixels (Bettbox's sample) */
+    private class Sample(val rows: Int, val columns: Int, private val pixels: IntArray) {
+        fun at(row: Int, column: Int) = pixels[row * columns + column]
+    }
+
+    private var sampleKey: String? = null
+    private var sampleValue: Sample? = null
+
+    private fun sample(hash: String, effect: Effect, ratio: Float): Sample? {
+        val key = "$hash|${effect.saturation}|$ratio|${DataStore.uiBackgroundFocusX}|${DataStore.uiBackgroundFocusY}"
+        if (key == sampleKey) sampleValue?.let { return it }
+        val bitmap = SkinImages.thumbnail(hash, 160) ?: return null
         return try {
-            val width = sample.width
-            val height = sample.height
-            val pixels = IntArray(width * height)
-            sample.getPixels(pixels, 0, width, 0, 0, width, height)
-            if (effect.saturation != 1f) for (i in pixels.indices) pixels[i] = saturate(pixels[i], effect.saturation)
-            val headRows = max(1, (height * HEAD).roundToInt())
-            val top = pixels.copyOfRange(0, headRows * width).toList()
-            val body = pixels.copyOfRange(min(pixels.size, headRows * width), pixels.size).toList()
-            val titleFloor = required(top, page, text, effect.titleContrast)
-            // the cards and the page mask sit on the image under the wallpaper mask
-            val masked = body.map { mix(it, page, fade / 100f) }
-            val cardFloor = required(masked, card, text, 4.5)
-            val veilFloor = required(masked, page, text, 4.5)
-            Floors((titleFloor * 100).roundToInt(), (cardFloor * 100).roundToInt(), (veilFloor * 100).roundToInt())
+            val width = bitmap.width.toFloat()
+            val height = bitmap.height.toFloat()
+            // the cover crop of the screen's shape at the focus
+            var viewWidth = width
+            var viewHeight = width / ratio
+            if (viewHeight > height) {
+                viewHeight = height
+                viewWidth = height * ratio
+            }
+            val left = (width - viewWidth) * DataStore.uiBackgroundFocusX / 100f
+            val top = (height - viewHeight) * DataStore.uiBackgroundFocusY / 100f
+            val rows = sqrt(1200f / ratio).roundToInt().coerceIn(12, 64)
+            val columns = (1200f / rows).roundToInt()
+            val pixels = IntArray(rows * columns)
+            for (row in 0 until rows) for (column in 0 until columns) {
+                val x = (left + viewWidth * (column + 0.5f) / columns).toInt().coerceIn(0, bitmap.width - 1)
+                val y = (top + viewHeight * (row + 0.5f) / rows).toInt().coerceIn(0, bitmap.height - 1)
+                val pixel = bitmap.getPixel(x, y)
+                pixels[row * columns + column] = if (effect.saturation != 1f) saturate(pixel, effect.saturation) else pixel
+            }
+            Sample(rows, columns, pixels).also {
+                sampleKey = key
+                sampleValue = it
+            }
         } catch (e: Exception) {
             Logs.w(e)
             null

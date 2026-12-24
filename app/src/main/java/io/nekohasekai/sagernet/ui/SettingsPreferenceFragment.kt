@@ -30,13 +30,8 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.view.View
-import android.widget.Toast
-import androidx.activity.result.contract.ActivityResultContracts
 import io.nekohasekai.sagernet.ui.appearance.Appearance
-import io.nekohasekai.sagernet.ui.appearance.AppearanceDialogs
-import io.nekohasekai.sagernet.ui.appearance.ColorExtraction
 import androidx.appcompat.app.AppCompatDelegate
-import androidx.core.app.ActivityCompat
 import androidx.core.os.LocaleListCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -57,8 +52,6 @@ import io.nekohasekai.sagernet.tasker.TaskerActivity
 import io.nekohasekai.sagernet.tasker.TaskerReceiver
 import io.nekohasekai.sagernet.ui.profile.ProfileSettingsActivity
 import io.nekohasekai.sagernet.utils.PackageCache
-import io.nekohasekai.sagernet.utils.Theme
-import io.nekohasekai.sagernet.widget.ColorPickerPreference
 import io.nekohasekai.sagernet.widget.LinkOrContentPreference
 import kotlinx.coroutines.delay
 import java.io.File
@@ -103,50 +96,6 @@ class SettingsPreferenceFragment : PreferenceFragmentCompat() {
         return super.onPreferenceTreeClick(preference)
     }
 
-    /** round 16: applies an appearance change by recreating the screen (round 17: crossfading) */
-    private fun recreateActivity() {
-        val activity = activity ?: return
-        if (activity is ThemedActivity) activity.recreateSmoothly() else ActivityCompat.recreate(activity)
-    }
-
-    /**
-     * Round 16: Re-NekoBox appearance settings. Round 17: 外观自定义 / 动态背景 / 界面缩放 are entry rows
-     * (with the current state as summary) opening their own page, AppearanceSettingsFragment, where
-     * their rows moved; 夜间模式 stays here.
-     */
-    private fun setupAppearance() {
-        val customization = findPreference<Preference>(Key.UI_PAGE_CUSTOMIZATION)!!
-        val background = findPreference<Preference>(Key.UI_PAGE_BACKGROUND)!!
-        val scale = findPreference<Preference>(Key.UI_PAGE_SCALE)!!
-        val custom = DataStore.uiCustomColor
-        customization.summary = when {
-            Appearance.dynamicColor -> getString(R.string.ui_dynamic_colors)
-            Appearance.schemeSupported && custom != 0 ->
-                "${getString(R.string.ui_custom_color)} · ${String.format("#%06X", custom and 0xFFFFFF)}"
-            else -> getString(R.string.ui_customization_desc)
-        }
-        background.summary = WallpaperFragment.summary(requireContext())
-        scale.summary = if (DataStore.uiAutoScale) {
-            getString(R.string.ui_auto_scale)
-        } else {
-            getString(R.string.ui_scale_entry_desc, Appearance.displayScalePercent, Appearance.fontScalePercent)
-        }
-        for (entry in listOf(customization, background, scale)) {
-            entry.setOnPreferenceClickListener {
-                parentFragmentManager.fragments.filterIsInstance<SettingsFragment>().lastOrNull()
-                    ?.openPage(entry.key)
-                true
-            }
-        }
-
-        findPreference<ListPreference>(Key.NIGHT_THEME)!!.setOnPreferenceChangeListener { _, newValue ->
-            Theme.currentNightMode = (newValue as String).toInt()
-            Theme.applyNightTheme()
-            recreateActivity()
-            true
-        }
-    }
-
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         preferenceManager.preferenceDataStore = DataStore.configurationStore
         DataStore.initGlobal()
@@ -163,8 +112,6 @@ class SettingsPreferenceFragment : PreferenceFragmentCompat() {
 
         // app settings
         findPreference<SwitchPreference>(Key.PERSIST_ACROSS_REBOOT)!!.onPreferenceChangeListener = restartListener
-
-        setupAppearance()
 
         fun getLanguageDisplayName(code: String): String = run {
             return when (code) {

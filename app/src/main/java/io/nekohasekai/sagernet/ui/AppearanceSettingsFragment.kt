@@ -295,6 +295,14 @@ class AppearanceSettingsFragment : PreferenceFragmentCompat() {
             }
         }
 
+        // round 44: 夜间模式 (moved here from the settings)
+        findPreference<ListPreference>(Key.NIGHT_THEME)?.setOnPreferenceChangeListener { _, newValue ->
+            Theme.currentNightMode = (newValue as String).toInt()
+            Theme.applyNightTheme()
+            recreateActivity()
+            true
+        }
+
         colorScheme.setOnPreferenceChangeListener { _, _ ->
             recreateActivity()
             true

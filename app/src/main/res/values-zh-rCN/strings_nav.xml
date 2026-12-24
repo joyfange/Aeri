@@ -6,13 +6,13 @@
     <string name="nodes_count">%1$d 个节点</string>
     <string name="nodes_subtitle">%1$d 个节点 · %2$s</string>
     <string name="me_section_look">外观</string>
-    <string name="me_section_connection">连接</string>
+    <string name="me_section_general">常规</string>
     <string name="me_section_about">关于</string>
-    <string name="me_look_summary">颜色主题、动态取色、纯黑模式</string>
+    <string name="me_look_summary">夜间模式、颜色主题、动态取色</string>
     <string name="me_settings_summary">服务、路由、DNS、入站等连接设置</string>
     <string name="me_log_summary">内核与应用日志</string>
     <string name="me_traffic_summary">连接与按应用统计的流量</string>
-    <string name="me_tools_summary">备份恢复、网络工具</string>
+    <string name="me_tools_summary">网络测试与实用工具</string>
     <string name="node_in_use">使用中</string>
     <string name="status_connected">已连接</string>
     <string name="status_mode_auto">自动</string>

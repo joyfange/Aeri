@@ -206,10 +206,10 @@
     <string name="wallpaper_follow">Follow cards</string>
     <string name="wallpaper_veil">Page mask</string>
     <string name="wallpaper_auto">Auto</string>
-    <string name="wallpaper_reset">Reset to the effect</string>
+    <string name="wallpaper_reset">Reset</string>
     <string name="wallpaper_more">Display</string>
     <string name="wallpaper_legible">Adaptive base</string>
-    <string name="wallpaper_legible_desc">Keeps text readable from the colors of the wallpaper</string>
+    <string name="wallpaper_legible_desc">Adjusts the base to the colors of the wallpaper</string>
     <string name="wallpaper_focus">Framing</string>
     <string name="wallpaper_focus_desc">Drag the frame to choose the part in view</string>
     <string name="wallpaper_pages">Shown on</string>
@@ -218,8 +218,20 @@
     <string name="wallpaper_page_groups">Groups</string>
     <string name="wallpaper_page_route">Routes</string>
     <string name="wallpaper_page_me">Me</string>
-    <string name="wallpaper_page_other">Settings and other pages (with the page mask)</string>
+    <string name="wallpaper_page_other">Other pages</string>
     <string name="wallpaper_separate">Save settings per image</string>
     <string name="wallpaper_separate_desc">Each wallpaper remembers its own adjustments and effect</string>
-    <string name="wallpaper_floor_hint">With Adaptive base on, a slider stops where text would get hard to read. Turn it off to go lower.</string>
+    <string name="wallpaper_empty">No wallpaper</string>
+    <string name="wallpaper_desc">Customize the background of the app with a wallpaper</string>
+    <string name="wallpaper_gallery">Gallery</string>
+    <string name="wallpaper_gallery_count">Gallery %1$d/%2$d</string>
+    <string name="wallpaper_select">Select</string>
+    <string name="wallpaper_selected">%1$d selected</string>
+    <string name="wallpaper_select_all">Select all</string>
+    <string name="wallpaper_select_none">Select none</string>
+    <string name="wallpaper_opacity">Opacity</string>
+    <string name="wallpaper_scope">Scope</string>
+    <string name="wallpaper_shown_pages">Shown pages</string>
+    <string name="wallpaper_pages_count">%1$d/%2$d</string>
+    <string name="wallpaper_veil_desc">Makes content pages easier to read</string>
 </resources>

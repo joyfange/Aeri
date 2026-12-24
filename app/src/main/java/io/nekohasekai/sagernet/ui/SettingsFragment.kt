@@ -81,8 +81,15 @@ class SettingsFragment : ToolbarFragment(R.layout.layout_config_settings) {
         showChrome(page)
     }
 
+    /** round 44: a page opened from 我的 goes back to 我的, not to the settings */
+    private val direct get() = arguments?.getBoolean(ARG_DIRECT) == true
+
     private fun closePage() {
         if (!isAdded || view == null) return
+        if (direct) {
+            (activity as? MainActivity)?.displayFragmentWithId(R.id.nav_me)
+            return
+        }
         parentFragmentManager.beginTransaction()
             .replace(R.id.settings, SettingsPreferenceFragment())
             .commitAllowingStateLoss()
@@ -105,10 +112,14 @@ class SettingsFragment : ToolbarFragment(R.layout.layout_config_settings) {
 
     companion object {
         private const val ARG_OPEN_PAGE = "openPage"
+        private const val ARG_DIRECT = "direct"
 
         /** round 35: the settings opened on [page] (Key.UI_PAGE_*) */
         fun newInstance(page: String) = SettingsFragment().apply {
-            arguments = Bundle().apply { putString(ARG_OPEN_PAGE, page) }
+            arguments = Bundle().apply {
+                putString(ARG_OPEN_PAGE, page)
+                putBoolean(ARG_DIRECT, true)
+            }
         }
     }
 }

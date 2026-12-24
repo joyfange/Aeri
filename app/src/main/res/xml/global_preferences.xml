@@ -1,44 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
-    <!-- Round 16: Re-NekoBox appearance settings (外观自定义 / 动态背景 / 界面缩放 / 夜间模式), replacing the
-         old 主题 / 夜间模式 rows. Round 17: 外观自定义, 动态背景 and 界面缩放 are entry rows opening their own
-         page (xml/appearance_*_preferences.xml, AppearanceSettingsFragment), like Re-NekoBox's groups. -->
-    <PreferenceCategory
-        app:key="uiCustomizationCategory"
-        app:title="@string/ui_appearance">
-        <Preference
-            app:icon="@drawable/ic_round_palette"
-            app:key="uiPageCustomization"
-            app:singleLineTitle="false"
-            app:title="@string/ui_customization"
-            app:widgetLayout="@layout/preference_widget_chevron" />
-        <Preference
-            app:icon="@drawable/ic_round_image"
-            app:key="uiPageBackground"
-            app:singleLineTitle="false"
-            app:title="@string/wallpaper_title"
-            app:widgetLayout="@layout/preference_widget_chevron" />
-        <Preference
-            app:icon="@drawable/ic_round_zoom_in"
-            app:key="uiPageScale"
-            app:singleLineTitle="false"
-            app:title="@string/ui_scale_group"
-            app:widgetLayout="@layout/preference_widget_chevron" />
-    </PreferenceCategory>
-
-    <PreferenceCategory app:title="@string/ui_night_mode">
-        <io.nekohasekai.sagernet.widget.SimpleMenuPreference
-            app:defaultValue="0"
-            app:entries="@array/night_mode"
-            app:entryValues="@array/int_array_4"
-            app:icon="@drawable/ic_round_brightness_medium"
-            app:key="nightTheme"
-            app:singleLineTitle="false"
-            app:title="@string/night_mode"
-            app:useSimpleSummaryProvider="true" />
-    </PreferenceCategory>
-
+    <!-- Round 44: 个性背景, 配色 and 界面缩放 live in 我的 (外观); 夜间模式 is in 配色 -->
     <PreferenceCategory app:title="@string/general_settings">
         <SwitchPreference
             app:icon="@drawable/ic_communication_phonelink_ring"

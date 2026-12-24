@@ -68,16 +68,20 @@ class MeFragment : ToolbarFragment(R.layout.layout_me) {
     private fun sections(): List<Pair<Int, List<Row>>> {
         val context = requireContext()
         return listOf(
+            // round 44: 外观 has every look page (opened straight, back returns here); 常规 the settings;
+            // 工具 the pages of the app's data
             R.string.me_section_look to listOf(
-                // round 42: 个性背景 and 配色 (the skins are gone)
                 Row(R.drawable.ic_round_image, R.string.wallpaper_title, WallpaperFragment.summary(context)) {
                     it.openSettingsPage(Key.UI_PAGE_BACKGROUND)
                 },
                 Row(R.drawable.ic_round_palette, R.string.ui_customization, getString(R.string.me_look_summary)) {
                     it.openSettingsPage(Key.UI_PAGE_CUSTOMIZATION)
                 },
+                Row(R.drawable.ic_round_zoom_in, R.string.ui_scale_group, scaleSummary()) {
+                    it.openSettingsPage(Key.UI_PAGE_SCALE)
+                },
             ),
-            R.string.me_section_connection to listOf(
+            R.string.me_section_general to listOf(
                 Row(R.drawable.ic_action_settings, R.string.settings, getString(R.string.me_settings_summary)) {
                     it.displayFragmentWithId(R.id.nav_settings)
                 },
@@ -92,9 +96,6 @@ class MeFragment : ToolbarFragment(R.layout.layout_me) {
                 Row(R.drawable.baseline_construction_24, R.string.menu_tools, getString(R.string.me_tools_summary)) {
                     it.displayFragmentWithId(R.id.nav_tools)
                 },
-            ),
-            // 完整方案: 备份 on its own
-            R.string.backup to listOf(
                 Row(R.drawable.ic_round_restore, R.string.backup, getString(R.string.me_backup_summary)) {
                     it.displayFragment(ToolsFragment.backup())
                 },
@@ -104,6 +105,16 @@ class MeFragment : ToolbarFragment(R.layout.layout_me) {
                     it.displayFragmentWithId(R.id.nav_about)
                 },
             ),
+        )
+    }
+
+    private fun scaleSummary(): String = if (io.nekohasekai.sagernet.database.DataStore.uiAutoScale) {
+        getString(R.string.ui_auto_scale)
+    } else {
+        getString(
+            R.string.ui_scale_entry_desc,
+            io.nekohasekai.sagernet.ui.appearance.Appearance.displayScalePercent,
+            io.nekohasekai.sagernet.ui.appearance.Appearance.fontScalePercent,
         )
     }
 

@@ -206,10 +206,10 @@
     <string name="wallpaper_follow">跟随卡片</string>
     <string name="wallpaper_veil">页面遮罩</string>
     <string name="wallpaper_auto">自动</string>
-    <string name="wallpaper_reset">恢复为效果默认值</string>
+    <string name="wallpaper_reset">重置</string>
     <string name="wallpaper_more">显示</string>
     <string name="wallpaper_legible">自适应底色</string>
-    <string name="wallpaper_legible_desc">根据壁纸颜色自动调整底色，保证文字清晰</string>
+    <string name="wallpaper_legible_desc">根据壁纸颜色自动调整底色</string>
     <string name="wallpaper_focus">取景</string>
     <string name="wallpaper_focus_desc">拖动选框调整取景</string>
     <string name="wallpaper_pages">显示页面</string>
@@ -218,8 +218,20 @@
     <string name="wallpaper_page_groups">分组</string>
     <string name="wallpaper_page_route">路由</string>
     <string name="wallpaper_page_me">我的</string>
-    <string name="wallpaper_page_other">设置和其他页面（带页面遮罩）</string>
+    <string name="wallpaper_page_other">其他页面</string>
     <string name="wallpaper_separate">独立保存个性设置</string>
     <string name="wallpaper_separate_desc">单独记忆每张壁纸的调整与效果</string>
-    <string name="wallpaper_floor_hint">开启自适应底色时，滑块到保证文字清晰的位置就会停住；关闭它即可继续调低。</string>
+    <string name="wallpaper_empty">未设置壁纸</string>
+    <string name="wallpaper_desc">自定义应用的背景和壁纸</string>
+    <string name="wallpaper_gallery">图库</string>
+    <string name="wallpaper_gallery_count">图库 %1$d/%2$d</string>
+    <string name="wallpaper_select">选择</string>
+    <string name="wallpaper_selected">已选择 %1$d 项</string>
+    <string name="wallpaper_select_all">全选</string>
+    <string name="wallpaper_select_none">取消全选</string>
+    <string name="wallpaper_opacity">不透明度</string>
+    <string name="wallpaper_scope">应用范围</string>
+    <string name="wallpaper_shown_pages">显示页面</string>
+    <string name="wallpaper_pages_count">%1$d/%2$d</string>
+    <string name="wallpaper_veil_desc">增强内容页面的可读性</string>
 </resources>
