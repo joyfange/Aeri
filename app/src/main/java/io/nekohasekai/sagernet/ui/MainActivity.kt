@@ -358,7 +358,7 @@ class MainActivity : ThemedActivity(),
                     .build()
             ).apply {
                 fillColor = android.content.res.ColorStateList.valueOf(
-                    io.nekohasekai.sagernet.ui.appearance.Glass.fill(this@MainActivity, surface)
+                    io.nekohasekai.sagernet.ui.appearance.Glass.chrome(this@MainActivity, surface)
                 )
                 setStroke(
                     io.nekohasekai.sagernet.ui.appearance.Glass.strokeWidth(this@MainActivity),

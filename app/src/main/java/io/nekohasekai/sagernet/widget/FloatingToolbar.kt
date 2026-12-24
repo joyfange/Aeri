@@ -229,7 +229,7 @@ class FloatingToolbar @JvmOverloads constructor(
      */
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
-        fill.color = Glass.fill(context, baseFill)
+        fill.color = Glass.chrome(context, baseFill) // round 40: never see-through
         // round 37b: one size for every button, small enough that neighbours keep 8dp between their
         // circles. The action buttons sat 44dp apart (their margins are not kept by ActionMenuView),
         // so the circles touched, and capping each by its own width made the narrower ⋮ smaller.

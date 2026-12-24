@@ -215,14 +215,18 @@ class ConfigurationFragment @JvmOverloads constructor(
     val groupNames: Map<Long, String>
         get() = if (::adapter.isInitialized) adapter.groupList.associate { it.id to it.displayName() } else emptyMap()
 
-    fun tabTitle(group: ProxyGroup, position: Int): String {
+    fun groupTitle(group: ProxyGroup, position: Int): String {
         val name = group.displayName().trim()
         val readable = name.any { Character.isLetterOrDigit(it) }
-        val title = when {
+        return when {
             name.isEmpty() -> getString(R.string.group_fallback_name, position + 1)
             !readable -> name + " " + getString(R.string.group_fallback_name, position + 1)
             else -> name
         }
+    }
+
+    fun tabTitle(group: ProxyGroup, position: Int): String {
+        val title = groupTitle(group, position)
         val count = nodeCounts[group.id] ?: return title
         return "$title · $count"
     }
@@ -244,7 +248,11 @@ class ConfigurationFragment @JvmOverloads constructor(
     private fun showSubtitle(groupId: Long) {
         if (select || view == null) return
         val count = nodeCounts[groupId] ?: return
-        val name = if (::adapter.isInitialized) adapter.groupList.find { it.id == groupId }?.displayName() else null
+        // round 40: the same name as the tab (an emoji-only name reads "☁️ 分组 3", not a lone ☁️)
+        val name = if (::adapter.isInitialized) {
+            val index = adapter.groupList.indexOfFirst { it.id == groupId }
+            if (index >= 0) groupTitle(adapter.groupList[index], index) else null
+        } else null
         toolbar.subtitle = if (name.isNullOrBlank()) getString(R.string.nodes_count, count)
         else getString(R.string.nodes_subtitle, count, name)
     }
@@ -1948,11 +1956,11 @@ class ConfigurationFragment @JvmOverloads constructor(
             // two-column card only: ⋮ menu holding edit / share / delete
             val moreButton: ImageView? = view.findViewById(R.id.more)
             // round 35: signal bars next to the latency, the spinner while testing, the selected check
-            val profileSignal: ImageView? = view.findViewById(R.id.profile_signal)
+            val profileSignal: ImageView? = null // round 40: no signal bars on the cards
             val profileTesting: View? = view.findViewById(R.id.profile_testing)
             val profileCheck: ImageView? = view.findViewById(R.id.profile_check)
             // round 36: 使用中 on the connected node
-            val profileInUse: TextView? = view.findViewById(R.id.profile_in_use)
+            val profileInUse: TextView? = null // round 40: no 使用中 tag
 
             fun bind(proxyEntity: ProxyEntity) {
                 val parent = parent ?: return

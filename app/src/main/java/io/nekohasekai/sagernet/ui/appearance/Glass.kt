@@ -46,6 +46,16 @@ object Glass {
     /** [color] at the card alpha of [context]'s screen */
     fun fill(context: Context, color: Int): Int = Appearance.cardColor(context, color)
 
+    /**
+     * Round 40: the fill of the app's chrome (top bar buttons, the connect bar, the bottom
+     * navigation): the card opacity, but never under 92 %. At a low card opacity (30 %) the bar and
+     * the navigation turned see-through and the node list showed through their text.
+     */
+    fun chrome(context: Context, color: Int): Int {
+        val alpha = maxOf(Appearance.cardAlpha(context), 235)
+        return if (alpha >= 255) color else androidx.core.graphics.ColorUtils.setAlphaComponent(color, Color.alpha(color) * alpha / 255)
+    }
+
     fun night(context: Context) =
         (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
 

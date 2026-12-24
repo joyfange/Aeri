@@ -122,9 +122,12 @@
             </LinearLayout>
 
             <LinearLayout
-                android:layout_width="64dp"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:layout_marginLeft="10dp"
                 android:gravity="end"
+                android:minWidth="56dp"
                 android:orientation="vertical">
 
                 <TextView
@@ -145,13 +148,16 @@
                     android:maxLines="1"
                     android:text="—"
                     android:textColor="?attr/colorOnSurface"
-                    android:textSize="13sp" />
+                    android:textSize="12sp" />
             </LinearLayout>
 
             <LinearLayout
-                android:layout_width="64dp"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:layout_marginLeft="10dp"
                 android:gravity="end"
+                android:minWidth="56dp"
                 android:orientation="vertical">
 
                 <TextView
@@ -172,7 +178,7 @@
                     android:maxLines="1"
                     android:text="—"
                     android:textColor="?attr/colorOnSurface"
-                    android:textSize="13sp" />
+                    android:textSize="12sp" />
             </LinearLayout>
 
         </io.nekohasekai.sagernet.widget.StatsBar>

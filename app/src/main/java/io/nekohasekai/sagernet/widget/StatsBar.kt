@@ -92,7 +92,7 @@ class StatsBar @JvmOverloads constructor(
     }
 
     /** round 34: a state color at the card alpha of the screen */
-    private fun glass(color: Int) = Glass.fill(context, color)
+    private fun glass(color: Int) = Glass.chrome(context, color) // round 40: never see-through
 
     private var currentColor = idleColor
     private var currentTextColor = idleTextColor
