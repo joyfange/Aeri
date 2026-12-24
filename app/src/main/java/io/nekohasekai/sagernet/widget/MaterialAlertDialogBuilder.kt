@@ -32,6 +32,8 @@ open class MaterialAlertDialogBuilder @JvmOverloads constructor(
 ) : com.google.android.material.dialog.MaterialAlertDialogBuilder(context, overrideThemeResId) {
 
     override fun create(): AlertDialog {
+        // round 43: over 个性背景 the dialog shows the wallpaper behind it (as the screen does)
+        io.nekohasekai.sagernet.ui.appearance.WallpaperBackdrop.of(context, 28f)?.let { background = it }
         return super.create().also { HapticTouch.install(it) }
     }
 }

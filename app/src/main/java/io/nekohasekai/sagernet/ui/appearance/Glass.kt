@@ -80,4 +80,18 @@ object Glass {
         card.strokeColor = highlight(context)
         card.strokeWidth = strokeWidth(context).toInt().coerceAtLeast(1)
     }
+
+    /** round 43: an opaque card on a screen with a wallpaper takes the card alpha, flat, with the highlight outline */
+    fun glassify(card: com.google.android.material.card.MaterialCardView) {
+        val context = card.context
+        if (Appearance.cardAlpha(context) >= 255) return
+        val color = card.cardBackgroundColor.defaultColor
+        if (Color.alpha(color) < 255) return
+        card.setCardBackgroundColor(fill(context, color))
+        card.cardElevation = 0f
+        if (card.strokeWidth == 0) {
+            card.strokeColor = highlight(context)
+            card.strokeWidth = strokeWidth(context).toInt().coerceAtLeast(1)
+        }
+    }
 }

@@ -315,27 +315,40 @@ object Wallpaper {
         val blur = blur()
         val bitmap = processedBitmap(hash, source, blur, effect.saturation)
         val page = context.getColorAttr(android.R.attr.colorBackground) or 0xFF000000.toInt()
-        val card = context.getColorAttr(com.google.android.material.R.attr.colorSurfaceContainer) or 0xFF000000.toInt()
-        val text = context.getColorAttr(com.google.android.material.R.attr.colorOnSurface) or 0xFF000000.toInt()
-
         val fade = fade(dark)
         var veil = veil()
         var title = title(dark)
         var cardOpacity = card(dark)
-        if (DataStore.uiWallpaperLegible) {
-            val floors = floors(hash, effect, page, card, text, fade)
-            if (floors != null) {
-                veil = max(veil, limit(floors.veil, VEIL_AUTO))
-                title = max(title, limit(floors.title, titleAuto(dark)))
-                cardOpacity = max(cardOpacity, limit(floors.card, cardAuto(dark)))
-            }
+        val floors = minimums(context, dark)
+        if (floors != null) {
+            veil = max(veil, floors.veil)
+            title = max(title, floors.title)
+            cardOpacity = max(cardOpacity, floors.card)
         }
         val (positions, alphas) = stops(effect, fade / 100f, title / 100f)
         val cardAlpha = (cardOpacity.coerceIn(0, 100) * 255 + 50) / 100
-        val chromeAlpha = nav()?.let { (it * 255 + 50) / 100 } ?: max(cardAlpha, 235)
+        val chromeAlpha = nav()?.let { (max(it, floors?.card ?: 0) * 255 + 50) / 100 } ?: max(cardAlpha, 235)
         return Frame(
             bitmap, DataStore.uiBackgroundFocusX, DataStore.uiBackgroundFocusY, page,
             positions, alphas, cardAlpha, chromeAlpha, (veil * 255 + 50) / 100,
+        )
+    }
+
+    /**
+     * Round 43: with 自适应底色 on, the least top mask, card opacity and page mask the image allows
+     * (percent; the sliders stop there, as Bettbox's), null when it is off or cannot be worked out
+     */
+    fun minimums(context: Context, dark: Boolean): Floors? {
+        if (!DataStore.uiWallpaperLegible) return null
+        val hash = image() ?: return null
+        val page = context.getColorAttr(android.R.attr.colorBackground) or 0xFF000000.toInt()
+        val card = context.getColorAttr(com.google.android.material.R.attr.colorSurfaceContainer) or 0xFF000000.toInt()
+        val text = context.getColorAttr(com.google.android.material.R.attr.colorOnSurface) or 0xFF000000.toInt()
+        val floors = floors(hash, effect, page, card, text, fade(dark)) ?: return null
+        return Floors(
+            limit(floors.title, titleAuto(dark)),
+            limit(floors.card, cardAuto(dark)),
+            limit(floors.veil, VEIL_AUTO),
         )
     }
 
@@ -370,7 +383,7 @@ object Wallpaper {
         return positions.toFloatArray() to alphas.toFloatArray()
     }
 
-    private class Floors(val title: Int, val card: Int, val veil: Int)
+    class Floors(val title: Int, val card: Int, val veil: Int)
 
     /**
      * 自适应底色 (Bettbox's _requiredAlpha): from a small copy of the image, the mask over the top

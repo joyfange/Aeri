@@ -138,6 +138,8 @@ class WallpaperFragment : Fragment() {
         content.addView(card().apply { addView(effects()) })
 
         content.addView(header(R.string.wallpaper_adjust))
+        // round 43: with 自适应底色 on, the sliders stop where text would no longer be readable
+        val floors = Wallpaper.minimums(requireContext(), dark)
         content.addView(card().apply {
             addView(LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
@@ -148,19 +150,19 @@ class WallpaperFragment : Fragment() {
                 addView(slider(R.string.wallpaper_blur, DataStore.uiWallpaperBlur, Wallpaper.blurAuto(), 0, Wallpaper.BLUR_MAX, percent = false) {
                     DataStore.uiWallpaperBlur = it
                 })
-                addView(slider(R.string.wallpaper_title_fade, DataStore.uiWallpaperTitle, Wallpaper.titleAuto(dark), 0, Wallpaper.TITLE_MAX) {
+                addView(slider(R.string.wallpaper_title_fade, DataStore.uiWallpaperTitle, Wallpaper.titleAuto(dark), floors?.title ?: 0, Wallpaper.TITLE_MAX) {
                     DataStore.uiWallpaperTitle = it
                 })
-                addView(slider(R.string.wallpaper_cards, DataStore.uiWallpaperCard, Wallpaper.cardAuto(dark), Wallpaper.CARD_MIN, 100) {
+                addView(slider(R.string.wallpaper_cards, DataStore.uiWallpaperCard, Wallpaper.cardAuto(dark), max(Wallpaper.CARD_MIN, floors?.card ?: 0), 100) {
                     DataStore.uiWallpaperCard = it
                 })
                 addView(slider(
-                    R.string.wallpaper_nav, DataStore.uiWallpaperNav, Wallpaper.card(dark).coerceAtLeast(92), Wallpaper.NAV_MIN, 100,
+                    R.string.wallpaper_nav, DataStore.uiWallpaperNav, Wallpaper.card(dark).coerceAtLeast(92), max(Wallpaper.NAV_MIN, floors?.card ?: 0), 100,
                     autoText = getString(R.string.wallpaper_follow),
                 ) {
                     DataStore.uiWallpaperNav = it
                 })
-                addView(slider(R.string.wallpaper_veil, DataStore.uiWallpaperVeil, Wallpaper.VEIL_AUTO, 0, Wallpaper.VEIL_MAX) {
+                addView(slider(R.string.wallpaper_veil, DataStore.uiWallpaperVeil, Wallpaper.VEIL_AUTO, floors?.veil ?: 0, Wallpaper.VEIL_MAX) {
                     DataStore.uiWallpaperVeil = it
                 })
                 addView(MaterialButton(context, null, androidx.appcompat.R.attr.borderlessButtonStyle).apply {
@@ -178,6 +180,8 @@ class WallpaperFragment : Fragment() {
                 })
             })
         })
+
+        if (floors != null) content.addView(note(getString(R.string.wallpaper_floor_hint)))
 
         content.addView(header(R.string.wallpaper_more))
         content.addView(card().apply {
@@ -353,6 +357,8 @@ class WallpaperFragment : Fragment() {
         onChange: (Int) -> Unit,
     ): View {
         val context = requireContext()
+        // a Slider needs valueFrom under valueTo
+        val from = from.coerceIn(0, to - 1)
         fun format(v: Int) = if (percent) "$v%" else v.toString()
         val shown = (if (value < 0) auto else value).coerceIn(from, to)
         val valueText = TextView(context).apply {

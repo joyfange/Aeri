@@ -92,6 +92,26 @@ class AnimatedBackgroundView(
     private val veilPaint = Paint().apply { color = wallpaper?.pageColor ?: 0 }
     private var veil = false
 
+    /** round 43: the wallpaper as this view draws it, for the backdrop of dialogs and menus */
+    val wallpaperFrame: Wallpaper.Frame? get() = wallpaper
+
+    /** round 43: draws the wallpaper (image, masks, page mask) in this view's coordinates */
+    fun drawWallpaper(canvas: Canvas) {
+        val frame = wallpaper ?: return
+        val bitmap = frame.bitmap
+        if (bitmap.isRecycled || width <= 0 || height <= 0) return
+        canvas.drawBitmap(
+            bitmap,
+            SkinImages.coverMatrix(bitmap, width.toFloat(), height.toFloat(), frame.focusX, frame.focusY),
+            imagePaint,
+        )
+        canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), maskPaint)
+        if (veil && frame.veilAlpha > 0) {
+            veilPaint.alpha = frame.veilAlpha
+            canvas.drawPaint(veilPaint)
+        }
+    }
+
     /** round 42: the page mask of the pages other than the four tabs (页面遮罩) */
     fun setVeil(on: Boolean) {
         if (veil == on) return
@@ -262,19 +282,7 @@ class AnimatedBackgroundView(
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         if (wallpaper != null) {
-            val bitmap = wallpaper.bitmap
-            if (!bitmap.isRecycled && width > 0 && height > 0) {
-                canvas.drawBitmap(
-                    bitmap,
-                    SkinImages.coverMatrix(bitmap, width.toFloat(), height.toFloat(), wallpaper.focusX, wallpaper.focusY),
-                    imagePaint,
-                )
-                canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), maskPaint)
-                if (veil && wallpaper.veilAlpha > 0) {
-                    veilPaint.alpha = wallpaper.veilAlpha
-                    canvas.drawPaint(veilPaint)
-                }
-            }
+            drawWallpaper(canvas)
             return
         }
         if (image != null) {

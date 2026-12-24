@@ -66,12 +66,7 @@ class SegmentedTabLayout @JvmOverloads constructor(
         // round 34: unselected tabs are text on the capsule (onSurfaceVariant), the selected one a
         // primaryContainer glass pill; a fading edge while the row can scroll
         // round 35: the selected chip primary with onPrimary text, the others glass chips
-        setTabTextColors(
-            context.getColorAttr(com.google.android.material.R.attr.colorOnSurfaceVariant),
-            context.getColorAttr(com.google.android.material.R.attr.colorOnPrimary),
-        )
-        isHorizontalFadingEdgeEnabled = true
-        setFadingEdgeLength((20 * density).toInt())
+        // round 43: no fading edge (over the wallpaper it showed as a blurred band at the row's ends)
         restyle()
     }
 
@@ -96,8 +91,17 @@ class SegmentedTabLayout @JvmOverloads constructor(
     @Suppress("UNUSED_PARAMETER")
     private fun background(index: Int, count: Int): Drawable {
         // round 34 (统一玻璃): the segments take the card alpha of the screen and the highlight outline
+        // round 43: over 个性背景 the selected chip is glass tinted with primary (the solid primary
+        // pill covered the wallpaper), its text primary
+        val fill = Glass.fill(context, normalColor)
+        val selected = if (glass) {
+            androidx.core.graphics.ColorUtils.compositeColors(
+                androidx.core.graphics.ColorUtils.setAlphaComponent(primary, 0x4D),
+                fill,
+            )
+        } else primary
         val content = SegmentDrawable(
-            Glass.fill(context, normalColor), primary,
+            fill, selected,
             startCorner = -1f,
             endCorner = -1f,
             outlineColor = Glass.highlight(context),
@@ -112,8 +116,14 @@ class SegmentedTabLayout @JvmOverloads constructor(
         restyle()
     }
 
+    private val glass get() = io.nekohasekai.sagernet.ui.appearance.Appearance.cardAlpha(context) < 255
+
     private fun restyle() {
         if (!ready) return
+        setTabTextColors(
+            context.getColorAttr(com.google.android.material.R.attr.colorOnSurfaceVariant),
+            context.getColorAttr(if (glass) androidx.appcompat.R.attr.colorPrimary else com.google.android.material.R.attr.colorOnPrimary),
+        )
         background = null
         val count = tabCount
         for (i in 0 until count) {

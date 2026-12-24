@@ -117,9 +117,34 @@ object MenuPopups {
             true
         }
         popup.menu.showIcons()
+        glass(popup, context)
         shown?.get()?.dismiss()
         shown = WeakReference(popup)
         popup.show()
+    }
+
+    /**
+     * Round 43: over 个性背景 a menu shows the wallpaper behind it (WallpaperBackdrop). The menu's
+     * window is made before it shows (MenuPopupHelper.getPopup) and given the backdrop; when the
+     * menu is not the usual one (a cascading menu on a large screen) it keeps its own background.
+     */
+    fun glass(popup: PopupMenu, context: Context) {
+        val backdrop = io.nekohasekai.sagernet.ui.appearance.WallpaperBackdrop.of(context, 20f, paddingVerticalDp = 6) ?: return
+        try {
+            // found by type, not by name (the release build renames the library's fields)
+            val helperField = PopupMenu::class.java.declaredFields.firstOrNull {
+                it.type == androidx.appcompat.view.menu.MenuPopupHelper::class.java
+            }?.apply { isAccessible = true } ?: return
+            val helper = helperField.get(popup) as? androidx.appcompat.view.menu.MenuPopupHelper ?: return
+            val menuPopup = helper.popup
+            val windowField = menuPopup.javaClass.declaredFields.firstOrNull {
+                androidx.appcompat.widget.ListPopupWindow::class.java.isAssignableFrom(it.type)
+            } ?: return
+            windowField.isAccessible = true
+            (windowField.get(menuPopup) as? androidx.appcompat.widget.ListPopupWindow)?.setBackgroundDrawable(backdrop)
+        } catch (e: Throwable) {
+            io.nekohasekai.sagernet.ktx.Logs.w(e)
+        }
     }
 
     fun dismiss() {

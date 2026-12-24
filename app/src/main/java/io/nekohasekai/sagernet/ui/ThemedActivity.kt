@@ -200,6 +200,25 @@ abstract class ThemedActivity : AppCompatActivity {
         return super.dispatchTouchEvent(ev)
     }
 
+    /**
+     * Round 43: every card of the app takes the card opacity over 个性背景 (the traffic, log, tools
+     * and editor pages had opaque cards): a MaterialCardView inflated on this screen whose fill is
+     * opaque is given the card alpha once it is on screen (cards the app styles itself keep theirs)
+     */
+    override fun onCreateView(parent: View?, name: String, context: Context, attrs: android.util.AttributeSet): View? {
+        if (name != "com.google.android.material.card.MaterialCardView") return super.onCreateView(parent, name, context, attrs)
+        val card = com.google.android.material.card.MaterialCardView(context, attrs)
+        card.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+            override fun onViewAttachedToWindow(v: View) {
+                card.removeOnAttachStateChangeListener(this)
+                io.nekohasekai.sagernet.ui.appearance.Glass.glassify(card)
+            }
+
+            override fun onViewDetachedFromWindow(v: View) = Unit
+        })
+        return card
+    }
+
     override fun onContentChanged() {
         super.onContentChanged()
         findViewById<View>(R.id.appbar)?.let { applyTopBarInsets(it) }

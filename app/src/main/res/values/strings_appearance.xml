@@ -221,4 +221,5 @@
     <string name="wallpaper_page_other">Settings and other pages (with the page mask)</string>
     <string name="wallpaper_separate">Save settings per image</string>
     <string name="wallpaper_separate_desc">Each wallpaper remembers its own adjustments and effect</string>
+    <string name="wallpaper_floor_hint">With Adaptive base on, a slider stops where text would get hard to read. Turn it off to go lower.</string>
 </resources>

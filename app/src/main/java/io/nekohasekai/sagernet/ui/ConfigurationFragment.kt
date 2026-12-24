@@ -217,12 +217,8 @@ class ConfigurationFragment @JvmOverloads constructor(
 
     fun groupTitle(group: ProxyGroup, position: Int): String {
         val name = group.displayName().trim()
-        val readable = name.any { Character.isLetterOrDigit(it) }
-        return when {
-            name.isEmpty() -> getString(R.string.group_fallback_name, position + 1)
-            !readable -> name + " " + getString(R.string.group_fallback_name, position + 1)
-            else -> name
-        }
+        // round 43: a name of emoji only (☁️) is shown as it is, without 分组 N after it
+        return name.ifEmpty { getString(R.string.group_fallback_name, position + 1) }
     }
 
     fun tabTitle(group: ProxyGroup, position: Int): String {

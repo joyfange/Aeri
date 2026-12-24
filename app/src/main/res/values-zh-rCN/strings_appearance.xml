@@ -221,4 +221,5 @@
     <string name="wallpaper_page_other">设置和其他页面（带页面遮罩）</string>
     <string name="wallpaper_separate">独立保存个性设置</string>
     <string name="wallpaper_separate_desc">单独记忆每张壁纸的调整与效果</string>
+    <string name="wallpaper_floor_hint">开启自适应底色时，滑块到保证文字清晰的位置就会停住；关闭它即可继续调低。</string>
 </resources>
