@@ -163,7 +163,7 @@ class WallpaperFragment : Fragment() {
                 addView(slider(R.string.wallpaper_veil, DataStore.uiWallpaperVeil, Wallpaper.VEIL_AUTO, 0, Wallpaper.VEIL_MAX) {
                     DataStore.uiWallpaperVeil = it
                 })
-                addView(MaterialButton(context, null, com.google.android.material.R.attr.borderlessButtonStyle).apply {
+                addView(MaterialButton(context, null, androidx.appcompat.R.attr.borderlessButtonStyle).apply {
                     setText(R.string.wallpaper_reset)
                     setOnClickListener {
                         Appearance.haptic(it)
