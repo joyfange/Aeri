@@ -35,7 +35,6 @@ import com.google.android.material.card.MaterialCardView
 import io.nekohasekai.sagernet.BuildConfig
 import io.nekohasekai.sagernet.Key
 import io.nekohasekai.sagernet.R
-import io.nekohasekai.sagernet.ui.appearance.SkinManager
 import io.nekohasekai.sagernet.ktx.getColorAttr
 import io.nekohasekai.sagernet.ui.appearance.Appearance
 import io.nekohasekai.sagernet.ui.appearance.Glass
@@ -68,11 +67,13 @@ class MeFragment : ToolbarFragment(R.layout.layout_me) {
      */
     private fun sections(): List<Pair<Int, List<Row>>> {
         val context = requireContext()
-        val skin = SkinManager.currentSkin()?.let { SkinManager.displayName(context, it) } ?: getString(R.string.skin_custom)
         return listOf(
             R.string.me_section_look to listOf(
-                Row(R.drawable.ic_round_palette, R.string.skin_title, skin) { it.openSettingsPage(Key.UI_PAGE_SKINS) },
-                Row(R.drawable.ic_round_tune, R.string.ui_customization, getString(R.string.me_look_summary)) {
+                // round 42: 个性背景 and 配色 (the skins are gone)
+                Row(R.drawable.ic_round_image, R.string.wallpaper_title, WallpaperFragment.summary(context)) {
+                    it.openSettingsPage(Key.UI_PAGE_BACKGROUND)
+                },
+                Row(R.drawable.ic_round_palette, R.string.ui_customization, getString(R.string.me_look_summary)) {
                     it.openSettingsPage(Key.UI_PAGE_CUSTOMIZATION)
                 },
             ),

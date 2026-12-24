@@ -9,7 +9,7 @@
     <string name="me_section_look">Look</string>
     <string name="me_section_connection">Connection</string>
     <string name="me_section_about">About</string>
-    <string name="me_look_summary">Colors, background, cards, scale</string>
+    <string name="me_look_summary">Color theme, dynamic color, dark mode</string>
     <string name="me_settings_summary">Service, routing, DNS, inbound, backup of settings</string>
     <string name="me_log_summary">Core and app logs</string>
     <string name="me_traffic_summary">Connections and traffic by app</string>

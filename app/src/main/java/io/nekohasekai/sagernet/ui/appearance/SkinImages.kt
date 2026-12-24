@@ -443,6 +443,7 @@ object SkinImages {
         try {
             val used = userSkins.map { it.backgroundImage }.toMutableSet()
             used.add(DataStore.uiBackgroundImage)
+            used.addAll(Wallpaper.keptImages()) // round 42: the 个性背景 gallery
             dir.listFiles()?.forEach { file ->
                 val hash = file.name.substringBefore('.')
                 if (file.name.endsWith(".tmp") || (isHash(hash) && hash !in used)) file.delete()

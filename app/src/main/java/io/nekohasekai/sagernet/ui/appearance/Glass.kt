@@ -52,7 +52,7 @@ object Glass {
      * the navigation turned see-through and the node list showed through their text.
      */
     fun chrome(context: Context, color: Int): Int {
-        val alpha = maxOf(Appearance.cardAlpha(context), 235)
+        val alpha = Appearance.chromeAlpha(context) // round 42: 底部导航栏 of 个性背景
         return if (alpha >= 255) color else androidx.core.graphics.ColorUtils.setAlphaComponent(color, Color.alpha(color) * alpha / 255)
     }
 

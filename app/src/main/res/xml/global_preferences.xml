@@ -8,22 +8,16 @@
         app:key="uiCustomizationCategory"
         app:title="@string/ui_appearance">
         <Preference
-            app:icon="@drawable/ic_round_style"
-            app:key="uiPageSkins"
-            app:singleLineTitle="false"
-            app:title="@string/skin_title"
-            app:widgetLayout="@layout/preference_widget_chevron" />
-        <Preference
             app:icon="@drawable/ic_round_palette"
             app:key="uiPageCustomization"
             app:singleLineTitle="false"
             app:title="@string/ui_customization"
             app:widgetLayout="@layout/preference_widget_chevron" />
         <Preference
-            app:icon="@drawable/ic_round_animation"
+            app:icon="@drawable/ic_round_image"
             app:key="uiPageBackground"
             app:singleLineTitle="false"
-            app:title="@string/ui_animated_background"
+            app:title="@string/wallpaper_title"
             app:widgetLayout="@layout/preference_widget_chevron" />
         <Preference
             app:icon="@drawable/ic_round_zoom_in"

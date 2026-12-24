@@ -83,7 +83,7 @@
     <string name="ui_season_halloween">万圣节</string>
     <string name="ui_season_new_year">新年</string>
     <string name="ui_season_winter_holidays">圣诞假期</string>
-    <string name="ui_customization">外观自定义</string>
+    <string name="ui_customization">配色</string>
     <string name="ui_color_scheme">配色方案</string>
     <string name="ui_color_scheme_desc">应用主题将基于所选颜色生成</string>
     <string name="ui_color_scheme_disable_dynamic_toast">请先关闭动态取色后再更改配色方案</string>
@@ -179,4 +179,46 @@
     <string name="ui_card_opacity">卡片不透明度</string>
     <string name="ui_card_opacity_desc">%1$d%%，让动态背景透过卡片和列表显示</string>
     <string name="ui_card_opacity_dialog_desc">显示动态背景时节点卡片和列表行的不透明度</string>
+
+    <!-- round 42: 个性背景 -->
+    <string name="wallpaper_title">个性背景</string>
+    <string name="wallpaper_unset">未设置</string>
+    <string name="wallpaper_none">无</string>
+    <string name="wallpaper_images">图片</string>
+    <string name="wallpaper_pick">选择图片</string>
+    <string name="wallpaper_remove">移除壁纸</string>
+    <string name="wallpaper_in_use">使用中</string>
+    <string name="wallpaper_delete_title">从图库删除这张图片？</string>
+    <string name="wallpaper_empty_hint">选一张图片作为壁纸。图库最多保存 12 张，长按可删除。</string>
+    <string name="wallpaper_effect">效果</string>
+    <string name="wallpaper_effect_clear">清晰</string>
+    <string name="wallpaper_effect_muted">柔和</string>
+    <string name="wallpaper_effect_blur">模糊</string>
+    <string name="wallpaper_effect_fade">淡出</string>
+    <string name="wallpaper_effect_top">顶部</string>
+    <string name="wallpaper_effect_original">原图</string>
+    <string name="wallpaper_adjust">画面调节</string>
+    <string name="wallpaper_fade">壁纸遮罩</string>
+    <string name="wallpaper_blur">模糊</string>
+    <string name="wallpaper_title_fade">顶部遮罩</string>
+    <string name="wallpaper_cards">卡片</string>
+    <string name="wallpaper_nav">底部导航栏</string>
+    <string name="wallpaper_follow">跟随卡片</string>
+    <string name="wallpaper_veil">页面遮罩</string>
+    <string name="wallpaper_auto">自动</string>
+    <string name="wallpaper_reset">恢复为效果默认值</string>
+    <string name="wallpaper_more">显示</string>
+    <string name="wallpaper_legible">自适应底色</string>
+    <string name="wallpaper_legible_desc">根据壁纸颜色自动调整底色，保证文字清晰</string>
+    <string name="wallpaper_focus">取景</string>
+    <string name="wallpaper_focus_desc">拖动选框调整取景</string>
+    <string name="wallpaper_pages">显示页面</string>
+    <string name="wallpaper_pages_all">全部页面</string>
+    <string name="wallpaper_page_nodes">节点</string>
+    <string name="wallpaper_page_groups">分组</string>
+    <string name="wallpaper_page_route">路由</string>
+    <string name="wallpaper_page_me">我的</string>
+    <string name="wallpaper_page_other">设置和其他页面（带页面遮罩）</string>
+    <string name="wallpaper_separate">独立保存个性设置</string>
+    <string name="wallpaper_separate_desc">单独记忆每张壁纸的调整与效果</string>
 </resources>

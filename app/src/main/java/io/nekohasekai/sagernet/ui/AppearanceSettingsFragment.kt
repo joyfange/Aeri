@@ -71,9 +71,8 @@ class AppearanceSettingsFragment : PreferenceFragmentCompat() {
         }
 
         fun titleRes(page: String) = when (page) {
-            Key.UI_PAGE_BACKGROUND -> R.string.ui_animated_background
+            Key.UI_PAGE_BACKGROUND, Key.UI_PAGE_SKINS -> R.string.wallpaper_title
             Key.UI_PAGE_SCALE -> R.string.ui_scale_group
-            Key.UI_PAGE_SKINS -> R.string.skin_title
             else -> R.string.ui_customization
         }
     }

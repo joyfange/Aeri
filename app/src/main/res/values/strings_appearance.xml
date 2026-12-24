@@ -83,7 +83,7 @@
     <string name="ui_season_halloween">Halloween</string>
     <string name="ui_season_new_year">New Year</string>
     <string name="ui_season_winter_holidays">Winter Holidays</string>
-    <string name="ui_customization">Customization</string>
+    <string name="ui_customization">Colors</string>
     <string name="ui_color_scheme">Color scheme</string>
     <string name="ui_color_scheme_desc">App theme will be generated from your selected color</string>
     <string name="ui_color_scheme_disable_dynamic_toast">Turn off dynamic colors first to change color scheme</string>
@@ -179,4 +179,46 @@
     <string name="ui_card_opacity">Card opacity</string>
     <string name="ui_card_opacity_desc">%1$d%%, lets the background show through cards and lists</string>
     <string name="ui_card_opacity_dialog_desc">Opacity of node cards and list rows while a dynamic background is shown</string>
+
+    <!-- round 42: 个性背景 -->
+    <string name="wallpaper_title">Wallpaper</string>
+    <string name="wallpaper_unset">Not set</string>
+    <string name="wallpaper_none">None</string>
+    <string name="wallpaper_images">Images</string>
+    <string name="wallpaper_pick">Pick image</string>
+    <string name="wallpaper_remove">Remove wallpaper</string>
+    <string name="wallpaper_in_use">In use</string>
+    <string name="wallpaper_delete_title">Remove this image from the gallery?</string>
+    <string name="wallpaper_empty_hint">Pick an image as the wallpaper. The gallery keeps up to 12; long press one to remove it.</string>
+    <string name="wallpaper_effect">Effect</string>
+    <string name="wallpaper_effect_clear">Clear</string>
+    <string name="wallpaper_effect_muted">Muted</string>
+    <string name="wallpaper_effect_blur">Blur</string>
+    <string name="wallpaper_effect_fade">Fade out</string>
+    <string name="wallpaper_effect_top">Top</string>
+    <string name="wallpaper_effect_original">Original</string>
+    <string name="wallpaper_adjust">Adjust</string>
+    <string name="wallpaper_fade">Wallpaper mask</string>
+    <string name="wallpaper_blur">Blur</string>
+    <string name="wallpaper_title_fade">Top mask</string>
+    <string name="wallpaper_cards">Cards</string>
+    <string name="wallpaper_nav">Bottom navigation</string>
+    <string name="wallpaper_follow">Follow cards</string>
+    <string name="wallpaper_veil">Page mask</string>
+    <string name="wallpaper_auto">Auto</string>
+    <string name="wallpaper_reset">Reset to the effect</string>
+    <string name="wallpaper_more">Display</string>
+    <string name="wallpaper_legible">Adaptive base</string>
+    <string name="wallpaper_legible_desc">Keeps text readable from the colors of the wallpaper</string>
+    <string name="wallpaper_focus">Framing</string>
+    <string name="wallpaper_focus_desc">Drag the frame to choose the part in view</string>
+    <string name="wallpaper_pages">Shown on</string>
+    <string name="wallpaper_pages_all">All pages</string>
+    <string name="wallpaper_page_nodes">Nodes</string>
+    <string name="wallpaper_page_groups">Groups</string>
+    <string name="wallpaper_page_route">Routes</string>
+    <string name="wallpaper_page_me">Me</string>
+    <string name="wallpaper_page_other">Settings and other pages (with the page mask)</string>
+    <string name="wallpaper_separate">Save settings per image</string>
+    <string name="wallpaper_separate_desc">Each wallpaper remembers its own adjustments and effect</string>
 </resources>

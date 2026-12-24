@@ -23,8 +23,6 @@ import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
-import android.graphics.Color
-import android.graphics.drawable.GradientDrawable
 import android.os.SystemClock
 import android.widget.ImageView
 import android.view.Menu
@@ -53,7 +51,6 @@ import io.nekohasekai.sagernet.utils.Theme
 import io.nekohasekai.sagernet.ui.appearance.AnimatedBackgroundView
 import io.nekohasekai.sagernet.ui.appearance.Appearance
 import io.nekohasekai.sagernet.ui.appearance.HapticTouch
-import io.nekohasekai.sagernet.ui.appearance.SkinImages
 import io.nekohasekai.sagernet.ui.appearance.ConnectionQuiet
 import android.view.MotionEvent
 import androidx.fragment.app.DialogFragment
@@ -90,6 +87,20 @@ abstract class ThemedActivity : AppCompatActivity {
      */
     var cardAlpha = 255
         private set
+
+    /** round 42: alpha of the bars (bottom navigation, connect bar, top bar buttons) over the wallpaper */
+    var chromeAlpha = 255
+        private set
+
+    /** round 42: the page this screen is for the wallpaper's 显示页面 (MainActivity changes it per tab) */
+    open val wallpaperPage get() = io.nekohasekai.sagernet.ui.appearance.Wallpaper.Page.OTHER
+
+    /** round 42: the wallpaper shown or not on [page], with the page mask on the other pages */
+    fun showWallpaperOn(page: io.nekohasekai.sagernet.ui.appearance.Wallpaper.Page) {
+        val view = backgroundView ?: return
+        view.visibility = if (page in io.nekohasekai.sagernet.ui.appearance.Wallpaper.hiddenPages) View.INVISIBLE else View.VISIBLE
+        view.setVeil(page == io.nekohasekai.sagernet.ui.appearance.Wallpaper.Page.OTHER)
+    }
 
     override fun attachBaseContext(newBase: Context) {
         // round 16: Re-NekoBox 界面缩放 (display scale / font size / auto scale)
@@ -249,32 +260,24 @@ abstract class ThemedActivity : AppCompatActivity {
             .firstOrNull { it is AnimatedBackgroundView } as? AnimatedBackgroundView
         if (existing != null) {
             backgroundView = existing
-            cardAlpha = Appearance.cardOpacityAlpha()
-        } else {
-            // round 32: a background image of the look comes before the animated / seasonal background
-            val image = Appearance.backgroundImage()?.let { SkinImages.backgroundBitmap(it) }
-            val background = if (image != null) Appearance.BackgroundType.NONE else Appearance.activeBackground()
-            if (image == null && background == Appearance.BackgroundType.NONE) return
-            val night = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
-                android.content.res.Configuration.UI_MODE_NIGHT_YES
-            val view = AnimatedBackgroundView(
-                this, background, DataStore.uiBackgroundParallax, image,
-                // round 33: the scrim and focus point of the background image
-                imageDim = Appearance.backgroundDim(DataStore.uiBackgroundDim, night),
-                focusX = DataStore.uiBackgroundFocusX,
-                focusY = DataStore.uiBackgroundFocusY,
-                intensity = DataStore.uiBackgroundIntensity,
-            )
-            // round 33 / 34: quieter while connected, on every screen (ConnectionQuiet, fed by the
-            // service callbacks); the first frame starts in the current state, without a fade
-            view.setConnected(ConnectionQuiet.connected, animate = false)
-            content.addView(
-                view, 0,
-                FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
-            )
-            backgroundView = view
-            cardAlpha = Appearance.cardOpacityAlpha()
+            return
         }
+        // round 42: only 个性背景 is drawn behind the screens (the animated backgrounds are gone)
+        val night = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+            android.content.res.Configuration.UI_MODE_NIGHT_YES
+        val frame = io.nekohasekai.sagernet.ui.appearance.Wallpaper.frame(this, night) ?: return
+        val view = AnimatedBackgroundView(
+            this, Appearance.BackgroundType.NONE, false, frame.bitmap,
+            wallpaper = frame,
+        )
+        content.addView(
+            view, 0,
+            FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+        )
+        backgroundView = view
+        cardAlpha = frame.cardAlpha
+        chromeAlpha = frame.chromeAlpha
+        showWallpaperOn(wallpaperPage)
         clearBarBackground(findViewById(R.id.appbar))
     }
 
@@ -285,16 +288,10 @@ abstract class ThemedActivity : AppCompatActivity {
      */
     fun clearBarBackground(appBar: View?) {
         if (backgroundView == null || appBar == null) return
-        val base = getColorAttr(android.R.attr.colorBackground)
-        val steps = 16
-        val colors = IntArray(steps + 1) { i ->
-            val t = i / steps.toFloat()
-            val smooth = t * t * (3f - 2f * t)
-            val alpha = (Color.alpha(base) * 0.85f * (1f - smooth)).toInt().coerceIn(0, 255)
-            Color.argb(alpha, Color.red(base), Color.green(base), Color.blue(base))
-        }
-        appBar.background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, colors)
+        // round 42: the wallpaper's own top mask (顶部遮罩) is under the bar, the bar itself is clear
+        appBar.background = null
     }
+
 
     override fun onPrepareOptionsMenu(menu: Menu): Boolean {
         menu.showIcons() // round 16: an icon on every overflow / sub menu row (Re-NekoBox)

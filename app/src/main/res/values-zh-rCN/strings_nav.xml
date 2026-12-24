@@ -8,7 +8,7 @@
     <string name="me_section_look">外观</string>
     <string name="me_section_connection">连接</string>
     <string name="me_section_about">关于</string>
-    <string name="me_look_summary">配色、背景、卡片、缩放</string>
+    <string name="me_look_summary">颜色主题、动态取色、纯黑模式</string>
     <string name="me_settings_summary">服务、路由、DNS、入站等连接设置</string>
     <string name="me_log_summary">内核与应用日志</string>
     <string name="me_traffic_summary">连接与按应用统计的流量</string>

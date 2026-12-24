@@ -83,7 +83,33 @@ class AnimatedBackgroundView(
     private val focusY: Int = 50,
     /** round 33: strength of the animated background, percent */
     private val intensity: Int = 100,
+    /** round 42: 个性背景, drawn instead of [image] when given */
+    private val wallpaper: Wallpaper.Frame? = null,
 ) : View(context), SensorEventListener {
+
+    /** round 42: the wallpaper's masks (Wallpaper.stops), made for the view's height */
+    private val maskPaint = Paint()
+    private val veilPaint = Paint().apply { color = wallpaper?.pageColor ?: 0 }
+    private var veil = false
+
+    /** round 42: the page mask of the pages other than the four tabs (页面遮罩) */
+    fun setVeil(on: Boolean) {
+        if (veil == on) return
+        veil = on
+        invalidate()
+    }
+
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        super.onSizeChanged(w, h, oldw, oldh)
+        val frame = wallpaper ?: return
+        if (h <= 0) return
+        val colors = IntArray(frame.alphas.size) {
+            ColorUtils.setAlphaComponent(frame.pageColor, (frame.alphas[it] * 255f).toInt().coerceIn(0, 255))
+        }
+        maskPaint.shader = android.graphics.LinearGradient(
+            0f, 0f, 0f, h.toFloat(), colors, frame.positions, android.graphics.Shader.TileMode.CLAMP,
+        )
+    }
 
     /**
      * Round 33: 0 = disconnected, 1 = the proxy is connected. While connected the animated background
@@ -235,6 +261,22 @@ class AnimatedBackgroundView(
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
+        if (wallpaper != null) {
+            val bitmap = wallpaper.bitmap
+            if (!bitmap.isRecycled && width > 0 && height > 0) {
+                canvas.drawBitmap(
+                    bitmap,
+                    SkinImages.coverMatrix(bitmap, width.toFloat(), height.toFloat(), wallpaper.focusX, wallpaper.focusY),
+                    imagePaint,
+                )
+                canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), maskPaint)
+                if (veil && wallpaper.veilAlpha > 0) {
+                    veilPaint.alpha = wallpaper.veilAlpha
+                    canvas.drawPaint(veilPaint)
+                }
+            }
+            return
+        }
         if (image != null) {
             if (!image.isRecycled && width > 0 && height > 0) {
                 canvas.drawBitmap(image, SkinImages.coverMatrix(image, width.toFloat(), height.toFloat(), focusX, focusY), imagePaint)

@@ -174,6 +174,22 @@ object DataStore : OnPreferenceDataStoreChangeListener {
     var uiBackgroundFocusY by configurationStore.int(Key.UI_BACKGROUND_FOCUS_Y) { 50 }
     /** round 33: strength of the animated background, 0..100 percent */
     var uiBackgroundIntensity by configurationStore.int(Key.UI_BACKGROUND_INTENSITY) { 100 }
+    /** round 42: 个性背景. An int of -1 = the value of the effect (自动) */
+    var uiWallpaperEffect by configurationStore.string(Key.UI_WALLPAPER_EFFECT) { "" }
+    var uiWallpaperFade by configurationStore.int(Key.UI_WALLPAPER_FADE) { -1 }
+    var uiWallpaperBlur by configurationStore.int(Key.UI_WALLPAPER_BLUR) { -1 }
+    var uiWallpaperTitle by configurationStore.int(Key.UI_WALLPAPER_TITLE) { -1 }
+    var uiWallpaperCard by configurationStore.int(Key.UI_WALLPAPER_CARD) { -1 }
+    var uiWallpaperNav by configurationStore.int(Key.UI_WALLPAPER_NAV) { -1 }
+    var uiWallpaperVeil by configurationStore.int(Key.UI_WALLPAPER_VEIL) { -1 }
+    var uiWallpaperLegible by configurationStore.boolean(Key.UI_WALLPAPER_LEGIBLE) { true }
+    /** comma separated Wallpaper.Page names the wallpaper is not shown on */
+    var uiWallpaperHiddenPages by configurationStore.string(Key.UI_WALLPAPER_HIDDEN_PAGES) { "" }
+    var uiWallpaperSeparate by configurationStore.boolean(Key.UI_WALLPAPER_SEPARATE) { false }
+    /** comma separated image hashes of the gallery, newest first */
+    var uiWallpaperHistory by configurationStore.string(Key.UI_WALLPAPER_HISTORY) { "" }
+    /** JSON object: image hash to its own settings (独立保存个性设置) */
+    var uiWallpaperSaved by configurationStore.string(Key.UI_WALLPAPER_SAVED) { "" }
     var serviceMode by configurationStore.string(Key.SERVICE_MODE) { Key.MODE_VPN }
 
     var domainStrategy by configurationStore.string(Key.DOMAIN_STRATEGY) { "AsIs" }

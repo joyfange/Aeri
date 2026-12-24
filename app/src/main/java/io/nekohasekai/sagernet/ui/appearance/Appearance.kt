@@ -266,8 +266,9 @@ object Appearance {
         }
     }
 
+    // round 42: the animated backgrounds are gone (个性背景 is the only background)
     val backgroundType: BackgroundType
-        get() = BackgroundType.entries.firstOrNull { it.name == DataStore.uiBackground } ?: BackgroundType.NONE
+        get() = BackgroundType.NONE
 
     val randomInterval: RandomInterval
         get() = RandomInterval.entries.firstOrNull { it.name == DataStore.uiRandomInterval } ?: RandomInterval.ON_LAUNCH
@@ -358,6 +359,16 @@ object Appearance {
      * The card / row alpha of the screen [context] belongs to: below 255 only on a screen showing a
      * dynamic background (ThemedActivity.cardAlpha).
      */
+    /** round 42: the bars' alpha over the wallpaper (ThemedActivity.chromeAlpha), 255 without one */
+    fun chromeAlpha(context: Context): Int {
+        var current: Context? = context
+        while (current is ContextWrapper) {
+            if (current is ThemedActivity) return current.chromeAlpha
+            current = current.baseContext
+        }
+        return 255
+    }
+
     fun cardAlpha(context: Context): Int {
         var current: Context? = context
         while (current is ContextWrapper) {

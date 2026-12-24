@@ -382,7 +382,23 @@ class MainActivity : ThemedActivity(),
         binding.bottomNav.menu.findItem(id)?.isChecked = true
         // the connect area belongs to 节点 only (also for a page restored after a recreate)
         binding.stats.isVisible = id == R.id.nav_configuration
+        // round 42: 个性背景's 显示页面 and the page mask of the pages opened from 我的
+        showWallpaperOn(wallpaperPage)
     }
+
+    override val wallpaperPage: io.nekohasekai.sagernet.ui.appearance.Wallpaper.Page
+        get() {
+            val page = currentPage ?: supportFragmentManager.fragments.lastOrNull {
+                it.id == R.id.fragment_holder && it.isAdded && !it.isHidden
+            }
+            return when (page) {
+                is ConfigurationFragment, null -> io.nekohasekai.sagernet.ui.appearance.Wallpaper.Page.NODES
+                is GroupFragment -> io.nekohasekai.sagernet.ui.appearance.Wallpaper.Page.GROUPS
+                is RouteFragment -> io.nekohasekai.sagernet.ui.appearance.Wallpaper.Page.ROUTE
+                is MeFragment -> io.nekohasekai.sagernet.ui.appearance.Wallpaper.Page.ME
+                else -> io.nekohasekai.sagernet.ui.appearance.Wallpaper.Page.OTHER
+            }
+        }
 
     /**
      * Round 17: the 配置 page is kept (hidden) while another page is shown, so coming back to it is

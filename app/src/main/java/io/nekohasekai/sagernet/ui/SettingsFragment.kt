@@ -46,7 +46,7 @@ class SettingsFragment : ToolbarFragment(R.layout.layout_config_settings) {
         val restoredPage = if (savedInstanceState != null) {
             when (val page = parentFragmentManager.findFragmentById(R.id.settings)) {
                 is AppearanceSettingsFragment -> page.page
-                is SkinGalleryFragment -> Key.UI_PAGE_SKINS // round 31
+                is WallpaperFragment -> Key.UI_PAGE_BACKGROUND // round 42
                 else -> null
             }
         } else null
@@ -73,7 +73,9 @@ class SettingsFragment : ToolbarFragment(R.layout.layout_config_settings) {
         parentFragmentManager.beginTransaction()
             .replace(
                 R.id.settings,
-                if (page == Key.UI_PAGE_SKINS) SkinGalleryFragment() else AppearanceSettingsFragment.newInstance(page),
+                // round 42: 个性背景 has its own page; the skins are gone (an old link opens 个性背景)
+                if (page == Key.UI_PAGE_BACKGROUND || page == Key.UI_PAGE_SKINS) WallpaperFragment()
+                else AppearanceSettingsFragment.newInstance(page),
             )
             .commitAllowingStateLoss()
         showChrome(page)
