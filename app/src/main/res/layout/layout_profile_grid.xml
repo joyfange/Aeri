@@ -45,7 +45,6 @@
                 <TextView
                     android:id="@+id/profile_name"
                     android:scrollbars="none"
-                    android:verticalScrollBarEnabled="false"
                     android:layout_width="match_parent"
                     android:layout_height="34dp"
                     android:breakStrategy="balanced"
@@ -75,7 +74,6 @@
                 <TextView
                     android:id="@+id/profile_type"
                     android:scrollbars="none"
-                    android:verticalScrollBarEnabled="false"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
@@ -90,7 +88,6 @@
                 <TextView
                     android:id="@+id/profile_status"
                     android:scrollbars="none"
-                    android:verticalScrollBarEnabled="false"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="6dp"
@@ -116,7 +113,6 @@
             <TextView
                 android:id="@+id/traffic_text"
                     android:scrollbars="none"
-                    android:verticalScrollBarEnabled="false"
                 android:layout_width="match_parent"
                 android:layout_height="16dp"
                 android:ellipsize="end"
