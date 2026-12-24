@@ -406,10 +406,8 @@ class AppearanceSettingsFragment : PreferenceFragmentCompat() {
         backgroundDim.setOnPreferenceClickListener {
             AppearanceDialogs.showScaleDialog(
                 requireContext(), R.drawable.ic_round_layers, R.string.skin_background_dim,
-                // round 38: from the automatic value, the least the scrim gets anyway
-                R.string.skin_background_dim_dialog_desc, dimNow,
-                if (Theme.usingNightMode()) Appearance.BACKGROUND_DIM_DARK else Appearance.BACKGROUND_DIM_LIGHT,
-                Appearance.BACKGROUND_DIM_MAX,
+                // round 39: the whole 0-80 % range again
+                R.string.skin_background_dim_dialog_desc, dimNow, 0, Appearance.BACKGROUND_DIM_MAX,
             ) {
                 DataStore.uiBackgroundDim = it
                 recreateActivity()

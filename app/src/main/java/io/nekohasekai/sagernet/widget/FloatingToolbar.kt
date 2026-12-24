@@ -173,6 +173,15 @@ class FloatingToolbar @JvmOverloads constructor(
                         }
                     }
                 } else if ((button.layoutParams as? ActionMenuView.LayoutParams)?.isOverflowButton == true) {
+                    // round 39: the ⋮ in the middle of its circle: the overflow button's style pads
+                    // one side (and pushes the icon off its center); the circle is drawn on the
+                    // button's center, so the icon is centered with no padding
+                    if (button.paddingLeft != 0 || button.paddingRight != 0 || button.paddingTop != 0 || button.paddingBottom != 0) {
+                        button.setPadding(0, 0, 0, 0)
+                    }
+                    (button as? android.widget.ImageView)?.let {
+                        if (it.scaleType != android.widget.ImageView.ScaleType.CENTER) it.scaleType = android.widget.ImageView.ScaleType.CENTER
+                    }
                     if (button.getTag(R.id.floating_menu_hooked) == true) continue
                     button.setTag(R.id.floating_menu_hooked, true)
                     button.setOnTouchListener(null) // the drag-open of the old overflow popup

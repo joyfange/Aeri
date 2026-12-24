@@ -71,7 +71,7 @@
     <string name="skin_match_night_dark">Dark</string>
     <string name="skin_match_dim">Scrim %1$d%%</string>
     <string name="skin_match_focus">Focus point</string>
-    <string name="skin_match_hint" formatted="false">Applying also sets card opacity to 92%. Everything can be changed later.</string>
+    <string name="skin_match_hint" formatted="false">Applying also sets card opacity to 96%. Everything can be changed later.</string>
     <string name="skin_match_apply">Apply match</string>
     <string name="skin_match_image_only">Image only</string>
     <string name="skin_match_applied">Applied. You can save this look as a skin on the Skins page.</string>

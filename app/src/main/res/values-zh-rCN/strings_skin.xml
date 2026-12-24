@@ -71,7 +71,7 @@
     <string name="skin_match_night_dark">深色</string>
     <string name="skin_match_dim">蒙版 %1$d%%</string>
     <string name="skin_match_focus">焦点</string>
-    <string name="skin_match_hint" formatted="false">应用搭配时卡片不透明度会设为 92%，之后都可以再改。</string>
+    <string name="skin_match_hint" formatted="false">应用搭配时卡片不透明度会设为 96%，之后都可以再改。</string>
     <string name="skin_match_apply">应用搭配</string>
     <string name="skin_match_image_only">只换背景图</string>
     <string name="skin_match_applied">已应用搭配，可以在「皮肤」里保存为皮肤。</string>

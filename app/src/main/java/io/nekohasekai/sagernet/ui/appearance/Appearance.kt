@@ -307,11 +307,11 @@ object Appearance {
     const val BACKGROUND_DIM_DARK = 50
 
     /** Round 33: the scrim over a background image in percent; -1 (auto) = 25 light, 35 dark */
-    // round 36: the automatic value is also the least: a lower scrim saved before (25 / 35 were
-    // written by the image match panel) left faces in a photo right under the text
+    // round 39: 45 / 50 % is the automatic value (and what the match panel proposes), not a floor:
+    // a scrim the user sets is used as set, 0-80 % (round 36-38 forced it up to the automatic value)
     fun backgroundDim(value: Int, dark: Boolean): Int {
         val auto = if (dark) BACKGROUND_DIM_DARK else BACKGROUND_DIM_LIGHT
-        return if (value < 0) auto else value.coerceIn(auto, BACKGROUND_DIM_MAX)
+        return if (value < 0) auto else value.coerceIn(0, BACKGROUND_DIM_MAX)
     }
 
     /** something is drawn behind the screens (an image or an animated background) */
@@ -344,7 +344,9 @@ object Appearance {
     /** round 17: 卡片不透明度 (percent) */
     // round 35: cards stay at least 92 % opaque over a background (text contrast); a lower value
     // saved before is kept in the settings and read as 92
-    const val CARD_OPACITY_MIN = 96 // 完整方案 (round 36: 94, round 35: 92)
+    // round 39: the user may set 30-100 % again (round 17's range); 96 % is what presets and the
+    // image match panel write (BackgroundMatch.CARD_OPACITY), not the least allowed
+    const val CARD_OPACITY_MIN = 30
     const val CARD_OPACITY_MAX = 100
 
     val cardOpacityPercent get() = DataStore.uiCardOpacity.coerceIn(CARD_OPACITY_MIN, CARD_OPACITY_MAX)

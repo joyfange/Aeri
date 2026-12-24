@@ -244,11 +244,11 @@ object BackgroundMatch {
         val dimLabel = label(context.getString(R.string.skin_match_dim, choice.dim))
         content.addView(dimLabel)
         content.addView(Slider(context).apply {
-            // round 38: from 45 %, the least the scrim gets anyway (45-80 in 5 % steps)
-            valueFrom = Appearance.BACKGROUND_DIM_LIGHT.toFloat()
+            // round 39: 0-80 % in 5 % steps, starting on the proposed 45 / 50 %
+            valueFrom = 0f
             valueTo = Appearance.BACKGROUND_DIM_MAX.toFloat()
             stepSize = 5f
-            value = ((choice.dim.coerceIn(Appearance.BACKGROUND_DIM_LIGHT, Appearance.BACKGROUND_DIM_MAX) / 5) * 5).toFloat()
+            value = ((choice.dim.coerceIn(0, Appearance.BACKGROUND_DIM_MAX) / 5) * 5).toFloat()
             setLabelFormatter { "${it.roundToInt()}%" }
             addOnChangeListener { slider, v, fromUser ->
                 val snapped = v.roundToInt()
