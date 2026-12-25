@@ -253,6 +253,8 @@
     <string name="no_proxies_found">No proxy found in the link</string>
     <string name="subscription_returned_web_page">The subscription server returned a web page instead of nodes, probably filtering by User-Agent. Set a custom User-Agent (e.g. v2rayN or ClashMeta) in the subscription settings.</string>
     <string name="subscription_filter_removes_all">The name filters remove all %1$d nodes of the subscription. The update was stopped and the group keeps its current nodes. Check the filters in the subscription settings.</string>
+    <!-- round 47 -->
+    <string name="subscription_too_large">Subscription is larger than 32 MB</string>
     <string name="subscription_filter_removes_all_confirm">The name filters remove all %1$d nodes of the subscription, so this update would empty the group. Continue anyway?</string>
     <string name="no_proxies_found_in_subscription">No proxy found in the subscription</string>
     <string name="no_proxies_found_in_file">No proxy found in the file</string>

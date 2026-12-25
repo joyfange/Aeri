@@ -60,9 +60,8 @@ object RawUpdater : GroupUpdater() {
         val link = subscription.link
         var proxies: List<AbstractBean>
         if (link.startsWith("content://", ignoreCase = true)) {
-            val contentText = app.contentResolver.openInputStream(link.toUri())
-                ?.bufferedReader()
-                ?.use { it.readText() }
+            // round 47: capped like a download
+            val contentText = readSubscriptionFile(link.toUri())?.let { String(it, Charsets.UTF_8) }
 
             proxies = contentText?.let { parseRaw(contentText) }
                 ?: error(app.getString(R.string.no_proxies_found_in_subscription))

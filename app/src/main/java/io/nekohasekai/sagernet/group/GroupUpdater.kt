@@ -66,7 +66,15 @@ abstract class GroupUpdater {
         val client = newSubscriptionClient()
         try {
             val response = client.newRequest().apply(build).execute()
-            response.getContent() // read the body now; GetContent keeps it for later calls
+            try {
+                response.getContent() // read the body now; GetContent keeps it for later calls
+            } catch (e: Exception) {
+                // round 47: the cap of the core says so in English; say it in the user's words
+                if (e.message?.contains("response body too large") == true) {
+                    error(app.getString(R.string.subscription_too_large))
+                }
+                throw e
+            }
             return response
         } finally {
             try {
@@ -75,6 +83,26 @@ abstract class GroupUpdater {
             }
         }
     }
+
+    /**
+     * Round 47: a local (content://) subscription read with the same cap as a download
+     * ([SUBSCRIPTION_MAX_BYTES]); a bigger file fails with subscription_too_large instead of being
+     * read whole into memory. Null when the file can not be opened.
+     */
+    protected fun readSubscriptionFile(uri: android.net.Uri): ByteArray? =
+        app.contentResolver.openInputStream(uri)?.use { input ->
+            val out = java.io.ByteArrayOutputStream()
+            val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+            var total = 0L
+            while (true) {
+                val read = input.read(buffer)
+                if (read < 0) break
+                total += read
+                if (total > SUBSCRIPTION_MAX_BYTES) error(app.getString(R.string.subscription_too_large))
+                out.write(buffer, 0, read)
+            }
+            out.toByteArray()
+        }
 
     /**
      * Round 30: the name filters left nothing of a subscription that did have nodes. Updating would

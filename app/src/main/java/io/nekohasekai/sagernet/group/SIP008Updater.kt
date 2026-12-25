@@ -40,9 +40,8 @@ object SIP008Updater : GroupUpdater() {
         val link = subscription.link
         val sip008Response: JsonObject
         if (link.startsWith("content://", ignoreCase = true)) {
-            val contentText = app.contentResolver.openInputStream(link.toUri())
-                ?.bufferedReader()
-                ?.use { it.readText() }
+            // round 47: capped like a download
+            val contentText = readSubscriptionFile(link.toUri())?.let { String(it, Charsets.UTF_8) }
 
             sip008Response = contentText?.let { parseJson(contentText).asJsonObject }
                 ?: error(app.getString(R.string.no_proxies_found_in_subscription))

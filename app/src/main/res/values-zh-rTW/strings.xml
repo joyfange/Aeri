@@ -139,6 +139,8 @@
     <string name="no_proxies_found">此連接不包含任何代理</string>
     <string name="subscription_returned_web_page">訂閱伺服器回傳的是網頁而非節點，可能依 User-Agent 攔截了用戶端。請在訂閱設定中自訂 User-Agent（例如 v2rayN 或 ClashMeta）。</string>
     <string name="subscription_filter_removes_all">名稱過濾把訂閱裡的 %1$d 個節點全部濾掉了，已停止更新並保留群組裡現有的節點。請檢查訂閱設定裡的過濾規則。</string>
+    <!-- round 47 -->
+    <string name="subscription_too_large">訂閱內容超過 32 MB</string>
     <string name="subscription_filter_removes_all_confirm">名稱過濾會濾掉訂閱裡的全部 %1$d 個節點，繼續更新會清空這個群組。確定繼續嗎？</string>
     <!-- plugin -->
     <string name="plugin">外掛程式</string>

@@ -50,7 +50,7 @@ object AgeUpdater : GroupUpdater() {
         val link = subscription.link
         var proxies: List<AbstractBean>
         if (link.startsWith("content://", ignoreCase = true)) {
-            val content = app.contentResolver.openInputStream(link.toUri())?.use { it.readBytes() }
+            val content = readSubscriptionFile(link.toUri()) // round 47: capped like a download
             val data = Libexclavecore.ageArmerDecrypt(content, subscription.agePrivateKey)
             proxies = data?.let { parseRaw(String(data)) } ?: error(app.getString(R.string.no_proxies_found_in_subscription))
         } else {
