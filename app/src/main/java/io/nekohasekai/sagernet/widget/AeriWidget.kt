@@ -28,6 +28,7 @@ import io.nekohasekai.sagernet.database.SagerDatabase
 import io.nekohasekai.sagernet.ktx.Logs
 import io.nekohasekai.sagernet.ktx.app
 import io.nekohasekai.sagernet.ktx.runOnDefaultDispatcher
+import io.nekohasekai.sagernet.ui.ProfileSelectActivity
 
 /**
  * round 48: 桌面小组件. Runs in the service process (":bg", see the manifest), so [serviceState] is
@@ -95,11 +96,19 @@ class AeriWidget : AppWidgetProvider() {
         /** reads the selected node from the database: not on the main thread */
         private fun buildViews(context: Context): RemoteViews {
             val state = serviceState
-            val name = try {
-                SagerDatabase.proxyDao.getById(DataStore.selectedProxy)?.displayName()
+            val profile = try {
+                SagerDatabase.proxyDao.getById(DataStore.selectedProxy)
             } catch (e: Exception) {
                 Logs.w(e)
                 null
+            }
+            val name = profile?.displayName()
+            // round 53: the last URL test of the node (ConfigurationFragment: 1 = ok, 2 / 3 = failed)
+            val latency = when {
+                profile == null -> ""
+                profile.status == 1 && profile.ping > 0 -> context.getString(R.string.widget_latency, profile.ping)
+                profile.status == 2 || profile.status == 3 -> context.getString(R.string.widget_latency_failed)
+                else -> ""
             }
             val active = state == BaseService.State.Connected || state == BaseService.State.Connecting
             return RemoteViews(context.packageName, R.layout.aeri_widget).apply {
@@ -119,6 +128,24 @@ class AeriWidget : AppWidgetProvider() {
                         context,
                         if (state == BaseService.State.Connected) R.color.aeri_widget_accent
                         else R.color.aeri_widget_text_secondary
+                    )
+                )
+                setTextViewText(R.id.aeri_widget_latency, latency)
+                setTextColor(
+                    R.id.aeri_widget_latency, ContextCompat.getColor(
+                        context,
+                        if (profile != null && profile.status == 1) R.color.aeri_widget_accent
+                        else R.color.aeri_widget_text_secondary
+                    )
+                )
+                // round 53: 切换 opens the node picker, which selects the node and reloads
+                setOnClickPendingIntent(
+                    R.id.aeri_widget_switch, PendingIntent.getActivity(
+                        context, 1,
+                        Intent(context, ProfileSelectActivity::class.java)
+                            .putExtra(ProfileSelectActivity.EXTRA_SWITCH, true)
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                        pendingFlags()
                     )
                 )
                 setImageViewResource(

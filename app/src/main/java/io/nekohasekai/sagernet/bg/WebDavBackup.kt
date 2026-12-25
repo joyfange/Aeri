@@ -51,6 +51,10 @@ object WebDavBackup {
         Key.WEBDAV_PASSWORD,
         Key.WEBDAV_FOLDER,
         Key.WEBDAV_AUTO_UPLOAD,
+        // round 53: the backup password and the encryption choice stay on this device too
+        Key.BACKUP_ENCRYPT,
+        Key.BACKUP_REMEMBER_PASSWORD,
+        Key.BACKUP_PASSWORD,
     )
 
     /** round 49: an answer other than 2xx; [code] is the HTTP status */
@@ -141,8 +145,18 @@ object WebDavBackup {
     ) : CoroutineWorker(appContext, params) {
         override suspend fun doWork(): Result {
             if (!DataStore.webdavAutoUpload || !isConfigured) return Result.success()
+            // round 53: with 加密备份 on, upload only when the password was remembered; never
+            // fall back to a plaintext upload
+            val password = if (DataStore.backupEncrypt) {
+                DataStore.backupPassword.takeIf { DataStore.backupRememberPassword && it.isNotEmpty() }
+                    ?: run {
+                        Logs.w("WebDAV auto upload skipped: backup encryption is on but no password is remembered")
+                        return Result.success()
+                    }
+            } else null
             return try {
-                upload(BackupFragment.doBackup(profile = true, rule = true, setting = true))
+                val backup = BackupFragment.doBackup(profile = true, rule = true, setting = true)
+                upload(if (password != null) BackupCrypto.encrypt(backup, password) else backup)
                 Result.success()
             } catch (e: HttpException) {
                 // a refused login or a missing folder will not fix itself: wait for tomorrow

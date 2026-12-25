@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- round 53: 恢复预览 and 加密备份 (ui/BackupFragment.kt, ui/BackupPreview.kt, bg/BackupCrypto.kt) -->
+    <string name="backup_encrypt">加密备份</string>
+    <string name="backup_encrypt_sum">导出、分享和上传到 WebDAV 的备份将用密码加密（AES-256-GCM），忘记密码将无法恢复。</string>
+    <string name="backup_change_password">修改密码</string>
+    <string name="backup_set_password">设置备份密码</string>
+    <string name="backup_password">密码</string>
+    <string name="backup_password_repeat">再次输入密码</string>
+    <string name="backup_remember_password">记住密码</string>
+    <string name="backup_password_hint">每天自动上传 WebDAV 仅在记住密码时进行，否则将跳过。</string>
+    <string name="backup_password_empty">请输入密码</string>
+    <string name="backup_password_mismatch">两次输入的密码不一致</string>
+    <string name="backup_password_wrong">密码错误，或文件已损坏</string>
+    <string name="backup_encrypted_file">加密备份，请输入密码</string>
+    <string name="backup_preview_title">恢复预览</string>
+    <string name="backup_preview_contains">此备份包含：</string>
+    <string name="backup_preview_profiles">分组 %1$d 个，节点 %2$d 个</string>
+    <string name="backup_preview_rules">路由规则 %1$d 条，资源文件 %2$d 个</string>
+    <string name="backup_preview_settings">设置项 %1$d 个</string>
+    <string name="backup_preview_images">主题 %1$d 个，壁纸图片 %2$d 张</string>
+    <string name="backup_preview_nothing">未选择要导入的内容</string>
+    <string name="backup_overwrite_title">将覆盖当前的：</string>
+    <string name="backup_overwrite_profiles">%1$d 个分组和 %2$d 个节点</string>
+    <string name="backup_overwrite_rules">%1$d 条路由规则和 %2$d 个资源文件</string>
+    <string name="backup_overwrite_settings">全部 %1$d 项设置（保留 WebDAV 与备份密码）</string>
+    <string name="backup_overwrite_skins">同 ID 的主题与壁纸图片</string>
+    <!-- round 53: 订阅更新失败原因, 重命名 and 排序 (group/SubscriptionFailure.kt, ui/GroupFragment.kt) -->
+    <string name="subscription_failure_network">网络错误，无法连接服务器</string>
+    <string name="subscription_failure_timeout">连接超时</string>
+    <string name="subscription_failure_certificate">证书校验失败</string>
+    <string name="subscription_failure_http_auth">拒绝访问（HTTP %1$d），订阅可能已失效</string>
+    <string name="subscription_failure_http_not_found">订阅地址不存在（HTTP %1$d）</string>
+    <string name="subscription_failure_http_client">请求被拒绝（HTTP %1$d）</string>
+    <string name="subscription_failure_http_server">服务器错误（HTTP %1$d）</string>
+    <string name="subscription_failure_too_large">订阅内容过大</string>
+    <string name="subscription_failure_web_page">返回了网页而非节点，可尝试更换 User-Agent</string>
+    <string name="subscription_failure_parse">无法解析订阅内容</string>
+    <string name="subscription_failure_no_nodes">订阅中没有节点</string>
+    <string name="subscription_failure_filter_empty">过滤后没有节点</string>
+    <string name="subscription_failure_unknown">未知错误</string>
+    <string name="subscription_failure_card">更新失败：%1$s</string>
+    <string name="subscription_failure_snackbar">%1$s 更新失败：%2$s</string>
+    <string name="group_rename">重命名</string>
+    <string name="group_rename_title">重命名分组</string>
+    <string name="group_move_up">上移</string>
+    <string name="group_move_down">下移</string>
+    <string name="group_sort">排序</string>
+    <string name="group_sort_by_name">按名称排序</string>
+    <string name="group_sort_by_count">按节点数排序</string>
+    <string name="group_sort_manual">手动排序（拖动卡片）</string>
+    <string name="group_sort_manual_hint">长按分组卡片并拖动即可排序，也可在卡片菜单中上移 / 下移</string>
+    <string name="group_sorted">分组已排序</string>
+    <!-- round 53: 搜索设置 (ui/SettingsSearch.kt) and confirming destructive actions (widget/DangerConfirm.kt) -->
+    <string name="settings_search">搜索设置</string>
+    <string name="settings_search_hint">设置名称或说明</string>
+    <string name="settings_search_empty">没有匹配的设置</string>
+    <string name="danger_confirm_word">确认</string>
+    <string name="danger_type_hint">输入“%1$s”以继续</string>
+    <string name="danger_countdown">%1$s（%2$d）</string>
+    <!-- round 53: 桌面小组件 latency and 切换 (widget/AeriWidget.kt) -->
+    <string name="widget_switch">切换</string>
+    <string name="widget_latency">%1$d ms</string>
+    <string name="widget_latency_failed">不可用</string>
+    <string name="widget_latency_preview">120 ms</string>
+    <!-- round 53: 分享订阅链接二维码 in the group card menu (ui/GroupFragment.kt) -->
+    <string name="group_share_subscription_qr">分享订阅链接二维码</string>
+    <!-- round 53: 规则集自动更新 (bg/AssetUpdater.kt) -->
+    <string name="rules_auto_update">规则集自动更新</string>
+    <string-array name="rules_auto_update_entry">
+        <item>关闭</item>
+        <item>每天</item>
+        <item>每周</item>
+    </string-array>
+</resources>

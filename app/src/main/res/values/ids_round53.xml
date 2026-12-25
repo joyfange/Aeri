@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- round 53: the group card menu (ui/GroupFragment.kt) -->
+    <item name="action_rename_group" type="id" />
+    <item name="action_move_group_up" type="id" />
+    <item name="action_move_group_down" type="id" />
+    <item name="action_subscription_qr" type="id" />
+</resources>

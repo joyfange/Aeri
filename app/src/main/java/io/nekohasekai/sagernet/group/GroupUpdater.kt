@@ -132,7 +132,8 @@ abstract class GroupUpdater {
         if (byUser && userInterface != null &&
             userInterface.confirm(app.getString(R.string.subscription_filter_removes_all_confirm, parsedCount))
         ) return
-        error(app.getString(R.string.subscription_filter_removes_all, parsedCount))
+        // round 53: its own type so that the failure reads as 过滤后没有节点
+        throw SubscriptionFailure.FilterEmptyException(app.getString(R.string.subscription_filter_removes_all, parsedCount))
     }
 
     data class Progress(
@@ -182,6 +183,8 @@ abstract class GroupUpdater {
                         SubscriptionType.AGE -> AgeUpdater
                         else -> error("unsupported")
                     }.doUpdate(proxyGroup, subscription, userInterface, byUser)
+                    // round 53: the card no longer shows the last failure
+                    if (SubscriptionFailure.clear(proxyGroup.id)) GroupManager.postReload(proxyGroup.id)
                     // round 48: 订阅到期与流量提醒 with the userinfo just fetched
                     try {
                         SubscriptionReminder.checkGroup(proxyGroup.id)
@@ -191,8 +194,16 @@ abstract class GroupUpdater {
                     true
                 } catch (e: Throwable) {
                     Logs.w(e)
+                    // round 53: a short reason, kept for the group card until the next good update
+                    val failure = if (e is CancellationException) null else SubscriptionFailure.classify(e)
+                    if (failure != null) SubscriptionFailure.record(proxyGroup.id, failure)
                     if (byUser && userInterface != null) {
-                        userInterface.onUpdateFailure(proxyGroup, e.readableMessage)
+                        userInterface.onUpdateFailure(
+                            proxyGroup,
+                            failure?.let {
+                                app.getString(R.string.subscription_failure_snackbar, proxyGroup.displayName(), it.message(app))
+                            } ?: e.readableMessage
+                        )
                     }
                     finishUpdate(proxyGroup)
                     false

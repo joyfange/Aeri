@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- round 53: 恢复预览 and 加密备份 (ui/BackupFragment.kt, ui/BackupPreview.kt, bg/BackupCrypto.kt) -->
+    <string name="backup_encrypt">Encrypt backup</string>
+    <string name="backup_encrypt_sum">Exported, shared and WebDAV backups are encrypted with a password (AES-256-GCM). Without the password they cannot be restored.</string>
+    <string name="backup_change_password">Change password</string>
+    <string name="backup_set_password">Backup password</string>
+    <string name="backup_password">Password</string>
+    <string name="backup_password_repeat">Repeat password</string>
+    <string name="backup_remember_password">Remember password</string>
+    <string name="backup_password_hint">The daily WebDAV upload only runs with a remembered password; otherwise it is skipped.</string>
+    <string name="backup_password_empty">Enter a password</string>
+    <string name="backup_password_mismatch">The passwords do not match</string>
+    <string name="backup_password_wrong">Wrong password, or the file is damaged</string>
+    <string name="backup_encrypted_file">Encrypted backup: enter its password</string>
+    <string name="backup_preview_title">Restore preview</string>
+    <string name="backup_preview_contains">This backup contains:</string>
+    <string name="backup_preview_profiles">Groups: %1$d, profiles: %2$d</string>
+    <string name="backup_preview_rules">Routing rules: %1$d, assets: %2$d</string>
+    <string name="backup_preview_settings">Setting keys: %1$d</string>
+    <string name="backup_preview_images">Skins: %1$d, wallpaper images: %2$d</string>
+    <string name="backup_preview_nothing">Nothing selected to import</string>
+    <string name="backup_overwrite_title">This will overwrite the current:</string>
+    <string name="backup_overwrite_profiles">groups (%1$d) and profiles (%2$d)</string>
+    <string name="backup_overwrite_rules">routing rules (%1$d) and assets (%2$d)</string>
+    <string name="backup_overwrite_settings">settings (%1$d keys, WebDAV and the backup password are kept)</string>
+    <string name="backup_overwrite_skins">skins and wallpaper images with the same ID</string>
+    <!-- round 53: 订阅更新失败原因, 重命名 and 排序 (group/SubscriptionFailure.kt, ui/GroupFragment.kt) -->
+    <string name="subscription_failure_network">Network error, cannot reach the server</string>
+    <string name="subscription_failure_timeout">Connection timed out</string>
+    <string name="subscription_failure_certificate">Certificate check failed</string>
+    <string name="subscription_failure_http_auth">Access denied (HTTP %1$d), the subscription may have expired</string>
+    <string name="subscription_failure_http_not_found">Subscription not found (HTTP %1$d)</string>
+    <string name="subscription_failure_http_client">Request rejected (HTTP %1$d)</string>
+    <string name="subscription_failure_http_server">Server error (HTTP %1$d)</string>
+    <string name="subscription_failure_too_large">Subscription too large</string>
+    <string name="subscription_failure_web_page">Got a web page, not nodes: try another User-Agent</string>
+    <string name="subscription_failure_parse">Cannot parse the subscription</string>
+    <string name="subscription_failure_no_nodes">No nodes in the subscription</string>
+    <string name="subscription_failure_filter_empty">No nodes left after the name filters</string>
+    <string name="subscription_failure_unknown">Unknown error</string>
+    <string name="subscription_failure_card">Update failed: %1$s</string>
+    <string name="subscription_failure_snackbar">%1$s update failed: %2$s</string>
+    <string name="group_rename">Rename</string>
+    <string name="group_rename_title">Rename group</string>
+    <string name="group_move_up">Move up</string>
+    <string name="group_move_down">Move down</string>
+    <string name="group_sort">Sort</string>
+    <string name="group_sort_by_name">By name</string>
+    <string name="group_sort_by_count">By number of nodes</string>
+    <string name="group_sort_manual">Manually (drag the cards)</string>
+    <string name="group_sort_manual_hint">Long-press a group card and drag it, or use Move up / Move down in its menu</string>
+    <string name="group_sorted">Groups sorted</string>
+    <!-- round 53: 搜索设置 (ui/SettingsSearch.kt) and confirming destructive actions (widget/DangerConfirm.kt) -->
+    <string name="settings_search">Search settings</string>
+    <string name="settings_search_hint">Setting name or description</string>
+    <string name="settings_search_empty">No matching settings</string>
+    <string name="danger_confirm_word">confirm</string>
+    <string name="danger_type_hint">Type “%1$s” to continue</string>
+    <string name="danger_countdown">%1$s (%2$d)</string>
+    <!-- round 53: 桌面小组件 latency and 切换 (widget/AeriWidget.kt) -->
+    <string name="widget_switch">Switch</string>
+    <string name="widget_latency">%1$d ms</string>
+    <string name="widget_latency_failed">Unavailable</string>
+    <string name="widget_latency_preview">120 ms</string>
+    <!-- round 53: 分享订阅链接二维码 in the group card menu (ui/GroupFragment.kt) -->
+    <string name="group_share_subscription_qr">Share subscription link as QR code</string>
+    <!-- round 53: 规则集自动更新 (bg/AssetUpdater.kt) -->
+    <string name="rules_auto_update">Rule set auto update</string>
+    <string-array name="rules_auto_update_entry">
+        <item>Off</item>
+        <item>Daily</item>
+        <item>Weekly</item>
+    </string-array>
+</resources>

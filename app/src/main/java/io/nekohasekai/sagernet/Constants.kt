@@ -428,6 +428,14 @@ object Key {
     const val LOG_MASK_EXPORT = "logMaskExport"
     // round 52: 流量 趋势 range: 0 今天, 1 7 天, 2 30 天
     const val TRAFFIC_TREND_RANGE = "trafficTrendRange"
+    // round 53: 加密备份 (bg/BackupCrypto.kt); kept out of backups (see WebDavBackup.KEYS)
+    const val BACKUP_ENCRYPT = "backupEncrypt"
+    const val BACKUP_REMEMBER_PASSWORD = "backupRememberPassword"
+    const val BACKUP_PASSWORD = "backupPassword"
+    // round 53: the last update failure of each subscription group (group/SubscriptionFailure.kt)
+    const val SUBSCRIPTION_UPDATE_FAILURES = "subscriptionUpdateFailures"
+    // round 53: 规则集自动更新 (bg/AssetUpdater.kt): 0 off, 1 daily, 2 weekly
+    const val RULES_AUTO_UPDATE = "rulesAutoUpdate"
 
 }
 

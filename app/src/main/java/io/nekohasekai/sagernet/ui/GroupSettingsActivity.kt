@@ -37,6 +37,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import androidx.preference.*
 import io.nekohasekai.sagernet.widget.MaterialAlertDialogBuilder
+import io.nekohasekai.sagernet.widget.DangerConfirm
 import io.nekohasekai.sagernet.GroupType
 import io.nekohasekai.sagernet.Key
 import io.nekohasekai.sagernet.R
@@ -330,16 +331,15 @@ class GroupSettingsActivity(
             if (DataStore.editingId == 0L) {
                 finish()
             } else {
-                MaterialAlertDialogBuilder(this)
-                    .setTitle(R.string.delete_group_prompt)
-                    .setPositiveButton(android.R.string.ok) { _, _ ->
-                        runOnDefaultDispatcher {
-                            GroupManager.deleteGroup(DataStore.editingId)
-                        }
-                        finish()
+                // round 53: the group and all its nodes, no undo: a red button after a 3 s wait
+                DangerConfirm.show(
+                    this, getString(R.string.delete_group_prompt), null, DangerConfirm.Level.COUNTDOWN,
+                ) {
+                    runOnDefaultDispatcher {
+                        GroupManager.deleteGroup(DataStore.editingId)
                     }
-                    .setNegativeButton(android.R.string.cancel, null)
-                    .show()
+                    finish()
+                }
             }
             true
         }

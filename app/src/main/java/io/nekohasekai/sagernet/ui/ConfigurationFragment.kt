@@ -78,6 +78,7 @@ import io.nekohasekai.sagernet.group.RawUpdater
 import io.nekohasekai.sagernet.ktx.*
 import io.nekohasekai.sagernet.plugin.PluginManager
 import io.nekohasekai.sagernet.ui.profile.*
+import io.nekohasekai.sagernet.widget.DangerConfirm
 import io.nekohasekai.sagernet.widget.QRCodeDialog
 import io.nekohasekai.sagernet.widget.UndoSnackbarManager
 import kotlinx.coroutines.*
@@ -810,6 +811,7 @@ class ConfigurationFragment @JvmOverloads constructor(
                                 }
                                 .setNegativeButton(android.R.string.cancel, null)
                                 .show()
+                                .also { DangerConfirm.arm(it, DangerConfirm.Level.RED) } // round 53
                         }
                     }
                 }
@@ -859,6 +861,7 @@ class ConfigurationFragment @JvmOverloads constructor(
                                 }
                                 .setNegativeButton(android.R.string.cancel, null)
                                 .show()
+                                .also { DangerConfirm.arm(it, DangerConfirm.Level.RED) } // round 53
                         }
                     }
                 }

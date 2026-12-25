@@ -42,6 +42,15 @@ class SettingsFragment : ToolbarFragment(R.layout.layout_config_settings) {
 
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, pageBackCallback)
 
+        // round 53: 搜索设置
+        toolbar.inflateMenu(R.menu.settings_menu)
+        toolbar.setOnMenuItemClickListener {
+            if (it.itemId == R.id.action_search_settings) {
+                openSearch()
+                true
+            } else false
+        }
+
         // an appearance change recreates the activity: a sub page that was open is restored with it
         val restoredPage = if (savedInstanceState != null) {
             when (val page = parentFragmentManager.findFragmentById(R.id.settings)) {
@@ -81,6 +90,35 @@ class SettingsFragment : ToolbarFragment(R.layout.layout_config_settings) {
         showChrome(page)
     }
 
+    /** round 53: 搜索设置 over the rows of the settings and its appearance pages */
+    private fun openSearch() {
+        val current = parentFragmentManager.findFragmentById(R.id.settings) as? SettingsPreferenceFragment ?: return
+        val screen = current.preferenceScreen ?: return
+        SettingsSearch.show(requireContext(), SettingsSearch.collect(requireContext(), screen)) {
+            openSearchResult(it)
+        }
+    }
+
+    /** round 53: shows the page of a search result and scrolls to its row */
+    private fun openSearchResult(entry: SettingsSearch.Entry) {
+        if (!isAdded || view == null) return
+        val page = entry.page
+        if (page == null) {
+            val current = parentFragmentManager.findFragmentById(R.id.settings) as? SettingsPreferenceFragment ?: return
+            val preference = entry.preference
+            if (preference != null) current.scrollToPreference(preference)
+            else entry.key?.let { current.scrollToPreference(it) }
+            return
+        }
+        val fragment = AppearanceSettingsFragment.newInstance(page)
+        parentFragmentManager.beginTransaction()
+            .replace(R.id.settings, fragment)
+            .commitNowAllowingStateLoss()
+        showChrome(page)
+        // before the list exists the scroll waits for it (PreferenceFragmentCompat)
+        entry.key?.let { fragment.scrollToPreference(it) }
+    }
+
     /** round 44: a page opened from 我的 goes back to 我的, not to the settings */
     private val direct get() = arguments?.getBoolean(ARG_DIRECT) == true
 
@@ -99,6 +137,8 @@ class SettingsFragment : ToolbarFragment(R.layout.layout_config_settings) {
     /** title and navigation button of the settings ([page] null) or of a sub page (back arrow) */
     private fun showChrome(page: String?) {
         pageBackCallback.isEnabled = page != null
+        // round 53: the search covers the settings page, shown there only
+        toolbar.menu.findItem(R.id.action_search_settings)?.isVisible = page == null
         if (page == null) {
             toolbar.setTitle(R.string.settings)
             setupNavigationButton() // round 35: back to 我的

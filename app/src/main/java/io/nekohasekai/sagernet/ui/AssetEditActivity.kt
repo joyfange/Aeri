@@ -33,6 +33,7 @@ import androidx.core.view.updatePadding
 import androidx.preference.PreferenceDataStore
 import androidx.preference.PreferenceFragmentCompat
 import io.nekohasekai.sagernet.widget.MaterialAlertDialogBuilder
+import io.nekohasekai.sagernet.widget.DangerConfirm
 import io.nekohasekai.sagernet.Key
 import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.database.AssetEntity
@@ -229,6 +230,7 @@ class AssetEditActivity(
                     }
                     .setNegativeButton(android.R.string.cancel, null)
                     .show()
+                    .also { DangerConfirm.arm(it, DangerConfirm.Level.RED) } // round 53
             }
             true
         }

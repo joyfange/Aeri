@@ -27,6 +27,7 @@ import android.provider.OpenableColumns
 import android.view.View
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
 import androidx.core.content.FileProvider
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -34,6 +35,7 @@ import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import androidx.core.widget.doAfterTextChanged
 import io.nekohasekai.sagernet.widget.MaterialAlertDialogBuilder
+import io.nekohasekai.sagernet.widget.DangerConfirm
 import com.google.gson.GsonBuilder
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
@@ -41,16 +43,20 @@ import com.jakewharton.processphoenix.ProcessPhoenix
 import io.nekohasekai.sagernet.BuildConfig
 import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.SagerNet
+import io.nekohasekai.sagernet.bg.BackupCrypto
 import io.nekohasekai.sagernet.bg.WebDavBackup
 import io.nekohasekai.sagernet.database.*
 import io.nekohasekai.sagernet.database.preference.KeyValuePair
 import io.nekohasekai.sagernet.ui.appearance.SkinImages
 import io.nekohasekai.sagernet.database.preference.PublicDatabase
 import io.nekohasekai.sagernet.databinding.LayoutBackupBinding
+import io.nekohasekai.sagernet.databinding.LayoutBackupPasswordBinding
 import io.nekohasekai.sagernet.databinding.LayoutImportBinding
 import io.nekohasekai.sagernet.databinding.LayoutProgressBinding
 import io.nekohasekai.sagernet.ktx.*
+import kotlinx.coroutines.suspendCancellableCoroutine
 import java.io.File
+import kotlin.coroutines.resume
 import kotlin.io.encoding.Base64
 
 class BackupFragment : NamedFragment(R.layout.layout_backup) {
@@ -154,13 +160,16 @@ class BackupFragment : NamedFragment(R.layout.layout_backup) {
             )
             insets
         }
+        setupEncryption(binding)
+
         binding.actionExport.setOnClickListener {
             runOnDefaultDispatcher {
-                content = doBackup(
+                // round 53: 加密备份
+                content = encryptIfEnabled(doBackup(
                     binding.backupConfigurations.isChecked,
                     binding.backupRules.isChecked,
                     binding.backupSettings.isChecked
-                )
+                )) ?: return@runOnDefaultDispatcher
                 onMainDispatcher {
                     startFilesForResult(
                         exportSettings, "exclave_backup_${System.currentTimeMillis()}.json"
@@ -171,11 +180,12 @@ class BackupFragment : NamedFragment(R.layout.layout_backup) {
 
         binding.actionShare.setOnClickListener {
             runOnDefaultDispatcher {
-                content = doBackup(
+                // round 53: 加密备份
+                content = encryptIfEnabled(doBackup(
                     binding.backupConfigurations.isChecked,
                     binding.backupRules.isChecked,
                     binding.backupSettings.isChecked
-                )
+                )) ?: return@runOnDefaultDispatcher
                 app.cacheDir.mkdirs()
                 val cacheFile = File(
                     app.cacheDir, "exclave_backup_${System.currentTimeMillis()}.json"
@@ -249,8 +259,14 @@ class BackupFragment : NamedFragment(R.layout.layout_backup) {
             val setting = binding.backupSettings.isChecked
             binding.webdavUpload.isEnabled = false
             runOnDefaultDispatcher {
+                // round 53: 加密备份; cancelling the password dialog cancels the upload
+                val backup = encryptIfEnabled(doBackup(profile, rule, setting))
+                if (backup == null) {
+                    onMainDispatcher { binding.webdavUpload.isEnabled = true }
+                    return@runOnDefaultDispatcher
+                }
                 val message = try {
-                    WebDavBackup.upload(doBackup(profile, rule, setting))
+                    WebDavBackup.upload(backup)
                     app.getString(R.string.webdav_uploaded)
                 } catch (e: Exception) {
                     Logs.w(e)
@@ -289,6 +305,100 @@ class BackupFragment : NamedFragment(R.layout.layout_backup) {
             }
         }
     }
+
+    // round 53: 加密备份. The password of this session, or the remembered one
+    private var sessionPassword: String? = null
+
+    private fun knownPassword(): String? = sessionPassword
+        ?: DataStore.backupPassword.takeIf { DataStore.backupRememberPassword && it.isNotEmpty() }
+
+    private fun setupEncryption(binding: LayoutBackupBinding) {
+        binding.backupEncrypt.isChecked = DataStore.backupEncrypt
+        binding.backupChangePassword.isVisible = DataStore.backupEncrypt
+        binding.backupEncrypt.setOnCheckedChangeListener { button, isChecked ->
+            if (!isChecked) {
+                DataStore.backupEncrypt = false
+                binding.backupChangePassword.isVisible = false
+                return@setOnCheckedChangeListener
+            }
+            if (knownPassword() != null) {
+                DataStore.backupEncrypt = true
+                binding.backupChangePassword.isVisible = true
+                return@setOnCheckedChangeListener
+            }
+            runOnMainDispatcher {
+                if (askPassword(newPassword = true) != null) {
+                    DataStore.backupEncrypt = true
+                    binding.backupChangePassword.isVisible = true
+                } else {
+                    button.isChecked = false
+                }
+            }
+        }
+        binding.backupChangePassword.setOnClickListener {
+            runOnMainDispatcher { askPassword(newPassword = true) }
+        }
+    }
+
+    /**
+     * round 53: the backup as it is written out: wrapped by [BackupCrypto] when 加密备份 is on,
+     * asking for a password first when none is known; null when the user cancelled.
+     */
+    private suspend fun encryptIfEnabled(backup: String): String? {
+        if (!DataStore.backupEncrypt) return backup
+        val password = knownPassword() ?: onMainDispatcher {
+            if (isAdded) askPassword(newPassword = true) else null
+        } ?: return null
+        return BackupCrypto.encrypt(backup, password)
+    }
+
+    /**
+     * round 53: the password dialog. [newPassword] asks twice and offers 记住密码 (saved to
+     * [DataStore]); otherwise it asks once for the password of an encrypted file. Main thread.
+     */
+    private suspend fun askPassword(newPassword: Boolean, error: String? = null): String? =
+        suspendCancellableCoroutine { cont ->
+            val view = LayoutBackupPasswordBinding.inflate(layoutInflater)
+            view.passwordRepeatLayout.isVisible = newPassword
+            view.rememberPassword.isVisible = newPassword
+            view.passwordHint.isVisible = newPassword
+            view.rememberPassword.isChecked = DataStore.backupRememberPassword
+            view.passwordLayout.error = error
+            var done = false
+            val dialog = MaterialAlertDialogBuilder(requireContext())
+                .setTitle(if (newPassword) R.string.backup_set_password else R.string.backup_encrypted_file)
+                .setView(view.root)
+                .setPositiveButton(android.R.string.ok, null)
+                .setNegativeButton(android.R.string.cancel, null)
+                .create()
+            dialog.setOnDismissListener {
+                if (!done) {
+                    done = true
+                    cont.resume(null)
+                }
+            }
+            dialog.show()
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val password = view.password.text?.toString() ?: ""
+                if (password.isEmpty()) {
+                    view.passwordLayout.error = getString(R.string.backup_password_empty)
+                    return@setOnClickListener
+                }
+                if (newPassword) {
+                    if (password != view.passwordRepeat.text?.toString()) {
+                        view.passwordLayout.error = null
+                        view.passwordRepeatLayout.error = getString(R.string.backup_password_mismatch)
+                        return@setOnClickListener
+                    }
+                    sessionPassword = password
+                    DataStore.backupRememberPassword = view.rememberPassword.isChecked
+                    DataStore.backupPassword = if (view.rememberPassword.isChecked) password else ""
+                }
+                done = true
+                cont.resume(password)
+                dialog.dismiss()
+            }
+        }
 
     // round 49: a short reason for a failed WebDAV request
     private fun webDavError(e: Exception, upload: Boolean): String = when {
@@ -330,7 +440,7 @@ class BackupFragment : NamedFragment(R.layout.layout_backup) {
             Toast.makeText(app, R.string.invalid_backup_file, Toast.LENGTH_LONG).show()
         }
 
-        val content = try {
+        var content = try {
             parseJson((requireContext().contentResolver.openInputStream(file)
                 ?: error("cannot open $fileName")).use {
                 it.bufferedReader().readText()
@@ -339,6 +449,10 @@ class BackupFragment : NamedFragment(R.layout.layout_backup) {
             Logs.w(e)
             invalid()
             return
+        }
+        // round 53: an encrypted backup: try the known password, then ask until it fits
+        if (BackupCrypto.isEncrypted(content)) {
+            content = decryptBackup(content) ?: return
         }
         val version = try {
             content.getInt("version")
@@ -350,8 +464,13 @@ class BackupFragment : NamedFragment(R.layout.layout_backup) {
             return
         }
 
+        // round 53: restore preview, what the file holds and what the checked parts overwrite
+        val preview = BackupPreview.of(content)
+        val current = onDefaultDispatcher { BackupPreview.current() }
+
         onMainDispatcher {
             val import = LayoutImportBinding.inflate(layoutInflater)
+            import.importContents.text = preview.describe(requireContext())
             if (!content.contains("profiles")) {
                 import.backupConfigurations.isVisible = false
             }
@@ -361,7 +480,7 @@ class BackupFragment : NamedFragment(R.layout.layout_backup) {
             if (!content.contains("settings")) {
                 import.backupSettings.isVisible = false
             }
-            MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.backup_import)
+            val previewDialog = MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.backup_preview_title)
                 .apply {
                     // make it clear that this file cannot restore nodes and groups
                     if (!content.contains("profiles")) setMessage(R.string.backup_no_profiles)
@@ -405,6 +524,52 @@ class BackupFragment : NamedFragment(R.layout.layout_backup) {
                 }
                 .setNegativeButton(android.R.string.cancel, null)
                 .show()
+            // round 53: keep the warning in step with the checked parts; the red 导入 button waits
+            // 3 s (it overwrites what is checked) and needs something checked
+            var hasSelection = true
+            val refreshButton = DangerConfirm.arm(previewDialog, DangerConfirm.Level.COUNTDOWN) { hasSelection }
+            fun updateWarning() {
+                val warning = current.overwriteWarning(
+                    requireContext(),
+                    profile = import.backupConfigurations.isVisible && import.backupConfigurations.isChecked,
+                    rule = import.backupRules.isVisible && import.backupRules.isChecked,
+                    setting = import.backupSettings.isVisible && import.backupSettings.isChecked,
+                )
+                import.importWarning.text = warning ?: getString(R.string.backup_preview_nothing)
+                hasSelection = warning != null
+                refreshButton()
+            }
+            updateWarning()
+            import.backupConfigurations.setOnCheckedChangeListener { _, _ -> updateWarning() }
+            import.backupRules.setOnCheckedChangeListener { _, _ -> updateWarning() }
+            import.backupSettings.setOnCheckedChangeListener { _, _ -> updateWarning() }
+        }
+    }
+
+    /** round 53: the plain backup inside an encrypted one, or null (cancelled or not a backup) */
+    private suspend fun decryptBackup(encrypted: JsonObject): JsonObject? {
+        var password = knownPassword()
+        var error: String? = null
+        while (true) {
+            if (password == null) {
+                password = onMainDispatcher {
+                    if (isAdded) askPassword(newPassword = false, error = error) else null
+                } ?: return null
+            }
+            val tried = password
+            try {
+                val plain = onDefaultDispatcher { BackupCrypto.decrypt(encrypted, tried) }
+                return parseJson(plain).asJsonObject
+            } catch (_: BackupCrypto.WrongPasswordException) {
+                error = getString(R.string.backup_password_wrong)
+                password = null
+            } catch (e: Exception) {
+                Logs.w(e)
+                onMainDispatcher {
+                    Toast.makeText(app, R.string.invalid_backup_file, Toast.LENGTH_LONG).show()
+                }
+                return null
+            }
         }
     }
 

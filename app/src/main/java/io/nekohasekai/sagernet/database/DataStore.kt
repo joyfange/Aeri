@@ -616,6 +616,14 @@ object DataStore : OnPreferenceDataStoreChangeListener {
     var logMaskExport by configurationStore.boolean(Key.LOG_MASK_EXPORT) { true }
     // round 52: 流量 趋势 range (0 今天, 1 7 天, 2 30 天)
     var trafficTrendRange by configurationStore.int(Key.TRAFFIC_TREND_RANGE) { 1 }
+    // round 53: 加密备份; the password is only stored when the user chose 记住密码
+    var backupEncrypt by configurationStore.boolean(Key.BACKUP_ENCRYPT)
+    var backupRememberPassword by configurationStore.boolean(Key.BACKUP_REMEMBER_PASSWORD)
+    var backupPassword by configurationStore.string(Key.BACKUP_PASSWORD) { "" }
+    // round 53: JSON of group id to its last update failure, see SubscriptionFailure
+    var subscriptionUpdateFailures by configurationStore.string(Key.SUBSCRIPTION_UPDATE_FAILURES) { "" }
+    // round 53: 规则集自动更新, AssetUpdater.AUTO_UPDATE_*
+    var rulesAutoUpdate by configurationStore.stringToInt(Key.RULES_AUTO_UPDATE)
 
     enum class ExperimentalFlags(val isBoolean: Boolean) {
         singuot(true),

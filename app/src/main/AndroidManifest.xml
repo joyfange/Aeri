@@ -113,9 +113,7 @@
 
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
             </intent-filter>
-            <intent-filter>
-                <action android:name="android.service.quicksettings.action.QS_TILE_PREFERENCES" />
-            </intent-filter>
+            <!-- round 53: QS_TILE_PREFERENCES moved to the TilePreferences alias (node picker) -->
 
             <intent-filter android:label="@string/profile_import">
                 <action android:name="android.intent.action.VIEW" />
@@ -249,6 +247,18 @@
             android:label="@string/select_profile"
             android:launchMode="singleTask"
             android:parentActivityName="io.nekohasekai.sagernet.ui.MainActivity" />
+        <!-- round 53: a long press on the quick settings tile opens the node picker, which switches
+             the node (ProfileSelectActivity.ACTION_QS_TILE_PREFERENCES) -->
+        <activity-alias
+            android:name="io.nekohasekai.sagernet.ui.TilePreferences"
+            android:exported="true"
+            android:label="@string/select_profile"
+            android:targetActivity="io.nekohasekai.sagernet.ui.ProfileSelectActivity">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE_PREFERENCES" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity-alias>
         <activity
             android:name="io.nekohasekai.sagernet.ui.StunActivity"
             android:launchMode="singleTask"
