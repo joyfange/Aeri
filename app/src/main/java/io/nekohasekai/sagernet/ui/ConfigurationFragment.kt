@@ -70,6 +70,8 @@ import io.nekohasekai.sagernet.fmt.AbstractBean
 import io.nekohasekai.sagernet.fmt.exportBackup
 import io.nekohasekai.sagernet.fmt.v2ray.StandardV2RayBean
 import io.nekohasekai.sagernet.fmt.wireguard.toConf
+import io.nekohasekai.sagernet.group.FullConfigApplier
+import io.nekohasekai.sagernet.group.FullConfigImporter
 import io.nekohasekai.sagernet.group.GroupUpdater
 import io.nekohasekai.sagernet.group.Protocols
 import io.nekohasekai.sagernet.group.RawUpdater
@@ -443,6 +445,8 @@ class ConfigurationFragment @JvmOverloads constructor(
                     }
 
                 val proxies = mutableListOf<AbstractBean>()
+                // round 50: a single (non-zip) file may be a full Clash / sing-box config
+                var fullConfigText: String? = null
                 if (fileName != null && fileName.endsWith(".zip")) {
                     // try parse wireguard zip
                     ZipInputStream(requireContext().contentResolver.openInputStream(file)!!).use { zip ->
@@ -459,6 +463,7 @@ class ConfigurationFragment @JvmOverloads constructor(
                         it.bufferedReader().readText()
                     }
                     RawUpdater.parseRaw(fileText)?.let { pl -> proxies.addAll(pl) }
+                    fullConfigText = fileText
                 }
 
                 if (proxies.isEmpty()) {
@@ -469,7 +474,7 @@ class ConfigurationFragment @JvmOverloads constructor(
                             snackbar(getString(R.string.no_proxies_found_in_file)).show()
                         }
                     }
-                } else import(proxies)
+                } else importWithFullConfig(fullConfigText, proxies)
             } catch (e: Exception) {
                 Logs.w(e)
                 onMainDispatcher {
@@ -520,13 +525,50 @@ class ConfigurationFragment @JvmOverloads constructor(
         }
     }
 
-    private suspend fun finishImport(proxies: List<AbstractBean>) {
+    /**
+     * round 50: when [text] is a full Clash / sing-box config with groups, rules or DNS, asks which of
+     * them to import with the nodes ("检测到完整配置"); otherwise the plain [import].
+     */
+    private suspend fun importWithFullConfig(text: String?, proxies: List<AbstractBean>) {
+        val config = text?.let { FullConfigImporter.parse(it) }
+        if (config == null) {
+            import(proxies)
+            return
+        }
+        val targetGroup = SagerDatabase.groupDao.getById(DataStore.selectedGroupForImport())!!
+        val options = FullConfigDialog.ask(requireContext(), config, targetGroup) ?: return
+        if (FullConfigDialog.isNodesOnly(options)) {
+            import(proxies)
+        } else {
+            // the dialog already confirmed the import, so no second "import N profiles?" here
+            finishImport(proxies, config, options)
+        }
+    }
+
+    private suspend fun finishImport(
+        proxies: List<AbstractBean>,
+        fullConfig: FullConfigImporter.Config? = null,
+        fullConfigOptions: FullConfigApplier.Options? = null,
+    ) {
         val targetId = DataStore.selectedGroupForImport()
         val targetIndex = adapter.groupList.indexOfFirst { it.id == targetId }
 
-        for (proxy in proxies) {
+        val created = proxies.map { proxy ->
             ProfileManager.createProfile(targetId, proxy)
         }
+        // round 50: groups → balancers (by profile id), rules, DNS of a full config
+        val fullConfigResult = if (fullConfig != null && fullConfigOptions != null) {
+            try {
+                FullConfigApplier.apply(
+                    fullConfig, fullConfigOptions, SagerDatabase.groupDao.getById(targetId)!!, created,
+                    balancerGroupId = targetId, byGroupFilter = false,
+                )
+            } catch (e: Exception) {
+                Logs.w(e)
+                onMainDispatcher { snackbar(e.readableMessage).show() }
+                null
+            }
+        } else null
         onMainDispatcher {
             if (adapter.groupList.isEmpty() || selectedGroup.id != targetId) {
                 if (targetIndex != -1) {
@@ -537,11 +579,20 @@ class ConfigurationFragment @JvmOverloads constructor(
                 }
             }
 
-            snackbar(
-                requireContext().resources.getQuantityString(
-                    R.plurals.added, proxies.size, proxies.size
-                )
-            ).show()
+            if (fullConfigResult != null) {
+                snackbar(FullConfigDialog.summary(requireContext(), proxies.size, fullConfigResult)).apply {
+                    // rules and DNS take effect on the next start
+                    if (SagerNet.started && (fullConfigResult.rules > 0 || fullConfigResult.dns != null)) {
+                        setAction(R.string.apply) { SagerNet.reloadService() }
+                    }
+                }.show()
+            } else {
+                snackbar(
+                    requireContext().resources.getQuantityString(
+                        R.plurals.added, proxies.size, proxies.size
+                    )
+                ).show()
+            }
 
             val group = SagerDatabase.groupDao.getById(targetId)!!
             GroupManager.updateGroup(group, reconfigureUpdater = false)
@@ -569,7 +620,8 @@ class ConfigurationFragment @JvmOverloads constructor(
                                     snackbar(getString(R.string.no_proxies_found_in_clipboard)).show()
                                 }
                             } else {
-                                import(proxies)
+                                // round 50: the clipboard may hold a full Clash / sing-box config
+                                importWithFullConfig(text, proxies)
                             }
                         } catch (e: Exception) {
                             Logs.w(e)

@@ -168,7 +168,13 @@ object FullConfigApplier {
             dns = config.dns.joinToString("\n")
             DataStore.remoteDns = dns
         }
-        return Result(balancerIds.size, ruleCount, if (options.rules) skipped else 0, config.ruleSetRules, dns)
+        return Result(
+            groups = balancerIds.size,
+            rules = ruleCount,
+            skippedRules = if (options.rules) skipped else 0,
+            ruleSetRules = if (options.rules) config.ruleSetRules else 0,
+            dns = dns,
+        )
     }
 
     private fun label(target: Target) = when (target) {

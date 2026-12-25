@@ -104,4 +104,16 @@
     <string name="diag_proxy_off">Not connected</string>
     <string name="diag_proxy_ok">Connected · %1$s · URL test %2$d ms</string>
     <string name="diag_proxy_test_failed">Connected · %1$s · URL test failed: %2$s</string>
+    <!-- round 50: 完整 Clash / sing-box 配置导入 (group/FullConfigImporter.kt) -->
+    <string name="full_config_detected">Full config detected</string>
+    <string name="full_config_groups">Import proxy groups (%1$d)</string>
+    <string name="full_config_groups_skipped">Import proxy groups (%1$d)\n%2$d select groups made only of other groups are not imported, their rules use Proxy</string>
+    <string name="full_config_rules">Import routing rules (%1$d)</string>
+    <string name="full_config_rules_final">Import routing rules (%1$d)\nMATCH → %2$s is not imported, unmatched traffic follows the route settings</string>
+    <string name="full_config_dns">Use the DNS of the config (%1$s)</string>
+    <string name="full_config_replace">Replace the rules of the last import (%1$d rules, %2$d groups)</string>
+    <string name="full_config_import">Import</string>
+    <string name="full_config_nodes_only">Nodes only</string>
+    <string name="full_config_summary">Imported %1$d nodes, %2$d groups, %3$d rules (%4$d skipped, %5$d of them rule sets)</string>
+    <string name="full_config_summary_dns">%1$s · remote DNS: %2$s</string>
 </resources>

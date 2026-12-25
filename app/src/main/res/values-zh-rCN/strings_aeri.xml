@@ -102,4 +102,16 @@
     <string name="diag_proxy_off">未连接</string>
     <string name="diag_proxy_ok">已连接 · %1$s · URL 测试 %2$d ms</string>
     <string name="diag_proxy_test_failed">已连接 · %1$s · URL 测试失败：%2$s</string>
+    <!-- round 50: 完整 Clash / sing-box 配置导入 (group/FullConfigImporter.kt) -->
+    <string name="full_config_detected">检测到完整配置</string>
+    <string name="full_config_groups">导入策略组 (%1$d)</string>
+    <string name="full_config_groups_skipped">导入策略组 (%1$d)\n%2$d 个只含其他策略组的 select 组不导入，指向它们的规则走代理</string>
+    <string name="full_config_rules">导入分流规则 (%1$d)</string>
+    <string name="full_config_rules_final">导入分流规则 (%1$d)\n兜底规则 MATCH → %2$s 不导入，未匹配的流量按路由设置</string>
+    <string name="full_config_dns">使用配置里的 DNS (%1$s)</string>
+    <string name="full_config_replace">将替换上次导入的规则（%1$d 条规则、%2$d 个策略组）</string>
+    <string name="full_config_import">导入</string>
+    <string name="full_config_nodes_only">仅导入节点</string>
+    <string name="full_config_summary">已导入 %1$d 节点、%2$d 策略组、%3$d 条规则（跳过 %4$d 条，其中规则集 %5$d 条）</string>
+    <string name="full_config_summary_dns">%1$s · 远程 DNS：%2$s</string>
 </resources>
