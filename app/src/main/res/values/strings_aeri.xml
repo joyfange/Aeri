@@ -83,7 +83,7 @@
     <string name="diag_title">Connection diagnostics</string>
     <string name="diag_summary">Check DNS, exit IP, IPv6, latency and the proxy in one run</string>
     <string name="diag_start">Start diagnostics</string>
-    <string name="diag_note_direct">DNS, IPv6 and latency use this device's network (Aeri itself is not routed through its VPN); the exit IP goes through the proxy when connected.</string>
+    <string name="diag_note_direct">DNS, IPv6 and latency use this device\'s network (Aeri itself is not routed through its VPN); the exit IP goes through the proxy when connected.</string>
     <string name="diag_note_vpn">Aeri is inside its own VPN (system TUN stack): every check goes through the proxy.</string>
     <string name="diag_dns">DNS</string>
     <string name="diag_exit_ip">Exit IP</string>
