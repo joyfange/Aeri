@@ -51,4 +51,20 @@
         <item quantity="one">%1$d app selected</item>
         <item quantity="other">%1$d apps selected</item>
     </plurals>
+    <!-- round 49: WebDAV 备份同步 (ui/BackupFragment.kt, bg/WebDavBackup.kt) -->
+    <string name="webdav_sync">WebDAV sync</string>
+    <string name="webdav_url">Server URL</string>
+    <string name="webdav_username">Username</string>
+    <string name="webdav_password">Password</string>
+    <string name="webdav_folder">Remote folder</string>
+    <string name="webdav_http_warning">Plain HTTP: the password and the backup are sent unencrypted</string>
+    <string name="webdav_auto_upload">Upload automatically every day</string>
+    <string name="webdav_upload">Upload backup</string>
+    <string name="webdav_restore">Restore from WebDAV</string>
+    <string name="webdav_uploaded">Backup uploaded</string>
+    <string name="webdav_error_url">Enter an http:// or https:// server URL</string>
+    <string name="webdav_error_auth">WebDAV login failed: check the username and password</string>
+    <string name="webdav_error_folder">The remote folder does not exist: create it on the server first</string>
+    <string name="webdav_error_not_found">No aeri-backup.json in the remote folder</string>
+    <string name="webdav_error">WebDAV failed: %1$s</string>
 </resources>

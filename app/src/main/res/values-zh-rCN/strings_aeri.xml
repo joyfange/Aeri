@@ -49,4 +49,20 @@
     <plurals name="app_preset_applied">
         <item quantity="other">已选择 %1$d 个应用</item>
     </plurals>
+    <!-- round 49: WebDAV 备份同步 (ui/BackupFragment.kt, bg/WebDavBackup.kt) -->
+    <string name="webdav_sync">WebDAV 同步</string>
+    <string name="webdav_url">服务器地址</string>
+    <string name="webdav_username">用户名</string>
+    <string name="webdav_password">密码</string>
+    <string name="webdav_folder">远程文件夹</string>
+    <string name="webdav_http_warning">正在使用 HTTP：密码和备份将以明文传输</string>
+    <string name="webdav_auto_upload">每天自动上传</string>
+    <string name="webdav_upload">上传备份</string>
+    <string name="webdav_restore">从 WebDAV 恢复</string>
+    <string name="webdav_uploaded">备份已上传</string>
+    <string name="webdav_error_url">请填写 http:// 或 https:// 开头的服务器地址</string>
+    <string name="webdav_error_auth">WebDAV 登录失败，请检查用户名和密码</string>
+    <string name="webdav_error_folder">远程文件夹不存在，请先在服务器上创建</string>
+    <string name="webdav_error_not_found">远程文件夹中没有 aeri-backup.json</string>
+    <string name="webdav_error">WebDAV 出错：%1$s</string>
 </resources>

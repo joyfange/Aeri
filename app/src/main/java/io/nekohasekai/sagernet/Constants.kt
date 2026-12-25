@@ -84,6 +84,12 @@ object Key {
     // round 48: 订阅到期与流量提醒 (bg/SubscriptionReminder.kt); JSON of group id to the last day notified
     const val SUBSCRIPTION_REMINDER = "subscriptionReminder"
     const val SUBSCRIPTION_REMINDER_NOTIFIED = "subscriptionReminderNotified"
+    // round 49: WebDAV 备份同步 (bg/WebDavBackup.kt); kept out of backups (see WebDavBackup.KEYS)
+    const val WEBDAV_URL = "webdavUrl"
+    const val WEBDAV_USERNAME = "webdavUsername"
+    const val WEBDAV_PASSWORD = "webdavPassword"
+    const val WEBDAV_FOLDER = "webdavFolder"
+    const val WEBDAV_AUTO_UPLOAD = "webdavAutoUpload"
     const val APP_LANGUAGE = "appLanguage"
     const val SERVICE_MODE = "serviceMode"
     const val MODE_VPN = "vpn"

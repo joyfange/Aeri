@@ -201,6 +201,12 @@ object DataStore : OnPreferenceDataStoreChangeListener {
     /** round 48: 订阅到期与流量提醒, and when each group was last notified ({"<group id>": "yyyy-MM-dd"}) */
     var subscriptionReminder by configurationStore.boolean(Key.SUBSCRIPTION_REMINDER) { true }
     var subscriptionReminderNotified by configurationStore.string(Key.SUBSCRIPTION_REMINDER_NOTIFIED) { "" }
+    /** round 49: WebDAV 备份同步 (bg/WebDavBackup.kt) */
+    var webdavUrl by configurationStore.string(Key.WEBDAV_URL) { "" }
+    var webdavUsername by configurationStore.string(Key.WEBDAV_USERNAME) { "" }
+    var webdavPassword by configurationStore.string(Key.WEBDAV_PASSWORD) { "" }
+    var webdavFolder by configurationStore.string(Key.WEBDAV_FOLDER) { "/Aeri/" }
+    var webdavAutoUpload by configurationStore.boolean(Key.WEBDAV_AUTO_UPLOAD)
 
     var domainStrategy by configurationStore.string(Key.DOMAIN_STRATEGY) { "AsIs" }
     var trafficSniffing by configurationStore.boolean(Key.TRAFFIC_SNIFFING) { true }

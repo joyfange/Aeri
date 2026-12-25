@@ -32,6 +32,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
+import androidx.core.widget.doAfterTextChanged
 import io.nekohasekai.sagernet.widget.MaterialAlertDialogBuilder
 import com.google.gson.GsonBuilder
 import com.google.gson.JsonArray
@@ -40,6 +41,7 @@ import com.jakewharton.processphoenix.ProcessPhoenix
 import io.nekohasekai.sagernet.BuildConfig
 import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.SagerNet
+import io.nekohasekai.sagernet.bg.WebDavBackup
 import io.nekohasekai.sagernet.database.*
 import io.nekohasekai.sagernet.database.preference.KeyValuePair
 import io.nekohasekai.sagernet.ui.appearance.SkinManager
@@ -52,6 +54,68 @@ import java.io.File
 import kotlin.io.encoding.Base64
 
 class BackupFragment : NamedFragment(R.layout.layout_backup) {
+
+    // round 49: static so that WebDavBackup's daily upload builds the same backup
+    companion object {
+
+        fun Parcelable.toBase64Str(): String {
+            val parcel = Parcel.obtain()
+            writeToParcel(parcel, 0)
+            try {
+                return Base64.encode(parcel.marshall())
+            } finally {
+                parcel.recycle()
+            }
+        }
+
+        fun doBackup(profile: Boolean, rule: Boolean, setting: Boolean): String {
+            val out = JsonObject()
+            out.addProperty("version", 1)
+            if (profile) {
+                out.add("profiles", JsonArray().apply {
+                    SagerDatabase.proxyDao.getAll().forEach {
+                        add(it.toBase64Str())
+                    }
+                })
+
+                out.add("groups", JsonArray().apply {
+                    SagerDatabase.groupDao.allGroups().forEach {
+                        add(it.toBase64Str())
+                    }
+                })
+            }
+            if (rule) {
+                out.add("rules", JsonArray().apply {
+                    SagerDatabase.rulesDao.allRules().forEach {
+                        add(it.toBase64Str())
+                    }
+                })
+                out.add("assets", JsonArray().apply {
+                    SagerDatabase.assetDao.getAll().forEach {
+                        add(it.toBase64Str())
+                    }
+                })
+            }
+            if (setting) {
+                out.add("settings", JsonArray().apply {
+                    // round 49: the WebDAV login stays on this device
+                    PublicDatabase.kvPairDao.all().filterNot { it.key in WebDavBackup.KEYS }.forEach {
+                        add(it.toBase64Str())
+                    }
+                })
+                // round 32: the user's skins (filesDir/skins) and the background images they and the
+                // current look use; older versions ignore both keys
+                out.add("skins", JsonArray().apply {
+                    SkinManager.backupSkins().forEach { add(it) }
+                })
+                out.add("skin_images", JsonObject().apply {
+                    SkinManager.backupImages().forEach { (hash, data) -> addProperty(hash, data) }
+                })
+            }
+            return GsonBuilder().setPrettyPrinting().create().toJson(out)
+        }
+
+    }
 
     var content = ""
     private val exportSettings = registerForActivityResult(ActivityResultContracts.CreateDocument()) { data ->
@@ -140,62 +204,104 @@ class BackupFragment : NamedFragment(R.layout.layout_backup) {
         binding.actionImportFile.setOnClickListener {
             startFilesForResult(importFile, "*/*")
         }
+
+        setupWebDav(binding)
     }
 
-    fun Parcelable.toBase64Str(): String {
-        val parcel = Parcel.obtain()
-        writeToParcel(parcel, 0)
-        try {
-            return Base64.encode(parcel.marshall())
-        } finally {
-            parcel.recycle()
+    // round 49: WebDAV 备份同步 — fields are saved as typed; the password field is masked
+    private fun setupWebDav(binding: LayoutBackupBinding) {
+        binding.webdavUrl.setText(DataStore.webdavUrl)
+        binding.webdavUsername.setText(DataStore.webdavUsername)
+        binding.webdavPassword.setText(DataStore.webdavPassword)
+        binding.webdavFolder.setText(DataStore.webdavFolder)
+        binding.webdavAutoUpload.isChecked = DataStore.webdavAutoUpload
+        binding.webdavHttpWarning.isVisible = WebDavBackup.isPlainHttp(DataStore.webdavUrl)
+
+        binding.webdavUrl.doAfterTextChanged {
+            DataStore.webdavUrl = it?.toString()?.trim() ?: ""
+            binding.webdavHttpWarning.isVisible = WebDavBackup.isPlainHttp(DataStore.webdavUrl)
+        }
+        binding.webdavUsername.doAfterTextChanged {
+            DataStore.webdavUsername = it?.toString()?.trim() ?: ""
+        }
+        binding.webdavPassword.doAfterTextChanged {
+            DataStore.webdavPassword = it?.toString() ?: ""
+        }
+        binding.webdavFolder.doAfterTextChanged {
+            DataStore.webdavFolder = it?.toString()?.trim() ?: ""
+        }
+        binding.webdavAutoUpload.setOnCheckedChangeListener { button, isChecked ->
+            if (isChecked && !WebDavBackup.isValidUrl(DataStore.webdavUrl)) {
+                button.isChecked = false
+                snackbar(getString(R.string.webdav_error_url)).show()
+                return@setOnCheckedChangeListener
+            }
+            DataStore.webdavAutoUpload = isChecked
+            runOnDefaultDispatcher {
+                runCatching { WebDavBackup.reschedule() }.onFailure { Logs.w(it) }
+            }
+        }
+
+        binding.webdavUpload.setOnClickListener {
+            if (!WebDavBackup.isValidUrl(DataStore.webdavUrl)) {
+                snackbar(getString(R.string.webdav_error_url)).show()
+                return@setOnClickListener
+            }
+            val profile = binding.backupConfigurations.isChecked
+            val rule = binding.backupRules.isChecked
+            val setting = binding.backupSettings.isChecked
+            binding.webdavUpload.isEnabled = false
+            runOnDefaultDispatcher {
+                val message = try {
+                    WebDavBackup.upload(doBackup(profile, rule, setting))
+                    app.getString(R.string.webdav_uploaded)
+                } catch (e: Exception) {
+                    Logs.w(e)
+                    webDavError(e, upload = true)
+                }
+                onMainDispatcher {
+                    binding.webdavUpload.isEnabled = true
+                    if (isAdded) snackbar(message).show()
+                }
+            }
+        }
+
+        binding.webdavRestore.setOnClickListener {
+            if (!WebDavBackup.isValidUrl(DataStore.webdavUrl)) {
+                snackbar(getString(R.string.webdav_error_url)).show()
+                return@setOnClickListener
+            }
+            binding.webdavRestore.isEnabled = false
+            runOnDefaultDispatcher {
+                val file = try {
+                    val text = WebDavBackup.download()
+                    app.cacheDir.mkdirs()
+                    File(app.cacheDir, WebDavBackup.FILE_NAME).apply { writeText(text) }
+                } catch (e: Exception) {
+                    Logs.w(e)
+                    val message = webDavError(e, upload = false)
+                    onMainDispatcher {
+                        binding.webdavRestore.isEnabled = true
+                        if (isAdded) snackbar(message).show()
+                    }
+                    return@runOnDefaultDispatcher
+                }
+                onMainDispatcher { binding.webdavRestore.isEnabled = true }
+                // the same checks and confirm dialog as importing a file
+                if (isAdded) startImport(Uri.fromFile(file))
+            }
         }
     }
 
-    fun doBackup(profile: Boolean, rule: Boolean, setting: Boolean): String {
-        val out = JsonObject()
-        out.addProperty("version", 1)
-        if (profile) {
-            out.add("profiles", JsonArray().apply {
-                SagerDatabase.proxyDao.getAll().forEach {
-                    add(it.toBase64Str())
-                }
-            })
-
-            out.add("groups", JsonArray().apply {
-                SagerDatabase.groupDao.allGroups().forEach {
-                    add(it.toBase64Str())
-                }
-            })
-        }
-        if (rule) {
-            out.add("rules", JsonArray().apply {
-                SagerDatabase.rulesDao.allRules().forEach {
-                    add(it.toBase64Str())
-                }
-            })
-            out.add("assets", JsonArray().apply {
-                SagerDatabase.assetDao.getAll().forEach {
-                    add(it.toBase64Str())
-                }
-            })
-        }
-        if (setting) {
-            out.add("settings", JsonArray().apply {
-                PublicDatabase.kvPairDao.all().forEach {
-                    add(it.toBase64Str())
-                }
-            })
-            // round 32: the user's skins (filesDir/skins) and the background images they and the
-            // current look use; older versions ignore both keys
-            out.add("skins", JsonArray().apply {
-                SkinManager.backupSkins().forEach { add(it) }
-            })
-            out.add("skin_images", JsonObject().apply {
-                SkinManager.backupImages().forEach { (hash, data) -> addProperty(hash, data) }
-            })
-        }
-        return GsonBuilder().setPrettyPrinting().create().toJson(out)
+    // round 49: a short reason for a failed WebDAV request
+    private fun webDavError(e: Exception, upload: Boolean): String = when {
+        e is WebDavBackup.HttpException && (e.code == 401 || e.code == 403) ->
+            app.getString(R.string.webdav_error_auth)
+        e is WebDavBackup.HttpException && upload && (e.code == 409 || e.code == 404) ->
+            app.getString(R.string.webdav_error_folder)
+        e is WebDavBackup.HttpException && e.code == 404 ->
+            app.getString(R.string.webdav_error_not_found)
+        else -> app.getString(R.string.webdav_error, e.readableMessage)
     }
 
     val importFile = registerForActivityResult(ActivityResultContracts.GetContent()) { file ->
@@ -370,8 +476,10 @@ class BackupFragment : NamedFragment(R.layout.layout_backup) {
                 settings.add(KeyValuePair.CREATOR.createFromParcel(parcel))
                 parcel.recycle()
             }
+            // round 49: keep this device's WebDAV settings (a backup has none, older ones may)
+            val webdav = WebDavBackup.KEYS.mapNotNull { PublicDatabase.kvPairDao[it] }
             PublicDatabase.kvPairDao.reset()
-            PublicDatabase.kvPairDao.insert(settings)
+            PublicDatabase.kvPairDao.insert(settings.filterNot { it.key in WebDavBackup.KEYS } + webdav)
 
             // round 32: skins and their background images
             val skins = if (content.contains("skins")) content.getStringArray("skins") ?: emptyList() else emptyList()
