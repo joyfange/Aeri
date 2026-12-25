@@ -53,7 +53,6 @@ import io.nekohasekai.sagernet.BuildConfig
 import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.ktx.dp2px
-import io.nekohasekai.sagernet.ktx.dp2pxf
 import io.nekohasekai.sagernet.ktx.snackbar
 import libexclavecore.Libexclavecore
 
@@ -113,7 +112,7 @@ class AboutFragment : ToolbarFragment(R.layout.layout_about) {
                                         addView( HorizontalScrollView(activityContext).apply {
                                             addView(TextView(activityContext).apply {
                                                 text = resources.openRawResource(R.raw.aboutlibraries).bufferedReader().use { it.readText() }
-                                                textSize = dp2pxf(4)
+                                                textSize = 11f // round 51: in sp (dp2pxf(4) was pixels read as sp: 8-12sp by the screen)
                                                 typeface = Typeface.MONOSPACE
                                                 isSingleLine = false
                                                 setTextIsSelectable(true)
@@ -161,7 +160,7 @@ class AboutFragment : ToolbarFragment(R.layout.layout_about) {
                                         addView( HorizontalScrollView(activityContext).apply {
                                             addView(TextView(activityContext).apply {
                                                 text = Libexclavecore.getDepInfo()
-                                                textSize = dp2pxf(4)
+                                                textSize = 11f // round 51: in sp (dp2pxf(4) was pixels read as sp: 8-12sp by the screen)
                                                 typeface = Typeface.MONOSPACE
                                                 isSingleLine = false
                                                 setTextIsSelectable(true)
@@ -287,7 +286,7 @@ class AboutFragment : ToolbarFragment(R.layout.layout_about) {
                     addView( HorizontalScrollView(context).apply {
                         addView(TextView(context).apply {
                             text = context.assets.open(asset).use { it.reader().readText() }
-                            textSize = dp2pxf(4)
+                            textSize = 11f // round 51: in sp (dp2pxf(4) was pixels read as sp: 8-12sp by the screen)
                             typeface = Typeface.MONOSPACE
                             isSingleLine = false
                             setTextIsSelectable(true)

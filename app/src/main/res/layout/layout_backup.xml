@@ -58,7 +58,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             android:text="@string/backup_summary"
-            android:textColor="?android:textColorTertiary" />
+            android:textColor="?attr/colorOnSurfaceVariant" />
 
         <Button
             android:id="@+id/action_import_file"

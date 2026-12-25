@@ -43,7 +43,7 @@
                         android:layout_marginTop="16dp"
                         android:text="@string/diag_summary"
                         android:textAppearance="?attr/textAppearanceBody2"
-                        android:textColor="?android:attr/textColorSecondary" />
+                        android:textColor="?attr/colorOnSurfaceVariant" />
 
                 </LinearLayout>
 
@@ -98,7 +98,7 @@
                         android:layout_marginTop="16dp"
                         android:text="@string/stun_test_summary"
                         android:textAppearance="?attr/textAppearanceBody2"
-                        android:textColor="?android:attr/textColorSecondary" />
+                        android:textColor="?attr/colorOnSurfaceVariant" />
 
                 </LinearLayout>
 
@@ -153,7 +153,7 @@
                         android:layout_marginTop="16dp"
                         android:text="@string/probe_cert_summary"
                         android:textAppearance="?attr/textAppearanceBody2"
-                        android:textColor="?android:attr/textColorSecondary" />
+                        android:textColor="?attr/colorOnSurfaceVariant" />
 
                 </LinearLayout>
 

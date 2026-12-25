@@ -181,7 +181,7 @@
                         android:typeface="monospace"
                         android:maxLines="3"
                         android:textAppearance="?attr/textAppearanceBody2"
-                        android:textColor="?android:textColorSecondary"
+                        android:textColor="?attr/colorOnSurfaceVariant"
                         tools:ignore="LabelFor" />
 
                     <Spinner
@@ -200,7 +200,7 @@
                         android:typeface="monospace"
                         android:textIsSelectable="true"
                         android:textAppearance="?attr/textAppearanceBody2"
-                        android:textColor="?android:textColorSecondary"
+                        android:textColor="?attr/colorOnSurfaceVariant"
                         android:textDirection="locale" />
 
                     <LinearLayout

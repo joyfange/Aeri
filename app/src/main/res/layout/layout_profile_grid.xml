@@ -5,6 +5,7 @@
      upload and download apart on the 16dp line under it. No signal bars, no 使用中 tag: the card in
      use is the selected one (primary outline + primaryContainer). Round 39 squeezed latency, bars
      and traffic into one row and the latency was cut to "3…". -->
+<!-- round 51: no text under 11sp, every line with its line count and an ellipsis -->
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -100,7 +101,8 @@
                     android:paddingBottom="2dp"
                     android:text="@string/node_running"
                     android:textColor="?attr/colorOnPrimary"
-                    android:textSize="9sp"
+                    android:ellipsize="end"
+                    android:textSize="11sp"
                     android:visibility="gone" />
 
                 <TextView
@@ -113,6 +115,7 @@
                     android:fontFamily="sans-serif-medium"
                     android:fontFeatureSettings="tnum"
                     android:includeFontPadding="false"
+                    android:ellipsize="end"
                     android:maxLines="1"
                     android:textDirection="locale"
                     android:textSize="15sp"
@@ -132,14 +135,15 @@
                 android:id="@+id/traffic_text"
                     android:scrollbars="none"
                 android:layout_width="match_parent"
-                android:layout_height="16dp"
+                android:layout_height="wrap_content"
+                android:minHeight="16dp"
                 android:ellipsize="end"
                 android:fontFeatureSettings="tnum"
                 android:gravity="center_vertical|start"
                 android:includeFontPadding="false"
                 android:maxLines="1"
                 android:textColor="?attr/colorOnSurfaceVariant"
-                android:textSize="10.5sp"
+                android:textSize="11sp"
                 android:visibility="invisible"
                 tools:text="↑ 40.02 GB   ↓ 30.03 GB"
                 tools:visibility="visible" />

@@ -509,7 +509,7 @@ class ConnectionsActivity : ThemedActivity(), SagerConnection.Callback {
                 addView(TextView(this@ConnectionsActivity).apply {
                     setText(label)
                     TextViewCompat.setTextAppearance(this, androidx.appcompat.R.style.TextAppearance_AppCompat_Body1)
-                    setTextColor(getColorAttr(android.R.attr.textColorSecondary))
+                    setTextColor(getColorAttr(com.google.android.material.R.attr.colorOnSurfaceVariant)) // round 51
                 }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
                 addView(TextView(this@ConnectionsActivity).apply {
                     text = value.ifEmpty { "-" }

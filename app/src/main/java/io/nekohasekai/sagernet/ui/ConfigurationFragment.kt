@@ -968,11 +968,11 @@ class ConfigurationFragment @JvmOverloads constructor(
                 when (profile.status) {
                     -1 -> {
                         binding.profileStatus.text = profile.error
-                        binding.profileStatus.setTextColor(requireContext().getColorAttr(android.R.attr.textColorSecondary))
+                        binding.profileStatus.setTextColor(requireContext().getColorAttr(com.google.android.material.R.attr.colorOnSurfaceVariant)) // round 51
                     }
                     0 -> {
                         binding.profileStatus.setText(R.string.connection_test_testing)
-                        binding.profileStatus.setTextColor(requireContext().getColorAttr(android.R.attr.textColorSecondary))
+                        binding.profileStatus.setTextColor(requireContext().getColorAttr(com.google.android.material.R.attr.colorOnSurfaceVariant)) // round 51
                     }
                     1 -> {
                         binding.profileStatus.text = getString(R.string.available, profile.ping)
@@ -2245,7 +2245,8 @@ class ConfigurationFragment @JvmOverloads constructor(
                     if (isSelected) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
                 profileName.setTextColor(if (isSelected) colors.selectedName else colors.name)
                 profileType.setTextColor(if (isSelected) colors.selectedName else colors.pillText)
-                profileType.alpha = if (isSelected) 0.8f else 1f
+                // round 51: the details at full strength on the selected card too (was 80 %)
+                profileType.alpha = 1f
                 // round 51: a balancer that started or stopped running shows or drops its 当前 line
                 if (::entity.isInitialized && entity.id == entityId && entity.type == ProxyEntity.TYPE_BALANCER) {
                     showAddress(entity)
@@ -2799,7 +2800,8 @@ class NodeCardColors(context: android.content.Context) {
     private val latencyColors = LatencyColors(context)
     fun latency(ping: Int) = latencyColors.of(ping)
     val unavailable = context.getColour(R.color.material_red_500)
-    val secondaryText = context.getColorAttr(android.R.attr.textColorSecondary)
+    // round 51: the theme's secondary text color (android:textColorSecondary is lighter in some themes)
+    val secondaryText = context.getColorAttr(com.google.android.material.R.attr.colorOnSurfaceVariant)
 }
 
 /**

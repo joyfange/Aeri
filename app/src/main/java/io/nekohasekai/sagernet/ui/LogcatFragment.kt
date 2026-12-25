@@ -272,7 +272,8 @@ class LogcatFragment : ToolbarFragment(R.layout.layout_logcat),
                 )
                 typeface = Typeface.MONOSPACE
                 // round 24: Re-NekoBox's log text (11.5sp, 16sp lines); the 8sp lines were hard to read
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f)
+                // round 51: 11sp at least (was 10.5sp)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
                 setLineSpacing(0f, 1.2f)
                 setPadding(0, dp2px(1), 0, dp2px(1))
                 textDirection = View.TEXT_DIRECTION_LTR
