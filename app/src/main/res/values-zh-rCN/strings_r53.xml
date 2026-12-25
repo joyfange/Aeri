@@ -25,4 +25,30 @@
     <string name="backup_overwrite_rules">%1$d 条路由规则和 %2$d 个资源文件</string>
     <string name="backup_overwrite_settings">全部 %1$d 项设置（保留 WebDAV 与备份密码）</string>
     <string name="backup_overwrite_skins">同 ID 的主题与壁纸图片</string>
+    <!-- round 53: 订阅更新失败原因, 重命名 and 排序 (group/SubscriptionFailure.kt, ui/GroupFragment.kt) -->
+    <string name="subscription_failure_network">网络错误，无法连接服务器</string>
+    <string name="subscription_failure_timeout">连接超时</string>
+    <string name="subscription_failure_certificate">证书校验失败</string>
+    <string name="subscription_failure_http_auth">拒绝访问（HTTP %1$d），订阅可能已失效</string>
+    <string name="subscription_failure_http_not_found">订阅地址不存在（HTTP %1$d）</string>
+    <string name="subscription_failure_http_client">请求被拒绝（HTTP %1$d）</string>
+    <string name="subscription_failure_http_server">服务器错误（HTTP %1$d）</string>
+    <string name="subscription_failure_too_large">订阅内容过大</string>
+    <string name="subscription_failure_web_page">返回了网页而非节点，可尝试更换 User-Agent</string>
+    <string name="subscription_failure_parse">无法解析订阅内容</string>
+    <string name="subscription_failure_no_nodes">订阅中没有节点</string>
+    <string name="subscription_failure_filter_empty">过滤后没有节点</string>
+    <string name="subscription_failure_unknown">未知错误</string>
+    <string name="subscription_failure_card">更新失败：%1$s</string>
+    <string name="subscription_failure_snackbar">%1$s 更新失败：%2$s</string>
+    <string name="group_rename">重命名</string>
+    <string name="group_rename_title">重命名分组</string>
+    <string name="group_move_up">上移</string>
+    <string name="group_move_down">下移</string>
+    <string name="group_sort">排序</string>
+    <string name="group_sort_by_name">按名称排序</string>
+    <string name="group_sort_by_count">按节点数排序</string>
+    <string name="group_sort_manual">手动排序（拖动卡片）</string>
+    <string name="group_sort_manual_hint">长按分组卡片并拖动即可排序，也可在卡片菜单中上移 / 下移</string>
+    <string name="group_sorted">分组已排序</string>
 </resources>

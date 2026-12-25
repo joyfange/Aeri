@@ -621,6 +621,8 @@ object DataStore : OnPreferenceDataStoreChangeListener {
     var backupEncrypt by configurationStore.boolean(Key.BACKUP_ENCRYPT)
     var backupRememberPassword by configurationStore.boolean(Key.BACKUP_REMEMBER_PASSWORD)
     var backupPassword by configurationStore.string(Key.BACKUP_PASSWORD) { "" }
+    // round 53: JSON of group id to its last update failure, see SubscriptionFailure
+    var subscriptionUpdateFailures by configurationStore.string(Key.SUBSCRIPTION_UPDATE_FAILURES) { "" }
 
     enum class ExperimentalFlags(val isBoolean: Boolean) {
         singuot(true),

@@ -25,4 +25,30 @@
     <string name="backup_overwrite_rules">routing rules (%1$d) and assets (%2$d)</string>
     <string name="backup_overwrite_settings">settings (%1$d keys, WebDAV and the backup password are kept)</string>
     <string name="backup_overwrite_skins">skins and wallpaper images with the same ID</string>
+    <!-- round 53: 订阅更新失败原因, 重命名 and 排序 (group/SubscriptionFailure.kt, ui/GroupFragment.kt) -->
+    <string name="subscription_failure_network">Network error, cannot reach the server</string>
+    <string name="subscription_failure_timeout">Connection timed out</string>
+    <string name="subscription_failure_certificate">Certificate check failed</string>
+    <string name="subscription_failure_http_auth">Access denied (HTTP %1$d), the subscription may have expired</string>
+    <string name="subscription_failure_http_not_found">Subscription not found (HTTP %1$d)</string>
+    <string name="subscription_failure_http_client">Request rejected (HTTP %1$d)</string>
+    <string name="subscription_failure_http_server">Server error (HTTP %1$d)</string>
+    <string name="subscription_failure_too_large">Subscription too large</string>
+    <string name="subscription_failure_web_page">Got a web page, not nodes: try another User-Agent</string>
+    <string name="subscription_failure_parse">Cannot parse the subscription</string>
+    <string name="subscription_failure_no_nodes">No nodes in the subscription</string>
+    <string name="subscription_failure_filter_empty">No nodes left after the name filters</string>
+    <string name="subscription_failure_unknown">Unknown error</string>
+    <string name="subscription_failure_card">Update failed: %1$s</string>
+    <string name="subscription_failure_snackbar">%1$s update failed: %2$s</string>
+    <string name="group_rename">Rename</string>
+    <string name="group_rename_title">Rename group</string>
+    <string name="group_move_up">Move up</string>
+    <string name="group_move_down">Move down</string>
+    <string name="group_sort">Sort</string>
+    <string name="group_sort_by_name">By name</string>
+    <string name="group_sort_by_count">By number of nodes</string>
+    <string name="group_sort_manual">Manually (drag the cards)</string>
+    <string name="group_sort_manual_hint">Long-press a group card and drag it, or use Move up / Move down in its menu</string>
+    <string name="group_sorted">Groups sorted</string>
 </resources>

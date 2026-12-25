@@ -33,8 +33,10 @@ import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.database.SagerDatabase
 import io.nekohasekai.sagernet.database.SubscriptionBean
 import io.nekohasekai.sagernet.group.GroupUpdater
+import io.nekohasekai.sagernet.group.SubscriptionFailure
 import io.nekohasekai.sagernet.ktx.Logs
 import io.nekohasekai.sagernet.ktx.app
+import kotlinx.coroutines.delay
 import java.util.concurrent.TimeUnit
 
 object SubscriptionUpdater {
@@ -42,6 +44,8 @@ object SubscriptionUpdater {
     private const val WORK_NAME = "SubscriptionUpdater"
     // round 48: 订阅到期与流量提醒 once a day, also for subscriptions without automatic update
     private const val REMINDER_WORK_NAME = "SubscriptionReminder"
+    // round 53: the waits before the retries of an automatic update
+    private val RETRY_DELAYS = longArrayOf(30_000L, 120_000L)
 
     /**
      * round 47: an interval of 0 (or less) is no automatic update: it was raised to WorkManager's
@@ -113,7 +117,16 @@ object SubscriptionUpdater {
                 )
                 nm.notify(2, notification.build())
 
-                GroupUpdater.executeUpdate(profile, false)
+                // round 53: a network or server error is tried again after 30 s and after 2 min
+                var group = profile
+                for (attempt in 0..RETRY_DELAYS.size) {
+                    if (GroupUpdater.executeUpdate(group, false)) break
+                    val failure = SubscriptionFailure.get(group.id)
+                    if (attempt == RETRY_DELAYS.size || failure == null || !failure.retryable) break
+                    Logs.d("subscription ${group.displayName()} failed (${failure.kind}), retry in ${RETRY_DELAYS[attempt] / 1000} s")
+                    delay(RETRY_DELAYS[attempt])
+                    group = SagerDatabase.groupDao.getById(group.id) ?: break
+                }
             }
 
             nm.cancel(2)

@@ -43,8 +43,10 @@ import io.nekohasekai.sagernet.database.GroupManager
 import io.nekohasekai.sagernet.database.ProxyGroup
 import io.nekohasekai.sagernet.database.SagerDatabase
 import io.nekohasekai.sagernet.databinding.LayoutGroupItemBinding
+import io.nekohasekai.sagernet.databinding.LayoutTextInputBinding
 import io.nekohasekai.sagernet.fmt.exportBackup
 import io.nekohasekai.sagernet.group.GroupUpdater
+import io.nekohasekai.sagernet.group.SubscriptionFailure
 import io.nekohasekai.sagernet.ktx.*
 import io.nekohasekai.sagernet.utils.FormatFileSizeCompat
 import io.nekohasekai.sagernet.widget.QRCodeDialog
@@ -52,6 +54,10 @@ import io.nekohasekai.sagernet.widget.UndoSnackbarManager
 import io.nekohasekai.sagernet.ui.appearance.Appearance
 import io.nekohasekai.sagernet.ui.appearance.Glass
 import com.google.android.material.card.MaterialCardView
+import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.text.style.ForegroundColorSpan
+import java.text.Collator
 import java.util.*
 
 class GroupFragment : ToolbarFragment(R.layout.layout_group),
@@ -194,8 +200,49 @@ class GroupFragment : ToolbarFragment(R.layout.layout_group),
                     .setNegativeButton(android.R.string.cancel, null)
                     .show()
             }
+            R.id.action_sort_groups -> { // round 53: 排序
+                MaterialAlertDialogBuilder(requireContext())
+                    .setTitle(R.string.group_sort)
+                    .setItems(
+                        arrayOf(
+                            getString(R.string.group_sort_by_name),
+                            getString(R.string.group_sort_by_count),
+                            getString(R.string.group_sort_manual),
+                        )
+                    ) { _, which ->
+                        if (which == 2) {
+                            snackbar(R.string.group_sort_manual_hint).show()
+                        } else {
+                            runOnDefaultDispatcher { sortGroups(byName = which == 0) }
+                        }
+                    }
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .show()
+            }
         }
         return true
+    }
+
+    /** round 53: 排序 by name or by the number of nodes (most first); 未分组 stays on top */
+    private suspend fun sortGroups(byName: Boolean) {
+        val (ungrouped, others) = SagerDatabase.groupDao.allGroups().partition { it.ungrouped }
+        val sorted = if (byName) {
+            others.sortedWith(compareBy(Collator.getInstance()) { it.displayName() })
+        } else {
+            others.map { it to SagerDatabase.proxyDao.countByGroup(it.id) }
+                .sortedByDescending { it.second }
+                .map { it.first }
+        }
+        (ungrouped + sorted).forEachIndexed { index, group ->
+            if (group.userOrder != index + 1L) {
+                group.userOrder = index + 1L
+                SagerDatabase.groupDao.updateGroup(group)
+            }
+        }
+        groupAdapter.reload()
+        onMainDispatcher {
+            if (isAdded) snackbar(R.string.group_sorted).show()
+        }
     }
 
     private lateinit var selectedGroup: ProxyGroup
@@ -433,6 +480,21 @@ class GroupFragment : ToolbarFragment(R.layout.layout_group),
                 editButton.performClick()
                 return true
             }
+            // round 53: 重命名 and 上移 / 下移 from the card menu
+            when (item.itemId) {
+                R.id.action_rename_group -> {
+                    rename()
+                    return true
+                }
+                R.id.action_move_group_up -> {
+                    moveBy(-1)
+                    return true
+                }
+                R.id.action_move_group_down -> {
+                    moveBy(1)
+                    return true
+                }
+            }
             fun showCode(link: String) {
                 QRCodeDialog(link).showAllowingStateLoss(parentFragmentManager)
             }
@@ -502,6 +564,38 @@ class GroupFragment : ToolbarFragment(R.layout.layout_group),
             return true
         }
 
+        /** round 53: the group's name, edited right from its card */
+        private fun rename() {
+            val group = proxyGroup
+            val input = LayoutTextInputBinding.inflate(layoutInflater)
+            input.textLayout.hint = getString(R.string.group_name)
+            input.textInput.setText(group.name ?: "")
+            input.textInput.setSelection(input.textInput.text?.length ?: 0)
+            MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.group_rename_title)
+                .setView(input.root)
+                .setPositiveButton(android.R.string.ok) { _, _ ->
+                    val name = input.textInput.text?.toString()?.trim() ?: ""
+                    if (name.isEmpty() || name == group.name) return@setPositiveButton
+                    runOnDefaultDispatcher {
+                        val fresh = SagerDatabase.groupDao.getById(group.id) ?: return@runOnDefaultDispatcher
+                        fresh.name = name
+                        GroupManager.updateGroup(fresh, reconfigureUpdater = false)
+                    }
+                }
+                .setNegativeButton(android.R.string.cancel, null)
+                .show()
+        }
+
+        /** round 53: 上移 / 下移, the same reorder as dragging the card */
+        private fun moveBy(delta: Int) {
+            val from = bindingAdapterPosition
+            val to = from + delta
+            if (from == RecyclerView.NO_POSITION || to !in groupAdapter.groupList.indices) return
+            groupAdapter.move(from, to)
+            groupAdapter.commitMove()
+        }
+
         /** round 35: 编辑 and the group's actions (分享 / 导出 / 清空), from a long press */
         fun showOptions(anchor: View) {
             val group = proxyGroup
@@ -509,6 +603,17 @@ class GroupFragment : ToolbarFragment(R.layout.layout_group),
             val popup = PopupMenu(requireContext(), anchor)
             popup.menuInflater.inflate(R.menu.group_action_menu, popup.menu)
             if (!group.ungrouped) popup.menu.add(0, R.id.action_edit_group, 0, R.string.edit).setIcon(R.drawable.ic_round_edit)
+            // round 53: 重命名, 上移 / 下移 (dragging the card does the same)
+            if (!group.ungrouped) {
+                popup.menu.add(0, R.id.action_rename_group, 0, R.string.group_rename).setIcon(R.drawable.ic_round_edit)
+                val position = bindingAdapterPosition
+                if (position > 0) {
+                    popup.menu.add(0, R.id.action_move_group_up, 0, R.string.group_move_up).setIcon(R.drawable.ic_round_sort)
+                }
+                if (position != RecyclerView.NO_POSITION && position < groupAdapter.groupList.size - 1) {
+                    popup.menu.add(0, R.id.action_move_group_down, 0, R.string.group_move_down).setIcon(R.drawable.ic_round_sort)
+                }
+            }
             if (group.type != GroupType.SUBSCRIPTION) {
                 popup.menu.findItem(R.id.action_share).subMenu?.removeItem(R.id.action_export_backup)
                 popup.menu.findItem(R.id.action_share).subMenu?.removeItem(R.id.action_subscription_link)
@@ -656,6 +761,8 @@ class GroupFragment : ToolbarFragment(R.layout.layout_group),
 
             runOnDefaultDispatcher {
                 val size = SagerDatabase.proxyDao.countByGroup(group.id)
+                // round 53: the last failed update, until one goes through
+                val failure = if (group.type == GroupType.SUBSCRIPTION) SubscriptionFailure.get(group.id) else null
                 onMainDispatcher {
                     try {
                         when (group.type) {
@@ -678,6 +785,18 @@ class GroupFragment : ToolbarFragment(R.layout.layout_group),
                                             .replace("^下午(([1-9]|1[0-2]):([0-5][0-9]))+".toRegex(), "下午 $1")
                                     )
                                 }
+                            }
+                        }
+                        // round 53: 更新失败 and why, in the error color after the node count
+                        if (failure != null && group.id !in GroupUpdater.updating) {
+                            val text = getString(R.string.subscription_failure_card, failure.message(requireContext()))
+                            groupStatus.text = SpannableStringBuilder(groupStatus.text).append(" · ").apply {
+                                val start = length
+                                append(text)
+                                setSpan(
+                                    ForegroundColorSpan(requireContext().getColorAttr(androidx.appcompat.R.attr.colorError)),
+                                    start, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
+                                )
                             }
                         }
                     } catch (e: IllegalStateException) {

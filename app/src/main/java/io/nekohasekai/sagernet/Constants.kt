@@ -434,6 +434,8 @@ object Key {
     const val BACKUP_ENCRYPT = "backupEncrypt"
     const val BACKUP_REMEMBER_PASSWORD = "backupRememberPassword"
     const val BACKUP_PASSWORD = "backupPassword"
+    // round 53: the last update failure of each subscription group (group/SubscriptionFailure.kt)
+    const val SUBSCRIPTION_UPDATE_FAILURES = "subscriptionUpdateFailures"
 
 }
 
