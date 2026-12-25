@@ -40,4 +40,13 @@
     <string name="latency_history_title">測速紀錄 · %1$s</string>
     <string name="latency_history_empty">最近 7 天沒有測速紀錄</string>
     <string name="latency_history_failed">失敗</string>
+    <!-- round 49: 分應用程式代理預設 (ui/AppManagerActivity.kt) -->
+    <string name="app_presets">預設</string>
+    <string name="app_preset_china_direct">中國應用程式直連</string>
+    <string name="app_preset_foreign_proxy">僅代理指定應用程式</string>
+    <string name="app_preset_clear">清除</string>
+    <string name="app_preset_overwrite">這會覆寫目前已選取的應用程式，要繼續嗎？</string>
+    <plurals name="app_preset_applied">
+        <item quantity="other">已選取 %1$d 個應用程式</item>
+    </plurals>
 </resources>

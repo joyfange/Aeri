@@ -8,6 +8,12 @@
         app:actionViewClass="androidx.appcompat.widget.SearchView"
         app:showAsAction="always"
         tools:ignore="AlwaysShowAction" />
+    <!-- round 49: 分应用代理预设 -->
+    <item
+        android:icon="@drawable/ic_round_auto_awesome"
+        android:id="@+id/action_presets"
+        android:title="@string/app_presets"
+        app:showAsAction="never" />
     <item
         android:icon="@drawable/ic_round_swap_horiz"
         android:id="@+id/action_invert_selections"

@@ -41,4 +41,14 @@
     <string name="latency_history_title">Latency history · %1$s</string>
     <string name="latency_history_empty">No test results in the last 7 days</string>
     <string name="latency_history_failed">Failed</string>
+    <!-- round 49: 分应用代理预设 (ui/AppManagerActivity.kt) -->
+    <string name="app_presets">Presets</string>
+    <string name="app_preset_china_direct">Bypass China apps</string>
+    <string name="app_preset_foreign_proxy">Proxy common foreign apps only</string>
+    <string name="app_preset_clear">Clear</string>
+    <string name="app_preset_overwrite">This replaces the current app selection. Continue?</string>
+    <plurals name="app_preset_applied">
+        <item quantity="one">%1$d app selected</item>
+        <item quantity="other">%1$d apps selected</item>
+    </plurals>
 </resources>

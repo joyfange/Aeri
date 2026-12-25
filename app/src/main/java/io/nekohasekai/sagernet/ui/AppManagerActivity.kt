@@ -54,6 +54,7 @@ import io.nekohasekai.sagernet.ktx.dp2px
 import io.nekohasekai.sagernet.ktx.onMainDispatcher
 import io.nekohasekai.sagernet.ktx.runOnDefaultDispatcher
 import io.nekohasekai.sagernet.utils.PackageCache
+import io.nekohasekai.sagernet.widget.MaterialAlertDialogBuilder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
@@ -281,8 +282,64 @@ class AppManagerActivity : ThemedActivity() {
         return true
     }
 
+    // round 49: 分应用代理预设 — pick a preset, confirm if it would replace a selection
+    private fun showPresets() {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.app_presets)
+            .setItems(
+                arrayOf(
+                    getString(R.string.app_preset_china_direct),
+                    getString(R.string.app_preset_foreign_proxy),
+                    getString(R.string.app_preset_clear),
+                )
+            ) { _, which ->
+                val apply = { applyPreset(which) }
+                if (proxiedUids.size() == 0) apply() else MaterialAlertDialogBuilder(this)
+                    .setTitle(R.string.app_presets)
+                    .setMessage(R.string.app_preset_overwrite)
+                    .setPositiveButton(android.R.string.ok) { _, _ -> apply() }
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .show()
+            }
+            .show()
+    }
+
+    // round 49: 0 = 国内应用直连 (bypass), 1 = 仅代理指定应用 (proxy), 2 = 清空
+    private fun applyPreset(which: Int) {
+        val presets = when (which) {
+            0 -> AppPresets.chinaApps
+            1 -> AppPresets.foreignApps
+            else -> null
+        }
+        if (presets != null) {
+            binding.bypassGroup.check(if (which == 0) R.id.appProxyModeBypass else R.id.appProxyModeOn)
+        }
+        runOnDefaultDispatcher {
+            val selected = if (presets == null) "" else cachedApps.keys
+                .filter { AppPresets.matches(it, presets) }
+                .sorted()
+                .joinToString("\n")
+            DataStore.individual = selected
+            initProxiedUids(selected)
+            apps = apps.sortedWith(compareBy({ !isProxiedApp(it) }, { it.name.toString() }))
+            val count = if (selected.isEmpty()) 0 else selected.lines().size
+            onMainDispatcher {
+                appsAdapter.filter.filter("")
+                if (presets != null) Snackbar.make(
+                    binding.list,
+                    resources.getQuantityString(R.plurals.app_preset_applied, count, count),
+                    Snackbar.LENGTH_LONG
+                ).show()
+            }
+        }
+    }
+
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         when (item.itemId) {
+            R.id.action_presets -> {
+                showPresets()
+                return true
+            }
             R.id.action_invert_selections -> {
                 runOnDefaultDispatcher {
                     for (app in apps) {
