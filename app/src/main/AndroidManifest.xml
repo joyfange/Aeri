@@ -356,6 +356,20 @@
             android:name="androidx.room.MultiInstanceInvalidationService"
             android:process=":bg" />
 
+        <!-- round 48: 桌面小组件, in the service process (it reads the service's state there) -->
+        <receiver
+            android:name="io.nekohasekai.sagernet.widget.AeriWidget"
+            android:exported="false"
+            android:label="@string/app_name"
+            android:process=":bg">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/aeri_widget_info" />
+        </receiver>
+
         <receiver
             android:name="io.nekohasekai.sagernet.tasker.TaskerReceiver"
             android:exported="true"

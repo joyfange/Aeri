@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- round 48: 桌面小组件 toggle, on (a circle with the power icon) -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="oval">
+            <solid android:color="@color/aeri_widget_accent" />
+            <size
+                android:width="32dp"
+                android:height="32dp" />
+        </shape>
+    </item>
+    <item
+        android:bottom="7dp"
+        android:drawable="@drawable/aeri_widget_power"
+        android:left="7dp"
+        android:right="7dp"
+        android:top="7dp" />
+</layer-list>

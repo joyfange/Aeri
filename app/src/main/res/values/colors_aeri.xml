@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- round 48: 桌面小组件 (widget/AeriWidget.kt), dark night blue with the pink accent -->
+    <color name="aeri_widget_background">#181A24</color>
+    <color name="aeri_widget_accent">#F06292</color>
+    <color name="aeri_widget_toggle_off">#2C2F3D</color>
+    <color name="aeri_widget_text">#FFFFFF</color>
+    <color name="aeri_widget_text_secondary">#B3FFFFFF</color>
+</resources>

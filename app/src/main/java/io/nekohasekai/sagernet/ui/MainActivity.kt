@@ -47,6 +47,7 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.FragmentTransaction
 import androidx.preference.PreferenceDataStore
+import io.nekohasekai.sagernet.widget.AeriWidget
 import io.nekohasekai.sagernet.widget.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import io.nekohasekai.sagernet.*
@@ -746,6 +747,8 @@ class MainActivity : ThemedActivity(),
     override fun onPreferenceDataStoreChanged(store: PreferenceDataStore, key: String) {
         when (key) {
             Key.SERVICE_MODE -> onBinderDied()
+            // round 48: 桌面小组件 shows the selected node
+            Key.PROFILE_ID -> AeriWidget.requestUpdate(this)
             Key.PROXY_APPS, Key.BYPASS_MODE, Key.INDIVIDUAL -> {
                 if (state.canStop) {
                     snackbar(getString(R.string.restart)).setAction(R.string.apply) {

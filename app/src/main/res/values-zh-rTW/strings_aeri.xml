@@ -25,4 +25,12 @@
     </plurals>
     <string name="reminder_quota">流量已用 %1$d%%，剩餘 %2$s</string>
     <string name="reminder_separator">"；"</string>
+    <!-- round 48: 桌面小组件 (widget/AeriWidget.kt) -->
+    <string name="widget_description">目前節點與一鍵連線</string>
+    <string name="widget_connected">已連線</string>
+    <string name="widget_connecting">連線中…</string>
+    <string name="widget_stopping">中斷連線中…</string>
+    <string name="widget_disconnected">未連線</string>
+    <string name="widget_toggle">連線或中斷連線</string>
+    <string name="widget_no_node">未選擇節點</string>
 </resources>

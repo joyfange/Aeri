@@ -44,6 +44,7 @@ import io.nekohasekai.sagernet.fmt.TAG_SOCKS
 import io.nekohasekai.sagernet.ktx.*
 import io.nekohasekai.sagernet.plugin.PluginManager
 import io.nekohasekai.sagernet.utils.PackageCache
+import io.nekohasekai.sagernet.widget.AeriWidget
 import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -98,6 +99,8 @@ class BaseService {
             if (state == s && msg == null) return
             binder.stateChanged(s, msg)
             state = s
+            // round 48: 桌面小组件 follows the service like the quick settings tile
+            AeriWidget.onStateChanged(s)
         }
     }
 

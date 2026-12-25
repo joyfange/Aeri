@@ -26,4 +26,12 @@
     </plurals>
     <string name="reminder_quota">%1$d%% of data used, %2$s left</string>
     <string name="reminder_separator">" · "</string>
+    <!-- round 48: 桌面小组件 (widget/AeriWidget.kt) -->
+    <string name="widget_description">Current node and one-tap connect</string>
+    <string name="widget_connected">Connected</string>
+    <string name="widget_connecting">Connecting…</string>
+    <string name="widget_stopping">Disconnecting…</string>
+    <string name="widget_disconnected">Not connected</string>
+    <string name="widget_toggle">Connect or disconnect</string>
+    <string name="widget_no_node">No node selected</string>
 </resources>
