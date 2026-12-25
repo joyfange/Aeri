@@ -46,13 +46,15 @@ public class SubscriptionBean extends Serializable {
     public String nameFilter1;
     public String httpHeaders;
     public String agePrivateKey;
+    public Boolean allowInsecure;
+    public String pinnedCertificateSha256;
 
     public SubscriptionBean() {
     }
 
     @Override
     public void serializeToBuffer(ByteBufferOutput output) {
-        output.writeInt(9);
+        output.writeInt(11);
         output.writeInt(type);
         output.writeString(link);
         output.writeBoolean(deduplication);
@@ -68,10 +70,12 @@ public class SubscriptionBean extends Serializable {
         output.writeString(nameFilter1);
         output.writeString(httpHeaders);
         output.writeString(agePrivateKey);
+        output.writeBoolean(allowInsecure);
+        output.writeString(pinnedCertificateSha256);
     }
 
     public void serializeForShare(ByteBufferOutput output) {
-        output.writeInt(8);
+        output.writeInt(10);
         output.writeInt(type);
         output.writeString(link);
         output.writeBoolean(deduplication);
@@ -84,6 +88,8 @@ public class SubscriptionBean extends Serializable {
         output.writeString(nameFilter1);
         output.writeString(httpHeaders);
         output.writeString(agePrivateKey);
+        output.writeBoolean(allowInsecure);
+        output.writeString(pinnedCertificateSha256);
     }
 
     @Override
@@ -160,6 +166,13 @@ public class SubscriptionBean extends Serializable {
                 agePrivateKey = "";
             }
         }
+
+        if (version >= 10) {
+            allowInsecure = input.readBoolean();
+        }
+        if (version >= 11) {
+            pinnedCertificateSha256 = input.readString();
+        }
     }
 
     public void deserializeFromShare(ByteBufferInput input) {
@@ -224,6 +237,13 @@ public class SubscriptionBean extends Serializable {
                 agePrivateKey = "";
             }
         }
+
+        if (version >= 9) {
+            allowInsecure = input.readBoolean();
+        }
+        if (version >= 10) {
+            pinnedCertificateSha256 = input.readString();
+        }
     }
 
     @Override
@@ -246,6 +266,8 @@ public class SubscriptionBean extends Serializable {
 
         if (httpHeaders == null) httpHeaders = "";
         if (agePrivateKey == null) agePrivateKey = "";
+        if (allowInsecure == null) allowInsecure = false;
+        if (pinnedCertificateSha256 == null) pinnedCertificateSha256 = "";
     }
 
     public static final Creator<SubscriptionBean> CREATOR = new CREATOR<>() {

@@ -47,7 +47,7 @@ object SIP008Updater : GroupUpdater() {
                 ?: error(app.getString(R.string.no_proxies_found_in_subscription))
         } else {
 
-            val response = fetchWithSubscriptionClient {
+            val response = fetchWithSubscriptionClient(subscription) {
                 setURL(subscription.link)
                 if (subscription.customUserAgent.isNotEmpty()) {
                     setUserAgent(subscription.customUserAgent)

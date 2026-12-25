@@ -50,7 +50,14 @@ abstract class GroupUpdater {
      * [SUBSCRIPTION_MAX_BYTES] (a broken or hostile server answering with an endless body used to be
      * read whole into memory until the app ran out of it).
      */
-    protected fun newSubscriptionClient(): HTTPClient = Libexclavecore.newHttpClient().apply {
+    protected fun newSubscriptionClient(subscription: SubscriptionBean): HTTPClient = Libexclavecore.newHttpClient().apply {
+        // upstream (0.17.86): a pinned certificate hash / skipping certificate verification per subscription
+        if (subscription.pinnedCertificateSha256.isNotEmpty()) {
+            pinCertificateSha256(subscription.pinnedCertificateSha256)
+        }
+        if (subscription.allowInsecure) {
+            insecureSkipVerify()
+        }
         if (SagerNet.started && DataStore.startedProfile > 0) {
             useUDS(SagerNet.deviceStorage.noBackupFilesDir.toString() + "/ipc.sock")
         }
@@ -62,8 +69,11 @@ abstract class GroupUpdater {
      * client is open, and always closes the client afterwards (it was never closed before, leaking its
      * transport on every update). The returned response keeps its body and headers.
      */
-    protected fun fetchWithSubscriptionClient(build: libexclavecore.HTTPRequest.() -> Unit): HTTPResponse {
-        val client = newSubscriptionClient()
+    protected fun fetchWithSubscriptionClient(
+        subscription: SubscriptionBean,
+        build: libexclavecore.HTTPRequest.() -> Unit,
+    ): HTTPResponse {
+        val client = newSubscriptionClient(subscription)
         try {
             val response = client.newRequest().apply(build).execute()
             try {

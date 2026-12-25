@@ -114,19 +114,18 @@ fun parseHysteria2(rawURL: String): Hysteria2Bean {
 fun Hysteria2Bean.toUri(): String? {
     require(serverPorts.isValidHysteriaPort()) { "invalid port" }
 
-    val builder = Libexclavecore.newURL("hysteria2").apply {
-        // fuck port hopping URL
-        rawHost = if (serverAddress.contains(":")) {
-            "[$serverAddress]:$serverPorts"
-        } else {
-            "$serverAddress:$serverPorts"
-        }
-        if (auth.isNotEmpty()) {
-            // No need to care about so-called broken "userpass" here.
-            username = auth
-        }
+    val builder = Libexclavecore.newURL()
+    builder.scheme = "hysteria2"
+    // fuck port hopping URL
+    builder.rawHost = if (serverAddress.contains(":")) {
+        "[$serverAddress]:$serverPorts"
+    } else {
+        "$serverAddress:$serverPorts"
     }
-
+    if (auth.isNotEmpty()) {
+        // No need to care about so-called broken "userpass" here.
+        builder.username = auth
+    }
     if (sni.isNotEmpty()) {
         builder.addQueryParameter("sni", sni)
     }
@@ -163,7 +162,7 @@ fun Hysteria2Bean.toUri(): String? {
     if (name.isNotEmpty()) {
         builder.fragment = name
     }
-    builder.rawPath = "/"
+    builder.path = "/"
 
     return builder.string
 }

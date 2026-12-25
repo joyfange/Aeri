@@ -22,7 +22,6 @@ package io.nekohasekai.sagernet.group
 
 import androidx.core.net.toUri
 import io.nekohasekai.sagernet.R
-import io.nekohasekai.sagernet.SagerNet
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.database.GroupManager
 import io.nekohasekai.sagernet.database.ProxyEntity
@@ -33,7 +32,6 @@ import io.nekohasekai.sagernet.fmt.AbstractBean
 import io.nekohasekai.sagernet.fmt.shadowsocks.parseShadowsocksConfig
 import io.nekohasekai.sagernet.fmt.wireguard.parseWireGuardConfig
 import io.nekohasekai.sagernet.ktx.*
-import libexclavecore.Libexclavecore
 import org.yaml.snakeyaml.DumperOptions
 import org.yaml.snakeyaml.LoaderOptions
 import org.yaml.snakeyaml.Yaml
@@ -270,7 +268,7 @@ object RawUpdater : GroupUpdater() {
 
     // Round 30: capped body, client closed after the request (see fetchWithSubscriptionClient)
     private fun fetchSubscription(subscription: SubscriptionBean, userAgent: String) =
-        fetchWithSubscriptionClient {
+        fetchWithSubscriptionClient(subscription) {
             setURL(subscription.link)
             setUserAgent(userAgent)
             if (subscription.httpHeaders.isNotEmpty()) {
@@ -305,11 +303,8 @@ object RawUpdater : GroupUpdater() {
         val methods = if (remembered == "GET") listOf("GET", "HEAD") else listOf("HEAD", "GET")
         var answered = false
         for (method in methods) {
-            val client = Libexclavecore.newHttpClient().apply {
-                if (SagerNet.started && DataStore.startedProfile > 0) {
-                    useUDS(SagerNet.deviceStorage.noBackupFilesDir.toString() + "/ipc.sock")
-                }
-            }
+            // the subscription's own pinned certificate / skip verification apply here too
+            val client = newSubscriptionClient(subscription)
             try {
                 val response = client.newRequest().apply {
                     setURL(subscription.link)
