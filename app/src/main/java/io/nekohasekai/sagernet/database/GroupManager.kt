@@ -21,6 +21,8 @@ package io.nekohasekai.sagernet.database
 
 import io.nekohasekai.sagernet.GroupType
 import io.nekohasekai.sagernet.bg.SubscriptionUpdater
+import io.nekohasekai.sagernet.group.FullConfigApplier
+import io.nekohasekai.sagernet.group.FullConfigImporter
 import io.nekohasekai.sagernet.ktx.applyDefaultValues
 
 object GroupManager {
@@ -45,6 +47,15 @@ object GroupManager {
         )
 
         suspend fun onUpdateFailure(group: ProxyGroup, message: String)
+
+        /**
+         * round 50: a manual subscription update returned a full Clash / sing-box config: which of its
+         * groups / rules / DNS to import (null: cancelled, ask again next time)
+         */
+        suspend fun askFullConfig(group: ProxyGroup, config: FullConfigImporter.Config): FullConfigApplier.Options? = null
+
+        /** round 50: what the full config import of a subscription update added */
+        suspend fun onFullConfigImported(group: ProxyGroup, nodes: Int, result: FullConfigApplier.Result) {}
     }
 
     private val listeners = ArrayList<Listener>()

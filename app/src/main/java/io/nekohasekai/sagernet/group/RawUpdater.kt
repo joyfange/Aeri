@@ -52,12 +52,15 @@ object RawUpdater : GroupUpdater() {
 
         val link = subscription.link
         var proxies: List<AbstractBean>
+        // round 50: the body, read again by the full config import of a manual update
+        val rawText: String?
         if (link.startsWith("content://", ignoreCase = true)) {
             // round 47: capped like a download
             val contentText = readSubscriptionFile(link.toUri())?.let { String(it, Charsets.UTF_8) }
 
             proxies = contentText?.let { parseRaw(contentText) }
                 ?: error(app.getString(R.string.no_proxies_found_in_subscription))
+            rawText = contentText
         } else {
             var response = fetchSubscription(subscription, subscription.customUserAgent.ifEmpty { USER_AGENT })
             var parsed = parseRaw(response.contentString)
@@ -96,6 +99,7 @@ object RawUpdater : GroupUpdater() {
                 error(app.getString(R.string.no_proxies_found))
             }
             proxies = parsed ?: error(app.getString(R.string.no_proxies_found))
+            rawText = response.contentString
 
             var subscriptionUserinfo = response.getHeader("Subscription-Userinfo")
             if (subscriptionUserinfo.isEmpty()) {
@@ -255,6 +259,33 @@ object RawUpdater : GroupUpdater() {
 
         if (byUser && userInterface != null) {
             userInterface.onUpdateSuccess(proxyGroup, changed, added, updated, deleted, duplicate)
+            // round 50: only a manual update offers the groups / rules / DNS of a full config; an
+            // automatic one never touches the rules (they would be added again on every update)
+            importFullConfig(proxyGroup, rawText, userInterface)
+        }
+    }
+
+    /**
+     * round 50: 检测到完整配置 after a manual update. Asks again only when the config's groups, rules
+     * or DNS changed since the last answer. Balancers go to a basic group (an update deletes what is not
+     * in the subscription) and pick the subscription's nodes by name, so they survive later updates.
+     */
+    private suspend fun importFullConfig(proxyGroup: ProxyGroup, text: String?, userInterface: GroupManager.Interface) {
+        try {
+            val config = text?.let { FullConfigImporter.parse(it) } ?: return
+            if (FullConfigApplier.alreadyAnswered(proxyGroup, config)) return
+            val options = userInterface.askFullConfig(proxyGroup, config) ?: return
+            FullConfigApplier.rememberAnswer(proxyGroup, config)
+            if (!options.groups && !options.rules && !options.dns) return
+            val nodes = SagerDatabase.proxyDao.getByGroup(proxyGroup.id)
+            val result = FullConfigApplier.apply(
+                config, options, proxyGroup, nodes,
+                balancerGroupId = DataStore.selectedGroupForImport(), byGroupFilter = true,
+            )
+            userInterface.onFullConfigImported(proxyGroup, nodes.size, result)
+        } catch (e: Exception) {
+            Logs.w(e)
+            userInterface.onUpdateFailure(proxyGroup, e.readableMessage)
         }
     }
 

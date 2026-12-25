@@ -21,10 +21,12 @@ package io.nekohasekai.sagernet.group
 
 import io.nekohasekai.sagernet.widget.MaterialAlertDialogBuilder
 import io.nekohasekai.sagernet.R
+import io.nekohasekai.sagernet.SagerNet
 import io.nekohasekai.sagernet.database.GroupManager
 import io.nekohasekai.sagernet.database.ProxyGroup
 import io.nekohasekai.sagernet.ktx.onMainDispatcher
 import io.nekohasekai.sagernet.ktx.runOnMainDispatcher
+import io.nekohasekai.sagernet.ui.FullConfigDialog
 import io.nekohasekai.sagernet.ui.ThemedActivity
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
@@ -94,6 +96,20 @@ class GroupInterfaceAdapter(val context: ThemedActivity) : GroupManager.Interfac
                         )
                 ).setMessage(status.trim()).setPositiveButton(android.R.string.ok, null).show()
             }
+        }
+    }
+
+    // round 50: 检测到完整配置 for a subscription updated by hand
+    override suspend fun askFullConfig(group: ProxyGroup, config: FullConfigImporter.Config): FullConfigApplier.Options? =
+        FullConfigDialog.ask(context, config, group)
+
+    override suspend fun onFullConfigImported(group: ProxyGroup, nodes: Int, result: FullConfigApplier.Result) {
+        onMainDispatcher {
+            context.snackbar(FullConfigDialog.summary(context, nodes, result)).apply {
+                if (SagerNet.started && (result.rules > 0 || result.dns != null)) {
+                    setAction(R.string.apply) { SagerNet.reloadService() }
+                }
+            }.show()
         }
     }
 
