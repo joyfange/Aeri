@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- round 52: 规则命中测试 -->
+    <string name="route_test">Rule match test</string>
+    <string name="route_test_target_hint">Domain or IP</string>
+    <string name="route_test_package_hint">App package or UID (optional)</string>
+    <string name="route_test_run">Test</string>
+    <string name="route_test_invalid">Enter a domain or an IP address</string>
+    <string name="route_test_testing">Testing…</string>
+    <string name="route_test_matched">Matched: %1$s</string>
+    <string name="route_test_outbound">Outbound: %1$s</string>
+    <string name="route_test_no_match">No rule matched, the default outbound is used</string>
+    <string name="route_test_core">Decided by the core: %1$s · %2$s</string>
+    <string name="route_test_skipped">Skipped: %1$s · %2$s</string>
+    <string name="route_test_reason_geo">geosite / geoip list</string>
+    <string name="route_test_reason_resolve">depends on the resolved IP</string>
+    <string name="route_test_reason_app">depends on the app</string>
+    <string name="route_test_reason_conditions">port, protocol or source conditions</string>
+    <string name="route_test_reason_network">depends on the current network</string>
+    <string name="route_test_reason_proxy_mode">app rules work in VPN mode only</string>
+    <string name="route_test_mode_global">Global mode: rules are not applied, everything goes through the proxy</string>
+    <string name="route_test_mode_direct">Direct mode: rules are not applied, everything connects directly</string>
+    <string name="route_test_note">Only the rules of this page are evaluated. Built-in rules and sniffed domains are decided by the core.</string>
+    <string name="route_outbound_invalid">Outbound no longer valid</string>
+</resources>

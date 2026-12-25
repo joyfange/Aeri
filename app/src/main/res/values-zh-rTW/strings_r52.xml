@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="route_test">規則命中測試</string>
+    <string name="route_test_target_hint">網域或 IP</string>
+    <string name="route_test_package_hint">應用程式套件名稱或 UID（選填）</string>
+    <string name="route_test_run">測試</string>
+    <string name="route_test_invalid">請輸入網域或 IP 位址</string>
+    <string name="route_test_testing">測試中…</string>
+    <string name="route_test_matched">命中：%1$s</string>
+    <string name="route_test_outbound">出站：%1$s</string>
+    <string name="route_test_no_match">未命中，走預設出站</string>
+    <string name="route_test_core">需核心判斷：%1$s · %2$s</string>
+    <string name="route_test_skipped">已略過：%1$s · %2$s</string>
+    <string name="route_test_reason_geo">geosite / geoip 清單</string>
+    <string name="route_test_reason_resolve">取決於解析後的 IP</string>
+    <string name="route_test_reason_app">取決於發起的應用程式</string>
+    <string name="route_test_reason_conditions">含連接埠、協定或來源條件</string>
+    <string name="route_test_reason_network">取決於目前網路</string>
+    <string name="route_test_reason_proxy_mode">應用程式規則僅在 VPN 模式下生效</string>
+    <string name="route_test_mode_global">目前為全域模式：規則不生效，全部走代理</string>
+    <string name="route_test_mode_direct">目前為直連模式：規則不生效，全部直連</string>
+    <string name="route_test_note">僅評估本頁的規則；內建規則與嗅探到的網域由核心判斷。</string>
+    <string name="route_outbound_invalid">出站已失效</string>
+</resources>
