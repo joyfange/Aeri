@@ -61,6 +61,10 @@ import io.nekohasekai.sagernet.ktx.runOnMainDispatcher
 import io.nekohasekai.sagernet.utils.PackageCache
 import io.nekohasekai.sagernet.widget.AppListPreference
 import android.provider.OpenableColumns
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.ForegroundColorSpan
+import io.nekohasekai.sagernet.ktx.getColorAttr
 import android.text.format.DateUtils
 import android.widget.Toast
 import kotlinx.coroutines.Dispatchers
@@ -367,7 +371,16 @@ class RouteSettingsActivity(
             // https://android.googlesource.com/platform/frameworks/base/+/refs/heads/android16-s2-release/core/java/android/preference/ListPreference.java#167
             // If the summary has a {@linkplain java.lang.String#format String formatting} marker in it,
             // (i.e. "%s" or "%1$s"), then the current entry value will be substituted in its place.
-            outbound.setSummary(ProfileManager.getProfile(DataStore.routeOutboundRule)?.displayName()?.replace("%", "%%"))
+            outbound.setSummary(
+                ProfileManager.getProfile(DataStore.routeOutboundRule)?.displayName()?.replace("%", "%%")
+                    // round 52: the profile was deleted: 出站已失效, in red, until another outbound is picked
+                    ?: SpannableString(getString(R.string.route_outbound_invalid_edit)).apply {
+                        setSpan(
+                            ForegroundColorSpan(this@RouteSettingsActivity.getColorAttr(androidx.appcompat.R.attr.colorError)),
+                            0, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                        )
+                    }
+            )
         } else {
             outbound.setSummary(outboundEntries[DataStore.routeOutbound.toString().toInt()])
         }

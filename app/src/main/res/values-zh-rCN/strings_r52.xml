@@ -21,4 +21,8 @@
     <string name="route_test_mode_direct">当前为直连模式：规则不生效，全部直连</string>
     <string name="route_test_note">仅评估本页的规则；内置规则与嗅探到的域名由核心判断。</string>
     <string name="route_outbound_invalid">出站已失效</string>
+    <string name="route_outbound_invalid_edit">出站已失效：原配置已被删除，请重新选择</string>
+    <plurals name="route_invalid_banner">
+        <item quantity="other">%d 条规则的出站已失效（配置已删除）</item>
+    </plurals>
 </resources>

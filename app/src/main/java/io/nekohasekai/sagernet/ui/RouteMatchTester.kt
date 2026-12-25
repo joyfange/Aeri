@@ -16,7 +16,6 @@ import androidx.annotation.StringRes
 import io.nekohasekai.sagernet.Key
 import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.database.DataStore
-import io.nekohasekai.sagernet.database.ProfileManager
 import io.nekohasekai.sagernet.database.RuleEntity
 import io.nekohasekai.sagernet.database.SagerDatabase
 import io.nekohasekai.sagernet.fmt.RuleSetManager
@@ -184,7 +183,7 @@ object RouteMatchTester {
 
         for (rule in rules) {
             // the config builder skips these rules (with an alert) instead of applying them
-            if (rule.outbound > 0L && ProfileManager.getProfile(rule.outbound) == null) {
+            if (rule.hasInvalidOutbound()) {
                 steps.add(Step(rule, R.string.route_outbound_invalid, true))
                 continue
             }

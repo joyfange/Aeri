@@ -22,4 +22,10 @@
     <string name="route_test_mode_direct">Direct mode: rules are not applied, everything connects directly</string>
     <string name="route_test_note">Only the rules of this page are evaluated. Built-in rules and sniffed domains are decided by the core.</string>
     <string name="route_outbound_invalid">Outbound no longer valid</string>
+    <!-- round 52: 出站已失效 -->
+    <string name="route_outbound_invalid_edit">Outbound no longer valid: the profile was deleted, pick another one</string>
+    <plurals name="route_invalid_banner">
+        <item quantity="one">%d rule sends to a deleted profile (outbound no longer valid)</item>
+        <item quantity="other">%d rules send to a deleted profile (outbound no longer valid)</item>
+    </plurals>
 </resources>

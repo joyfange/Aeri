@@ -151,6 +151,7 @@ class RouteFragment : ToolbarFragment(R.layout.layout_route), Toolbar.OnMenuItem
         ruleAdapter = RuleAdapter()
         ProfileManager.addListener(ruleAdapter)
         ruleListView.adapter = ruleAdapter
+        setupInvalidBanner(view.findViewById(R.id.route_invalid_banner))
         // round 35: independent glass rule cards
         setupRouteModes(view.findViewById(R.id.route_modes))
         undoManager = UndoSnackbarManager(requireActivity() as ThemedActivity, ruleAdapter)
@@ -203,6 +204,52 @@ class RouteFragment : ToolbarFragment(R.layout.layout_route), Toolbar.OnMenuItem
         }).attachToRecyclerView(ruleListView)
 
         (requireActivity() as? MainActivity)?.onBackPressedCallback?.isEnabled = true
+    }
+
+    /**
+     * round 52: 出站已失效 — rules whose outbound is a profile that no longer exists (deleted, or
+     * renamed away by a subscription refresh) are skipped when the config is built. A one-line banner
+     * counts them; it follows every change of the list, and a tap scrolls to the first one.
+     */
+    private fun setupInvalidBanner(banner: android.widget.TextView) {
+        val context = banner.context
+        banner.background = android.graphics.drawable.GradientDrawable().apply {
+            cornerRadius = Glass.RADIUS_SMALL * resources.displayMetrics.density
+            setColor(Glass.tint(context.getColorAttr(androidx.appcompat.R.attr.colorError), 14))
+        }
+        var firstInvalid = -1L
+        banner.setOnClickListener {
+            val index = ruleAdapter.ruleList.indexOfFirst { it.id == firstInvalid }
+            if (index >= 0) ruleListView.smoothScrollToPosition(index + 1)
+        }
+        fun update() {
+            val rules = ruleAdapter.ruleList.toList()
+            runOnDefaultDispatcher {
+                val invalid = rules.filter { it.hasInvalidOutbound() }
+                onMainDispatcher {
+                    if (!isAdded || view == null) return@onMainDispatcher
+                    firstInvalid = invalid.firstOrNull()?.id ?: -1L
+                    banner.isVisible = invalid.isNotEmpty()
+                    if (invalid.isNotEmpty()) {
+                        banner.text = resources.getQuantityString(R.plurals.route_invalid_banner, invalid.size, invalid.size)
+                    }
+                }
+            }
+        }
+        ruleAdapter.registerAdapterDataObserver(object : RecyclerView.AdapterDataObserver() {
+            override fun onChanged() = update()
+            override fun onItemRangeChanged(positionStart: Int, itemCount: Int) = update()
+            override fun onItemRangeInserted(positionStart: Int, itemCount: Int) = update()
+            override fun onItemRangeRemoved(positionStart: Int, itemCount: Int) = update()
+        })
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // round 52: a profile may have been deleted on another page: rebind the warnings
+        if (::ruleAdapter.isInitialized && ruleAdapter.ruleList.isNotEmpty()) {
+            ruleAdapter.notifyItemRangeChanged(1, ruleAdapter.ruleList.size)
+        }
     }
 
     override fun onDestroy() {
@@ -699,7 +746,14 @@ class RouteFragment : ToolbarFragment(R.layout.layout_route), Toolbar.OnMenuItem
                 rule = ruleEntity
                 profileName.text = rule.displayName()
                 profileType.text = rule.mkSummary().replace("\n", " · ") // round 37b: one line
-                routeOutbound.text = rule.displayOutbound()
+                // round 52: a rule sending to a deleted profile is marked in red (出站已失效)
+                val invalid = rule.hasInvalidOutbound()
+                routeOutbound.text = if (invalid) getString(R.string.route_outbound_invalid) else rule.displayOutbound()
+                routeOutbound.setTextColor(
+                    itemView.context.getColorAttr(
+                        if (invalid) androidx.appcompat.R.attr.colorError else androidx.appcompat.R.attr.colorPrimary
+                    )
+                )
                 // round 35: tap edits the rule, the switch turns it on / off
                 itemView.setOnClickListener { editButton.performClick() }
                 enableSwitch.setOnCheckedChangeListener(null)

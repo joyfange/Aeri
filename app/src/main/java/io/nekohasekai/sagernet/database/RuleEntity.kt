@@ -102,6 +102,9 @@ data class RuleEntity(
         }
     }
 
+    /** round 52: the outbound is a profile that no longer exists (出站已失效); the rule is skipped then */
+    fun hasInvalidOutbound() = outbound > 0L && ProfileManager.getProfile(outbound) == null
+
     fun displayOutbound(): String {
         return when (outbound) {
             0L -> app.getString(R.string.route_proxy)
