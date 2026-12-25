@@ -415,6 +415,9 @@ object SkinManager {
     fun backupImages(): Map<String, String> {
         val hashes = LinkedHashSet<String>()
         Appearance.backgroundImage()?.let { hashes.add(it) }
+        // round 46: the whole 个性背景 gallery
+        Wallpaper.image()?.let { hashes.add(it) }
+        hashes.addAll(Wallpaper.keptImages().filter { SkinImages.exists(it) })
         listUserSkins().forEach { if (it.backgroundImage.isNotEmpty()) hashes.add(it.backgroundImage) }
         val images = LinkedHashMap<String, String>()
         var total = 0L

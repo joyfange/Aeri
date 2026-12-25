@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Round 31: 皮膚 (ui/appearance/Skin.kt, SkinManager.kt, ui/SkinGalleryFragment.kt) -->
+<resources>
+    <string name="skin_title">皮膚</string>
+    <string name="skin_custom">自定義</string>
+    <string name="skin_entry_desc">內建與儲存的外觀，分享碼</string>
+    <string name="skin_builtin_minimal">極簡白</string>
+    <string name="skin_builtin_amoled">深邃黑</string>
+    <string name="skin_builtin_glass">霧藍玻璃</string>
+    <string name="skin_builtin_cyber">灰紫夜</string>
+    <string name="skin_builtin_paper">紙感</string>
+    <string name="skin_builtin_forest">鼠尾草</string>
+    <string name="skin_current_look">當前外觀：%1$s</string>
+    <string name="skin_current_custom_hint">改動任一外觀設定後，當前外觀會變為「自定義」。</string>
+    <string name="skin_section_builtin">內建皮膚</string>
+    <string name="skin_section_mine">我的皮膚</string>
+    <string name="skin_mine_empty">還沒有儲存的皮膚。</string>
+    <string name="skin_save_current">儲存當前外觀為皮膚</string>
+    <string name="skin_save_current_short">儲存當前</string>
+    <string name="skin_import">匯入皮膚</string>
+    <string name="skin_name_title">皮膚名稱</string>
+    <string name="skin_default_name">我的皮膚 %1$d</string>
+    <string name="skin_imported_name">匯入的皮膚</string>
+    <string name="skin_saved">已儲存「%1$s」</string>
+    <string name="skin_action_apply">應用</string>
+    <string name="skin_action_rename">重新命名</string>
+    <string name="skin_action_export">匯出分享碼</string>
+    <string name="skin_action_delete">刪除</string>
+    <string name="skin_delete_confirm">刪除皮膚「%1$s」？當前外觀不會改變。</string>
+    <string name="skin_export_title">匯出「%1$s」</string>
+    <string name="skin_export_copy">複製分享碼</string>
+    <string name="skin_export_file">儲存為檔案</string>
+    <string name="skin_copied">分享碼已複製</string>
+    <string name="skin_exported">皮膚已儲存到檔案</string>
+    <string name="skin_export_failed">無法寫入檔案：%1$s</string>
+    <string name="skin_import_paste">貼上分享碼</string>
+    <string name="skin_import_file">選擇檔案</string>
+    <string name="skin_import_code_hint">EXSKIN1:…</string>
+    <string name="skin_imported">已匯入並應用「%1$s」</string>
+    <string name="skin_import_failed">匯入失敗：%1$s</string>
+    <string name="skin_error_too_many">最多儲存 %1$d 個皮膚，請先刪除一個。</string>
+    <string name="skin_error_too_large">皮膚資料過大（分享碼最多 8192 個字元，檔案最多 64 KB）。</string>
+    <string name="skin_error_prefix">這不是皮膚分享碼（應以 EXSKIN1: 開頭）。</string>
+    <string name="skin_error_format">皮膚資料已損壞或格式不對。</string>
+    <string name="skin_error_version">這個皮膚需要更新版本的應用（皮膚格式 %1$d）。</string>
+    <string name="skin_error_field">皮膚裡「%1$s」的值不合法。</string>
+    <string name="skin_dynamic_needs_12">桌布取色需要 Android 12，當前使用預設配色。</string>
+    <string name="skin_seed_needs_12">Android 12 以下使用最接近的預設配色。</string>
+    <string name="skin_background_image">背景圖片</string>
+    <string name="skin_background_image_none">未設定，可選一張圖片顯示在頁面背後</string>
+    <string name="skin_background_image_set">已設定，代替動態背景顯示</string>
+    <string name="skin_background_image_change">更換圖片</string>
+    <string name="skin_background_image_remove">移除圖片</string>
+    <string name="skin_background_image_overrides">已設定背景圖片，動態背景的這項不生效</string>
+    <string name="skin_image_error_read">無法讀取這張圖片，可能還沒下載到本地。</string>
+    <string name="skin_image_error_too_big">圖片太大，無法處理。</string>
+    <string name="skin_image_error_large">背景圖片超過 %1$d MB。</string>
+    <string name="skin_image_error_side">背景圖片的長邊超過 %1$d 畫素。</string>
+    <string name="skin_error_package">皮膚包內容不對（只能包含 skin.json 和一張背景圖）。</string>
+    <string name="skin_code_no_image">分享碼不含背景圖片，要帶上圖片請用「儲存為檔案」。</string>
+    <string name="skin_exists">已有相同的皮膚「%1$s」，已直接應用。</string>
+    <string name="skin_image_error_format">這張圖片的格式不支援，請換 JPG/PNG/WebP。</string>
+    <string name="skin_match_title">圖片搭配</string>
+    <string name="skin_match_colors">從圖片取色</string>
+    <string name="skin_match_style">配色風格</string>
+    <string name="skin_match_style_fidelity">貼合圖片</string>
+    <string name="skin_match_style_tonal">柔和</string>
+    <string name="skin_match_night">深淺</string>
+    <string name="skin_match_night_follow">跟隨系統</string>
+    <string name="skin_match_night_light">淺色</string>
+    <string name="skin_match_night_dark">深色</string>
+    <string name="skin_match_dim">蒙版 %1$d%%</string>
+    <string name="skin_match_focus">焦點</string>
+    <string name="skin_match_hint" formatted="false">應用搭配時卡片不透明度會設為 96%，之後都可以再改。</string>
+    <string name="skin_match_apply">應用搭配</string>
+    <string name="skin_match_image_only">只換背景圖</string>
+    <string name="skin_match_applied">已應用搭配，可以在「皮膚」裡儲存為皮膚。</string>
+    <string name="skin_background_image_adjust">調整搭配</string>
+    <string name="skin_background_dim">背景蒙版</string>
+    <string name="skin_background_dim_auto">自動，當前 %1$d%%</string>
+    <string name="skin_background_dim_desc">背景圖片上疊加 %1$d%% 的表面色</string>
+    <string name="skin_background_dim_dialog_desc">背景圖片上疊加的表面色比例：越高文字越清楚，越低圖片越明顯。</string>
+    <string name="skin_background_intensity">背景強度</string>
+    <string name="skin_background_intensity_desc">%1$d%%，連線後自動減半</string>
+    <string name="skin_background_intensity_dialog_desc">動態背景顯示的強度。代理連線後會自動減半並放慢，斷開後恢復。</string>
+    <string name="skin_match_night_battery">省電時深色</string>
+    <string name="skin_match_hint_preset">Android 12 以下會改用最接近這個顏色的預設顏色主題。</string>
+    <string-array name="skin_match_focus_positions">
+        <item>左上</item>
+        <item>上</item>
+        <item>右上</item>
+        <item>左</item>
+        <item>中間</item>
+        <item>右</item>
+        <item>左下</item>
+        <item>下</item>
+        <item>右下</item>
+    </string-array>
+</resources>

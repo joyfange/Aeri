@@ -141,14 +141,9 @@ class AboutFragment : ToolbarFragment(R.layout.layout_about) {
                             .build())
                         .addItem(MaterialAboutActionItem.Builder()
                             .icon(R.drawable.ic_baseline_airplanemode_active_24)
-                            .text(getString(R.string.version_x, "exclave-core"))
+                            // round 46: the core's version only (no jump to the upstream repo)
+                            .text(getString(R.string.version_x, getString(R.string.about_core)))
                             .subText(Libexclavecore.getV2RayVersion())
-                            .setOnClickAction {
-                                startActivity(Intent(
-                                    Intent.ACTION_VIEW,
-                                    "https://github.com/ExclaveNetwork/exclave-core".toUri()
-                                ))
-                            }
                             .build())
                         .addItem(MaterialAboutActionItem.Builder()
                             .icon(R.drawable.ic_baseline_info_24)
@@ -204,16 +199,6 @@ class AboutFragment : ToolbarFragment(R.layout.layout_about) {
                                 startActivity(Intent(
                                     Intent.ACTION_VIEW,
                                     "https://github.com/joyfange/Aeri".toUri()
-                                ))
-                            }
-                            .build())
-                        .addItem(MaterialAboutActionItem.Builder()
-                            .icon(R.drawable.baseline_translate_24)
-                            .text(R.string.translation_platform)
-                            .setOnClickAction {
-                                startActivity(Intent(
-                                    Intent.ACTION_VIEW,
-                                    "https://hosted.weblate.org/projects/exclave/".toUri()
                                 ))
                             }
                             .build())

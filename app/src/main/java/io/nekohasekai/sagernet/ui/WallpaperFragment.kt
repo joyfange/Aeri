@@ -86,6 +86,8 @@ class WallpaperFragment : Fragment() {
     private val dark get() = Theme.usingNightMode()
 
     private var gallery: AlertDialog? = null
+    private var pagesDialog: AlertDialog? = null
+    private var confirmDialog: AlertDialog? = null
 
     private val pickImage = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         if (uri == null) return@registerForActivityResult
@@ -115,6 +117,8 @@ class WallpaperFragment : Fragment() {
             setPadding(dp(16), dp(4), dp(16), dp(16))
         }
         val scroll = NestedScrollView(context).apply {
+            // round 46: an id, so the place on the page is kept when a change recreates the screen
+            id = R.id.wallpaper_scroll
             isFillViewport = true
             clipToPadding = false
             addView(content, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
@@ -136,6 +140,10 @@ class WallpaperFragment : Fragment() {
     override fun onDestroyView() {
         gallery?.dismiss()
         gallery = null
+        confirmDialog?.dismiss()
+        confirmDialog = null
+        pagesDialog?.dismiss()
+        pagesDialog = null
         resetItem?.let { item -> hostToolbar()?.menu?.removeItem(item.itemId) }
         resetItem = null
         super.onDestroyView()
@@ -473,7 +481,7 @@ class WallpaperFragment : Fragment() {
             }
             builder.setNegativeButton(android.R.string.cancel) { _, _ -> showGallery() }
             if (selection.isNotEmpty()) builder.setPositiveButton(R.string.delete) { _, _ ->
-                MaterialAlertDialogBuilder(context)
+                confirmDialog = MaterialAlertDialogBuilder(context)
                     .setTitle(R.string.wallpaper_delete_title)
                     .setPositiveButton(R.string.delete) { _, _ ->
                         selection.forEach { Wallpaper.forget(it) }
@@ -895,19 +903,19 @@ class WallpaperFragment : Fragment() {
                 toggle.setOnCheckedChangeListener { view, isChecked ->
                     Appearance.haptic(view)
                     if (isChecked) hidden.remove(page) else hidden.add(page)
+                    // round 46: kept at once, so a rotation does not lose it
+                    Wallpaper.setHiddenPages(hidden)
                 }
             })
         }
         val before = Wallpaper.hiddenPages
-        MaterialAlertDialogBuilder(context)
+        pagesDialog = MaterialAlertDialogBuilder(context)
             .setTitle(R.string.wallpaper_shown_pages)
             .setView(list)
             .setPositiveButton(android.R.string.ok, null)
             .setOnDismissListener {
-                if (hidden != before) {
-                    Wallpaper.setHiddenPages(hidden)
-                    apply()
-                }
+                pagesDialog = null
+                if (hidden != before && isAdded && activity?.isChangingConfigurations != true) apply()
             }
             .show()
     }

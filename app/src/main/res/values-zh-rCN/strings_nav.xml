@@ -25,4 +25,5 @@
     <string name="latency_untested">未测</string>
     <string name="latency_error">错误</string>
     <string name="balancer_by_group">按分组</string>
+    <string name="about_core">代理核心</string>
 </resources>

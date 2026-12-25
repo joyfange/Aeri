@@ -184,6 +184,7 @@ object Wallpaper {
             DataStore.uiBackgroundFocusX = 50
             DataStore.uiBackgroundFocusY = 50
         }
+        releaseImages()
         DataStore.uiBackgroundImage = hash
         writeHistory(listOf(hash) + history().filter { it != hash })
         saveForCurrent()
@@ -191,6 +192,7 @@ object Wallpaper {
 
     /** no wallpaper (the gallery keeps the image) */
     fun hide() {
+        releaseImages()
         saveForCurrent()
         val list = history()
         DataStore.uiBackgroundImage = ""
@@ -199,6 +201,7 @@ object Wallpaper {
 
     /** removes [hash] from the gallery (and from the screen when it is shown) */
     fun forget(hash: String) {
+        if (image() == hash) releaseImages()
         if (image() == hash) DataStore.uiBackgroundImage = ""
         writeHistory(history().filter { it != hash })
         val saved = savedLooks().toMutableMap()
@@ -313,6 +316,13 @@ object Wallpaper {
         val chromeAlpha: Int,
         val veilAlpha: Int,
     )
+
+    /** round 46: the decoded and processed images of the wallpaper that was shown */
+    private fun releaseImages() {
+        SkinImages.releaseBackground()
+        processed = null
+        processedKey = null
+    }
 
     private var processedKey: String? = null
     private var processed: Bitmap? = null

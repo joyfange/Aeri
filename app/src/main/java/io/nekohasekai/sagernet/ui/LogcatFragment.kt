@@ -330,7 +330,7 @@ class LogcatFragment : ToolbarFragment(R.layout.layout_logcat),
             R.id.action_send_logcat -> {
                 val context = requireContext()
                 runOnDefaultDispatcher {
-                    val logFile = File.createTempFile("Exclave ",
+                    val logFile = File.createTempFile("Aeri ",
                         ".log",
                         File(app.externalCacheDir, "log").also { it.mkdirs() })
 

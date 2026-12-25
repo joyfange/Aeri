@@ -210,7 +210,7 @@ class StatsBar @JvmOverloads constructor(
         val animationsOff = android.provider.Settings.Global.getFloat(
             context.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f
         ) == 0f
-        val run = connected && isAttachedToWindow && power?.isPowerSaveMode != true && !animationsOff
+        val run = connected && isAttachedToWindow && isShown && windowVisibility == View.VISIBLE && power?.isPowerSaveMode != true && !animationsOff
         if (!run) {
             haloAnimator?.cancel()
             haloAnimator = null
@@ -236,6 +236,17 @@ class StatsBar @JvmOverloads constructor(
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
+        updateHalo()
+    }
+
+    // round 46: the halo stops while the bar is hidden (分组, 路由, 我的) or the app is in the background
+    override fun onVisibilityAggregated(isVisible: Boolean) {
+        super.onVisibilityAggregated(isVisible)
+        updateHalo()
+    }
+
+    override fun onWindowVisibilityChanged(visibility: Int) {
+        super.onWindowVisibilityChanged(visibility)
         updateHalo()
     }
 

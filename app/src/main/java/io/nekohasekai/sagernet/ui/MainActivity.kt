@@ -81,7 +81,10 @@ class MainActivity : ThemedActivity(),
      */
     override val onBackPressedCallback = object : OnBackPressedCallback(enabled = false) {
         override fun handleOnBackPressed() {
-            val shown = currentPage
+            // round 46: after a recreate currentPage is null; the page on screen is the one shown
+            val shown = currentPage ?: supportFragmentManager.fragments.lastOrNull {
+                it.id == R.id.fragment_holder && it.isAdded && !it.isHidden && !it.isRemoving
+            }
             displayFragmentWithId(if (shown != null && isSubPage(shown)) R.id.nav_me else R.id.nav_configuration)
         }
     }

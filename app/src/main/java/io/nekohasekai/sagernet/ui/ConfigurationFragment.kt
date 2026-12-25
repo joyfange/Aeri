@@ -2211,6 +2211,8 @@ class ConfigurationFragment @JvmOverloads constructor(
                 showTraffic(tx, rx)
                 showAddress(proxyEntity)
 
+                // round 46: only an error has a tooltip (a recycled card dropped the old one)
+                androidx.appcompat.widget.TooltipCompat.setTooltipText(profileStatus, if (proxyEntity.status == 2) proxyEntity.error else null)
                 when {
                     // round 38: nothing while untested (round 37 wrote 未测, before that a dash)
                     proxyEntity.status <= 0 -> profileStatus.text = ""
@@ -2226,7 +2228,6 @@ class ConfigurationFragment @JvmOverloads constructor(
                     proxyEntity.status == 2 -> {
                         // round 37: a short 错误 on the card, the message in the tooltip
                         profileStatus.setText(R.string.latency_error)
-                        androidx.appcompat.widget.TooltipCompat.setTooltipText(profileStatus, proxyEntity.error)
                         profileStatus.setTextColor(requireContext().getColour(R.color.material_red_500))
                     }
                     proxyEntity.status == 3 -> {

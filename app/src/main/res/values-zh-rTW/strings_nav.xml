@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_nodes">節點</string>
+    <string name="nav_me">我的</string>
+    <string name="me_section_tools">工具</string>
+    <string name="nodes_count">%1$d 個節點</string>
+    <string name="nodes_subtitle">%1$d 個節點 · %2$s</string>
+    <string name="me_section_look">外觀</string>
+    <string name="me_section_general">常規</string>
+    <string name="me_section_about">關於</string>
+    <string name="me_look_summary">夜間模式、顏色主題、動態取色</string>
+    <string name="me_settings_summary">服務、路由、DNS、入站等連線設定</string>
+    <string name="me_log_summary">核心與應用日誌</string>
+    <string name="me_traffic_summary">連線與按應用統計的流量</string>
+    <string name="me_tools_summary">網路測試與實用工具</string>
+    <string name="node_in_use">使用中</string>
+    <string name="status_connected">已連線</string>
+    <string name="status_mode_auto">自動</string>
+    <string name="group_fallback_name">分組 %1$d</string>
+    <string name="speed_up_label">↑ 上行</string>
+    <string name="speed_down_label">↓ 下行</string>
+    <string name="me_backup_summary">匯出與恢復節點、分組、路由和設定</string>
+    <string name="group_info_local">本地分組 · 手動新增的節點</string>
+    <string name="group_info_subscription">訂閱 · 暫無流量資訊</string>
+    <string name="latency_untested">未測</string>
+    <string name="latency_error">錯誤</string>
+    <string name="balancer_by_group">按分組</string>
+    <string name="about_core">代理核心</string>
+</resources>

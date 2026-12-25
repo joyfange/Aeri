@@ -340,6 +340,12 @@ object SkinImages {
         return bitmap
     }
 
+    /** round 46: lets the decoded background go (the wallpaper was removed or changed) */
+    fun releaseBackground() {
+        background = null
+        backgroundHash = null
+    }
+
     /** the image of the current look's background, decoded once */
     fun backgroundBitmap(hash: String): Bitmap? {
         if (backgroundHash == hash) background?.let { return it }
