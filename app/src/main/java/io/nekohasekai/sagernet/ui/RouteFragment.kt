@@ -211,6 +211,7 @@ class RouteFragment : ToolbarFragment(R.layout.layout_route), Toolbar.OnMenuItem
             R.id.action_new_route -> {
                 startActivity(Intent(context, RouteSettingsActivity::class.java))
             }
+            R.id.action_rule_presets -> showRulePresets()
             R.id.action_disable_all -> {
                 runOnDefaultDispatcher {
                     SagerDatabase.rulesDao.enableAll(enabled = false)
@@ -410,6 +411,43 @@ class RouteFragment : ToolbarFragment(R.layout.layout_route), Toolbar.OnMenuItem
             }
         }
         return true
+    }
+
+    // round 49: 规则预设包 — pick packs, add them as enabled rules at the top
+    private fun showRulePresets() {
+        val packs = RoutePresets.packs
+        val checked = BooleanArray(packs.size)
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.route_presets)
+            .setMultiChoiceItems(
+                packs.map { getString(it.title) }.toTypedArray(), checked
+            ) { _, which, isChecked -> checked[which] = isChecked }
+            .setPositiveButton(R.string.route_presets_add) { _, _ ->
+                val chosen = packs.filterIndexed { index, _ -> checked[index] }
+                if (chosen.isEmpty()) return@setPositiveButton
+                val appContext = requireContext().applicationContext
+                runOnDefaultDispatcher {
+                    val (added, skipped) = try {
+                        RoutePresets.apply(appContext, chosen)
+                    } catch (e: Exception) {
+                        Logs.w(e)
+                        onMainDispatcher { if (isAdded) snackbar(e.readableMessage).show() }
+                        return@runOnDefaultDispatcher
+                    }
+                    onMainDispatcher {
+                        if (!isAdded) return@onMainDispatcher
+                        snackbar(
+                            when {
+                                added == 0 -> getString(R.string.route_presets_all_exist)
+                                skipped > 0 -> getString(R.string.route_presets_added_skipped, added, skipped)
+                                else -> getString(R.string.route_presets_added, added)
+                            }
+                        ).show()
+                    }
+                }
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 
     inner class RuleAdapter : RecyclerView.Adapter<RecyclerView.ViewHolder>(), ProfileManager.RuleListener, UndoSnackbarManager.Interface<RuleEntity> {

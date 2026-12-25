@@ -65,4 +65,16 @@
     <string name="webdav_error_folder">远程文件夹不存在，请先在服务器上创建</string>
     <string name="webdav_error_not_found">远程文件夹中没有 aeri-backup.json</string>
     <string name="webdav_error">WebDAV 出错：%1$s</string>
+    <!-- round 49: 规则预设包 (ui/RoutePresets.kt) -->
+    <string name="route_presets">规则预设</string>
+    <string name="route_presets_add">添加</string>
+    <string name="route_preset_cn">国内直连</string>
+    <string name="route_preset_cn_domain">国内直连（域名）</string>
+    <string name="route_preset_cn_ip">国内直连（IP）</string>
+    <string name="route_preset_ads">广告拦截</string>
+    <string name="route_preset_streaming">流媒体走代理</string>
+    <string name="route_preset_ai">AI 服务走代理</string>
+    <string name="route_presets_added">已在最前添加 %1$d 条规则</string>
+    <string name="route_presets_added_skipped">已在最前添加 %1$d 条规则，%2$d 个预设已存在</string>
+    <string name="route_presets_all_exist">所选预设均已存在</string>
 </resources>

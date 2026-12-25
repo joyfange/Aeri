@@ -8,6 +8,12 @@
         android:title="@string/route_add"
         app:showAsAction="always"
         tools:ignore="AlwaysShowAction" />
+    <!-- round 49: 规则预设包 -->
+    <item
+        android:icon="@drawable/ic_round_auto_awesome"
+        android:id="@+id/action_rule_presets"
+        android:title="@string/route_presets"
+        app:showAsAction="never" />
     <item
         android:icon="@drawable/ic_round_toggle_off"
         android:id="@+id/action_disable_all"

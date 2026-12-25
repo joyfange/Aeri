@@ -67,4 +67,16 @@
     <string name="webdav_error_folder">The remote folder does not exist: create it on the server first</string>
     <string name="webdav_error_not_found">No aeri-backup.json in the remote folder</string>
     <string name="webdav_error">WebDAV failed: %1$s</string>
+    <!-- round 49: 规则预设包 (ui/RoutePresets.kt) -->
+    <string name="route_presets">Rule presets</string>
+    <string name="route_presets_add">Add</string>
+    <string name="route_preset_cn">China direct</string>
+    <string name="route_preset_cn_domain">China direct (domains)</string>
+    <string name="route_preset_cn_ip">China direct (IPs)</string>
+    <string name="route_preset_ads">Ad blocking</string>
+    <string name="route_preset_streaming">Streaming via proxy</string>
+    <string name="route_preset_ai">AI services via proxy</string>
+    <string name="route_presets_added">Added %1$d rules at the top</string>
+    <string name="route_presets_added_skipped">Added %1$d rules at the top, %2$d presets already exist</string>
+    <string name="route_presets_all_exist">These presets already exist</string>
 </resources>

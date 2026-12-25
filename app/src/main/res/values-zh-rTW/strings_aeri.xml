@@ -65,4 +65,16 @@
     <string name="webdav_error_folder">遠端資料夾不存在，請先在伺服器上建立</string>
     <string name="webdav_error_not_found">遠端資料夾中沒有 aeri-backup.json</string>
     <string name="webdav_error">WebDAV 發生錯誤：%1$s</string>
+    <!-- round 49: 規則預設包 (ui/RoutePresets.kt) -->
+    <string name="route_presets">規則預設</string>
+    <string name="route_presets_add">新增</string>
+    <string name="route_preset_cn">中國直連</string>
+    <string name="route_preset_cn_domain">中國直連（網域）</string>
+    <string name="route_preset_cn_ip">中國直連（IP）</string>
+    <string name="route_preset_ads">廣告封鎖</string>
+    <string name="route_preset_streaming">串流媒體走代理</string>
+    <string name="route_preset_ai">AI 服務走代理</string>
+    <string name="route_presets_added">已在最前面新增 %1$d 條規則</string>
+    <string name="route_presets_added_skipped">已在最前面新增 %1$d 條規則，%2$d 個預設已存在</string>
+    <string name="route_presets_all_exist">所選預設都已存在</string>
 </resources>
