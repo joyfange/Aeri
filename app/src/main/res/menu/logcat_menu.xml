@@ -2,6 +2,20 @@
 <menu xmlns:tools="http://schemas.android.com/tools"
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
+    <!-- round 52: 搜索 (filters and highlights the lines) and 暂停 / 继续 -->
+    <item
+        android:id="@+id/action_search_logcat"
+        android:icon="@drawable/ic_baseline_manage_search_24"
+        android:title="@string/log_search"
+        app:actionViewClass="androidx.appcompat.widget.SearchView"
+        app:showAsAction="always|collapseActionView"
+        tools:ignore="AlwaysShowAction" />
+    <item
+        android:id="@+id/action_pause_logcat"
+        android:icon="@drawable/ic_round_pause_24"
+        android:title="@string/log_pause"
+        app:showAsAction="always"
+        tools:ignore="AlwaysShowAction" />
     <item
         android:id="@+id/action_send_logcat"
         android:icon="@drawable/baseline_send_24"
@@ -12,5 +26,16 @@
         android:id="@+id/action_clear_logcat"
         android:icon="@drawable/baseline_delete_sweep_24"
         android:title="@string/clear_logcat"
-        app:showAsAction="always" />
+        app:showAsAction="ifRoom" />
+    <!-- round 52: 脱敏 — for the shown lines, and for 发送日志 (on by default) -->
+    <item
+        android:id="@+id/action_mask_display"
+        android:checkable="true"
+        android:title="@string/log_mask_display"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_mask_export"
+        android:checkable="true"
+        android:title="@string/log_mask_export"
+        app:showAsAction="never" />
 </menu>

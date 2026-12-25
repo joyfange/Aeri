@@ -25,4 +25,12 @@
     <plurals name="route_invalid_banner">
         <item quantity="other">%d 條規則的出站已失效（設定已刪除）</item>
     </plurals>
+    <string name="log_search">搜尋日誌</string>
+    <string name="log_search_hint">篩選日誌行</string>
+    <string name="log_search_empty">沒有符合的日誌</string>
+    <string name="log_pause">暫停</string>
+    <string name="log_resume">繼續</string>
+    <string name="log_paused">已暫停</string>
+    <string name="log_mask_display">顯示時去識別化</string>
+    <string name="log_mask_export">傳送時去識別化</string>
 </resources>

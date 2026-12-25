@@ -28,4 +28,13 @@
         <item quantity="one">%d rule sends to a deleted profile (outbound no longer valid)</item>
         <item quantity="other">%d rules send to a deleted profile (outbound no longer valid)</item>
     </plurals>
+    <!-- round 52: 日志 搜索 / 暂停 / 脱敏 -->
+    <string name="log_search">Search logs</string>
+    <string name="log_search_hint">Filter lines</string>
+    <string name="log_search_empty">No matching lines</string>
+    <string name="log_pause">Pause</string>
+    <string name="log_resume">Resume</string>
+    <string name="log_paused">Paused</string>
+    <string name="log_mask_display">Mask sensitive info on screen</string>
+    <string name="log_mask_export">Mask sensitive info when sending</string>
 </resources>
