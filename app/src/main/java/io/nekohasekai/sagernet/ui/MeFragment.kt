@@ -42,7 +42,8 @@ import io.nekohasekai.sagernet.ui.appearance.Glass
 /**
  * Round 35 (界面重构): 我的, the fourth tab. Everything the drawer held besides the three other tabs:
  * 设置, 日志, 流量, 工具, 关于, as rows of grouped glass cards (icon in a round container, title,
- * subtitle, chevron) under a brand card. Each row opens its page with a back arrow to here.
+ * subtitle, chevron). Each row opens its page with a back arrow to here. (round 51: the brand card
+ * that stood above them is gone.)
  */
 class MeFragment : ToolbarFragment(R.layout.layout_me) {
 
@@ -118,43 +119,6 @@ class MeFragment : ToolbarFragment(R.layout.layout_me) {
         )
     }
 
-    /** the brand card: the app icon, Exclave and the version */
-    private fun brandCard(content: LinearLayout, dp: (Int) -> Int) {
-        val context = content.context
-        val density = resources.displayMetrics.density
-        val card = MaterialCardView(context).apply {
-            radius = Glass.RADIUS_LARGE * density
-        }
-        Glass.styleCard(card, Glass.RADIUS_LARGE)
-        card.addView(LinearLayout(context).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(20), dp(18), dp(20), dp(18))
-            addView(ImageView(context).apply {
-                setImageResource(R.mipmap.ic_launcher_round)
-                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-            }, LinearLayout.LayoutParams(dp(52), dp(52)))
-            addView(LinearLayout(context).apply {
-                orientation = LinearLayout.VERTICAL
-                setPadding(dp(16), 0, 0, 0)
-                addView(TextView(context).apply {
-                    setText(R.string.app_name)
-                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 22f)
-                    setTypeface(typeface, android.graphics.Typeface.BOLD)
-                    setTextColor(context.getColorAttr(com.google.android.material.R.attr.colorOnSurface))
-                })
-                addView(TextView(context).apply {
-                    text = BuildConfig.VERSION_NAME
-                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
-                    setTextColor(context.getColorAttr(com.google.android.material.R.attr.colorOnSurfaceVariant))
-                })
-            })
-        })
-        content.addView(card, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
-            topMargin = dp(4)
-        })
-    }
-
     private fun build(content: LinearLayout) {
         val context = content.context
         val density = resources.displayMetrics.density
@@ -163,8 +127,9 @@ class MeFragment : ToolbarFragment(R.layout.layout_me) {
         val onSurfaceVariant = context.getColorAttr(com.google.android.material.R.attr.colorOnSurfaceVariant)
         val primary = context.getColorAttr(androidx.appcompat.R.attr.colorPrimary)
         val hairline = Glass.tint(context.getColorAttr(com.google.android.material.R.attr.colorOutlineVariant), 60)
-        brandCard(content, ::dp)
-        for ((header, rows) in sections()) {
+        // round 51: no brand card (app icon, name, version) above the groups any more, the version
+        // is on the 关于 row; the first section title sits right under the bar
+        sections().forEachIndexed { sectionIndex, (header, rows) ->
             // round 36: the section title on a line of its own (36dp, text at its bottom), the
             // cards 12dp apart, so a title never sits on a card
             content.addView(TextView(context).apply {
@@ -172,7 +137,7 @@ class MeFragment : ToolbarFragment(R.layout.layout_me) {
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
                 setTextColor(primary)
                 gravity = Gravity.BOTTOM
-                minHeight = dp(36)
+                minHeight = dp(if (sectionIndex == 0) 24 else 36)
                 setPadding(dp(4), 0, dp(4), dp(8))
             }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
             val card = MaterialCardView(context)
