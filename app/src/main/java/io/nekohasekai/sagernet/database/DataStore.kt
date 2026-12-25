@@ -194,6 +194,11 @@ object DataStore : OnPreferenceDataStoreChangeListener {
     var uiWallpaperMigrated by configurationStore.boolean(Key.UI_WALLPAPER_MIGRATED)
     var serviceMode by configurationStore.string(Key.SERVICE_MODE) { Key.MODE_VPN }
 
+    /** round 48: 自动切换节点 while connected; the interval in minutes, the threshold in ms */
+    var healthAutoSwitch by configurationStore.boolean(Key.HEALTH_AUTO_SWITCH)
+    var healthCheckInterval by configurationStore.stringToInt(Key.HEALTH_CHECK_INTERVAL) { 3 }
+    var healthLatencyThreshold by configurationStore.stringToInt(Key.HEALTH_LATENCY_THRESHOLD) { 1500 }
+
     var domainStrategy by configurationStore.string(Key.DOMAIN_STRATEGY) { "AsIs" }
     var trafficSniffing by configurationStore.boolean(Key.TRAFFIC_SNIFFING) { true }
     var destinationOverride by configurationStore.boolean(Key.DESTINATION_OVERRIDE)

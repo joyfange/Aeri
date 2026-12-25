@@ -91,6 +91,8 @@ class BaseService {
         val binder = Binder(this)
         var connectingJob: Job? = null
         var ruleSetJob: Job? = null
+        // round 48: 自动切换节点, running while connected
+        var healthWatcher: HealthWatcher? = null
 
         fun changeState(s: State, msg: String? = null) {
             if (state == s && msg == null) return
@@ -465,6 +467,9 @@ class BaseService {
         fun stopRunner(restart: Boolean = false, msg: String? = null, keepState: Boolean = true) {
             data.notification?.destroy()
             data.notification = null
+            // round 48: no health checks while stopping or reloading
+            data.healthWatcher?.stop()
+            data.healthWatcher = null
             if (data.state == State.Stopping) return
             this as Service
 
@@ -571,6 +576,9 @@ class BaseService {
                     startProcesses()
                     data.changeState(State.Connected)
                     data.binder.checkLoop()
+                    // round 48: 自动切换节点 (it reads its setting on every round)
+                    data.healthWatcher?.stop()
+                    data.healthWatcher = HealthWatcher(this@Interface).also { it.start() }
                     data.ruleSetJob?.cancel()
                     data.ruleSetJob = runOnIoDispatcher { RuleSetManager.refreshWhileRunning() }
 

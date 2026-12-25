@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- round 48: 自动切换节点 (bg/HealthWatcher.kt) -->
+    <string name="health_auto_switch">自動切換節點</string>
+    <string name="health_auto_switch_sum">連線時定期測試目前的節點，失敗或太慢時切換到同群組中最快的節點</string>
+    <string name="health_check_interval">檢查間隔</string>
+    <string name="health_latency_threshold">延遲門檻</string>
+    <string-array name="health_interval_entry">
+        <item>1 分鐘</item>
+        <item>3 分鐘</item>
+        <item>5 分鐘</item>
+        <item>10 分鐘</item>
+    </string-array>
+    <string name="health_channel">節點自動切換</string>
+    <string name="health_switch_title">已自動切換節點</string>
+    <string name="health_switched_to">已切換到 %1$s（%2$d ms）</string>
+</resources>

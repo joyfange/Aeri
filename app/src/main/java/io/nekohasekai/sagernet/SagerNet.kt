@@ -47,6 +47,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.getSystemService
 import androidx.core.content.pm.ShortcutManagerCompat
 import go.Seq
+import io.nekohasekai.sagernet.bg.HealthWatcher
 import io.nekohasekai.sagernet.bg.SagerConnection
 import io.nekohasekai.sagernet.bg.SubscriptionUpdater
 import io.nekohasekai.sagernet.bg.test.DebugInstance
@@ -380,6 +381,12 @@ class SagerNet : Application(),
                         ), NotificationChannel(
                             "service-subscription",
                             application.getText(R.string.service_subscription),
+                            NotificationManager.IMPORTANCE_DEFAULT
+                        ),
+                        // round 48: 自动切换节点
+                        NotificationChannel(
+                            HealthWatcher.CHANNEL,
+                            application.getText(R.string.health_channel),
                             NotificationManager.IMPORTANCE_DEFAULT
                         )
                     )

@@ -80,6 +80,33 @@
             app:summary="@string/show_direct_speed_sum"
             app:title="@string/show_direct_speed"
             app:useSimpleSummaryProvider="true" />
+        <!-- round 48: 自动切换节点 (bg/HealthWatcher.kt) -->
+        <SwitchPreference
+            app:defaultValue="false"
+            app:icon="@drawable/ic_round_swap_horiz"
+            app:key="healthAutoSwitch"
+            app:summary="@string/health_auto_switch_sum"
+            app:title="@string/health_auto_switch" />
+        <io.nekohasekai.sagernet.widget.SimpleMenuPreference
+            app:defaultValue="3"
+            app:dependency="healthAutoSwitch"
+            app:entries="@array/health_interval_entry"
+            app:entryValues="@array/health_interval_value"
+            app:icon="@drawable/ic_round_schedule"
+            app:key="healthCheckInterval"
+            app:singleLineTitle="false"
+            app:title="@string/health_check_interval"
+            app:useSimpleSummaryProvider="true" />
+        <io.nekohasekai.sagernet.widget.SimpleMenuPreference
+            app:defaultValue="1500"
+            app:dependency="healthAutoSwitch"
+            app:entries="@array/health_threshold_entry"
+            app:entryValues="@array/health_threshold_value"
+            app:icon="@drawable/ic_baseline_speed_24"
+            app:key="healthLatencyThreshold"
+            app:singleLineTitle="false"
+            app:title="@string/health_latency_threshold"
+            app:useSimpleSummaryProvider="true" />
         <io.nekohasekai.sagernet.widget.SimpleMenuPreference
             app:defaultValue="2"
             app:icon="@drawable/ic_baseline_bug_report_24"

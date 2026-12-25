@@ -77,6 +77,10 @@ object Key {
     const val UI_WALLPAPER_HISTORY = "uiWallpaperHistory"
     const val UI_WALLPAPER_SAVED = "uiWallpaperSaved"
     const val UI_WALLPAPER_MIGRATED = "uiWallpaperMigrated"
+    // round 48: 自动切换节点 (bg/HealthWatcher.kt)
+    const val HEALTH_AUTO_SWITCH = "healthAutoSwitch"
+    const val HEALTH_CHECK_INTERVAL = "healthCheckInterval"
+    const val HEALTH_LATENCY_THRESHOLD = "healthLatencyThreshold"
     const val APP_LANGUAGE = "appLanguage"
     const val SERVICE_MODE = "serviceMode"
     const val MODE_VPN = "vpn"
