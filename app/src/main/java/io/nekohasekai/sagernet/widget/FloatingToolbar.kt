@@ -65,7 +65,11 @@ class FloatingToolbar @JvmOverloads constructor(
     private val density = resources.displayMetrics.density
     // round 35: 44dp icon circles; round 36: 12dp apart (48dp buttons with 4dp margins)
     private val circleRadius = 22 * density
-    private val buttonMargin = (4 * density).toInt()
+    // round 47: ActionMenuView.onMeasure sets its children's margins back to 0, so the 4dp margins
+    // never held: the buttons sat 44dp apart and the circles shrank to 36dp with 8dp between them.
+    // Each action button is now at least 56dp wide instead: a 44dp touch target and circle plus
+    // 12dp to its neighbour
+    private val buttonSlot = (56 * density).toInt()
     private val gap = resources.getDimension(R.dimen.floating_bar_gap)
     private val menuPadding = 4 * density
     private val baseFill = context.getColorAttr(R.attr.topBarPillColor)
@@ -148,12 +152,9 @@ class FloatingToolbar @JvmOverloads constructor(
             val menuView = getChildAt(i) as? ActionMenuView ?: continue
             for (j in 0 until menuView.childCount) {
                 val button = menuView.getChildAt(j)
-                (button.layoutParams as? ActionMenuView.LayoutParams)?.let { lp ->
-                    if (lp.leftMargin != buttonMargin || lp.rightMargin != buttonMargin) {
-                        lp.leftMargin = buttonMargin
-                        lp.rightMargin = buttonMargin
-                        button.post { button.requestLayout() }
-                    }
+                if (button.minimumWidth != buttonSlot) {
+                    button.minimumWidth = buttonSlot
+                    button.post { button.requestLayout() }
                 }
                 if (button is ActionMenuItemView) {
                     // a long press shows the tooltip instead of dragging the old sub menu open
@@ -211,7 +212,7 @@ class FloatingToolbar @JvmOverloads constructor(
 
     /** round 37b: the one radius every circle of the bar gets this frame */
     private var barRadius = 0f
-    private val minGap = 8 * density
+    private val minGap = 12 * density // round 47: 12dp between the circles (was 8dp)
 
     /** round 35: one 44dp glass circle centered on [child] (an icon button) */
     private fun circle(canvas: Canvas, child: View, offsetX: Float = 0f) {
@@ -230,7 +231,7 @@ class FloatingToolbar @JvmOverloads constructor(
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         fill.color = Glass.chrome(context, baseFill) // round 40: never see-through
-        // round 37b: one size for every button, small enough that neighbours keep 8dp between their
+        // round 37b: one size for every button, small enough that neighbours keep 12dp between their
         // circles. The action buttons sat 44dp apart (their margins are not kept by ActionMenuView),
         // so the circles touched, and capping each by its own width made the narrower ⋮ smaller.
         val centers = ArrayList<Float>()
