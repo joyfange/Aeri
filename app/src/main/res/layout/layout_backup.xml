@@ -37,6 +37,29 @@
             android:text="@string/backup_settings"
             android:textAppearance="?attr/textAppearanceSubtitle2" />
 
+        <!-- round 53: 加密备份 (bg/BackupCrypto.kt) for the export, share and WebDAV upload -->
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/backup_encrypt"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/backup_encrypt" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/backup_encrypt_sum"
+            android:textColor="?android:textColorTertiary"
+            android:textSize="12sp" />
+
+        <Button
+            android:id="@+id/backup_change_password"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/backup_change_password"
+            android:visibility="gone" />
+
         <Button
             android:id="@+id/action_export"
             style="@style/Widget.Material3.Button"

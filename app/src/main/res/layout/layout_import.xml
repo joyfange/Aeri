@@ -6,6 +6,14 @@
     android:orientation="vertical"
     android:padding="16dp">
 
+    <!-- round 53: restore preview, what the file holds -->
+    <TextView
+        android:id="@+id/import_contents"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="8dp"
+        android:textAppearance="?attr/textAppearanceBody2" />
+
     <CheckBox
         android:id="@+id/backup_configurations"
         android:layout_width="wrap_content"
@@ -30,7 +38,9 @@
         android:text="@string/backup_settings"
         android:textAppearance="?attr/textAppearanceSubtitle2" />
 
+    <!-- round 53: filled with what the checked parts overwrite on this device -->
     <TextView
+        android:id="@+id/import_warning"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"

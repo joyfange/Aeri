@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- round 53: 恢复预览 and 加密备份 (ui/BackupFragment.kt, ui/BackupPreview.kt, bg/BackupCrypto.kt) -->
+    <string name="backup_encrypt">加密備份</string>
+    <string name="backup_encrypt_sum">匯出、分享和上傳到 WebDAV 的備份將以密碼加密（AES-256-GCM），忘記密碼將無法還原。</string>
+    <string name="backup_change_password">變更密碼</string>
+    <string name="backup_set_password">設定備份密碼</string>
+    <string name="backup_password">密碼</string>
+    <string name="backup_password_repeat">再次輸入密碼</string>
+    <string name="backup_remember_password">記住密碼</string>
+    <string name="backup_password_hint">每日自動上傳 WebDAV 僅在記住密碼時進行，否則將略過。</string>
+    <string name="backup_password_empty">請輸入密碼</string>
+    <string name="backup_password_mismatch">兩次輸入的密碼不一致</string>
+    <string name="backup_password_wrong">密碼錯誤，或檔案已損毀</string>
+    <string name="backup_encrypted_file">加密備份，請輸入密碼</string>
+    <string name="backup_preview_title">還原預覽</string>
+    <string name="backup_preview_contains">此備份包含：</string>
+    <string name="backup_preview_profiles">群組 %1$d 個，節點 %2$d 個</string>
+    <string name="backup_preview_rules">路由規則 %1$d 條，資源檔案 %2$d 個</string>
+    <string name="backup_preview_settings">設定項 %1$d 個</string>
+    <string name="backup_preview_images">主題 %1$d 個，桌布圖片 %2$d 張</string>
+    <string name="backup_preview_nothing">未選擇要匯入的內容</string>
+    <string name="backup_overwrite_title">將覆蓋目前的：</string>
+    <string name="backup_overwrite_profiles">%1$d 個群組和 %2$d 個節點</string>
+    <string name="backup_overwrite_rules">%1$d 條路由規則和 %2$d 個資源檔案</string>
+    <string name="backup_overwrite_settings">全部 %1$d 項設定（保留 WebDAV 與備份密碼）</string>
+    <string name="backup_overwrite_skins">同 ID 的主題與桌布圖片</string>
+</resources>

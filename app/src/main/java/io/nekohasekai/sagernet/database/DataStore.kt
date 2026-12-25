@@ -617,6 +617,11 @@ object DataStore : OnPreferenceDataStoreChangeListener {
     var unifiedDelay by configurationStore.boolean(ExperimentalFlags.unifiedDelay.name)
     var pluginNoPortForwarding by configurationStore.boolean(ExperimentalFlags.pluginNoPortForwarding.name)
 
+    // round 53: 加密备份; the password is only stored when the user chose 记住密码
+    var backupEncrypt by configurationStore.boolean(Key.BACKUP_ENCRYPT)
+    var backupRememberPassword by configurationStore.boolean(Key.BACKUP_REMEMBER_PASSWORD)
+    var backupPassword by configurationStore.string(Key.BACKUP_PASSWORD) { "" }
+
     enum class ExperimentalFlags(val isBoolean: Boolean) {
         singuot(true),
         singmux(true),

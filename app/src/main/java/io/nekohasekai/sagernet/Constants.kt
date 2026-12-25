@@ -430,6 +430,11 @@ object Key {
     const val CERT_PROBER_PROTOCOL = "certProberProtocol"
     const val CERT_PROBER_CERT_HASH_TYPE = "certProberCertHashType"
 
+    // round 53: 加密备份 (bg/BackupCrypto.kt); kept out of backups (see WebDavBackup.KEYS)
+    const val BACKUP_ENCRYPT = "backupEncrypt"
+    const val BACKUP_REMEMBER_PASSWORD = "backupRememberPassword"
+    const val BACKUP_PASSWORD = "backupPassword"
+
 }
 
 object TunImplementation {
