@@ -108,6 +108,8 @@ class ProxyInstance(profile: ProxyEntity, val service: BaseService.Interface) : 
             // Round 23: seed only members the observer has no result for yet; the first probe round
             // starts with the core and may already have answered (a stale "alive" from the last URL
             // test written over a fresh "dead" kept a dead member in use until the next round)
+            // round 47: an "alive" result of 0 ms is no measurement (leastPing took it for the fastest)
+            if (profile.status == 1 && profile.ping <= 0) continue
             if (profile.status > 0) v2rayPoint.seedStatus(
                 config.observerTag,
                 OutboundStatus.newBuilder()
@@ -152,6 +154,9 @@ class ProxyInstance(profile: ProxyEntity, val service: BaseService.Interface) : 
                 if (probeFailedLogged.add(id)) {
                     Logs.d("Observatory: ${profile.displayName()} probe failed: ${status.lastErrorReason}")
                 }
+            } else if (profile != null && status.delay <= 0) {
+                // round 47: alive with 0 ms is a probe that measured nothing: leave the node as it was
+                // (untested or its last URL test) instead of showing 0 ms
             } else if (profile != null) {
                 probeFailedLogged.remove(id)
                 val newStatus = if (status.alive) 1 else 3

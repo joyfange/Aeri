@@ -27,6 +27,8 @@
     <string name="group_info_subscription">Subscription · no traffic info</string>
     <string name="latency_untested">Untested</string>
     <string name="latency_error">Error</string>
+    <!-- round 47: a URL test that answered 0 ms -->
+    <string name="latency_not_measured">No latency was measured (0 ms)</string>
     <string name="balancer_by_group">by group</string>
     <string name="about_core">Core</string>
 </resources>

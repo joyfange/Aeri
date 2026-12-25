@@ -1034,8 +1034,15 @@ class ConfigurationFragment @JvmOverloads constructor(
                             val result = instance.use {
                                 it.doTest()
                             }
-                            profile.status = 1
-                            profile.ping = result
+                            if (result > 0) {
+                                profile.status = 1
+                                profile.ping = result
+                            } else {
+                                // round 47: 0 ms is no measurement, not the fastest node
+                                profile.status = 3
+                                profile.ping = 0
+                                profile.error = app.getString(R.string.latency_not_measured)
+                            }
                         } catch (e: PluginManager.PluginNotFoundException) {
                             profile.status = -1
                             profile.error = e.readableMessage

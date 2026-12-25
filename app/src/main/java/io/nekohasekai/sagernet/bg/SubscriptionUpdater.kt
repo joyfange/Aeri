@@ -31,6 +31,7 @@ import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.SagerNet
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.database.SagerDatabase
+import io.nekohasekai.sagernet.database.SubscriptionBean
 import io.nekohasekai.sagernet.group.GroupUpdater
 import io.nekohasekai.sagernet.ktx.Logs
 import io.nekohasekai.sagernet.ktx.app
@@ -40,11 +41,18 @@ object SubscriptionUpdater {
 
     private const val WORK_NAME = "SubscriptionUpdater"
 
+    /**
+     * round 47: an interval of 0 (or less) is no automatic update: it was raised to WorkManager's
+     * 15 minutes and every run then found the subscription due, so it was fetched every 15 minutes
+     */
+    private fun autoUpdates(subscription: SubscriptionBean?) =
+        subscription != null && subscription.autoUpdate && subscription.autoUpdateDelay > 0
+
     suspend fun reconfigureUpdater() {
         RemoteWorkManager.getInstance(app).cancelUniqueWork(WORK_NAME)
 
         val subscriptions = SagerDatabase.groupDao.subscriptions()
-            .filter { it.subscription!!.autoUpdate }
+            .filter { autoUpdates(it.subscription) }
         if (subscriptions.isEmpty()) return
 
         // PeriodicWorkRequest.MIN_PERIODIC_INTERVAL_MILLIS
@@ -80,7 +88,7 @@ object SubscriptionUpdater {
 
         override suspend fun doWork(): Result {
             var subscriptions = SagerDatabase.groupDao.subscriptions()
-                .filter { it.subscription!!.autoUpdate }
+                .filter { autoUpdates(it.subscription) }
             if (!(SagerNet.started && DataStore.startedProfile > 0)) {
                 subscriptions = subscriptions.filter { !it.subscription!!.updateWhenConnectedOnly }
             }

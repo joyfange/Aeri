@@ -26,6 +26,8 @@
     <string name="group_info_subscription">订阅 · 暂无流量信息</string>
     <string name="latency_untested">未测</string>
     <string name="latency_error">错误</string>
+    <!-- round 47: a URL test that answered 0 ms -->
+    <string name="latency_not_measured">未测到延迟（0 ms）</string>
     <string name="balancer_by_group">按分组</string>
     <string name="about_core">代理核心</string>
 </resources>

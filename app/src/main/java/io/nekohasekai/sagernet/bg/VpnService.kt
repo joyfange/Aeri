@@ -195,10 +195,7 @@ class VpnService : BaseVpnService(),
         if (DataStore.bypassLan) {
             val customIPv4Route = DataStore.tunIPv4RouteAddress.takeIf { it.isNotEmpty() }
             if (customIPv4Route != null) {
-                customIPv4Route.split(",").forEach {
-                    val subnet = Subnet.fromString(it)!!
-                    builder.addRoute(subnet.address.hostAddress!!, subnet.prefixSize)
-                }
+                addCustomRoutes(builder, customIPv4Route)
             } else {
                 resources.getStringArray(R.array.bypass_private_route).forEach {
                     val subnet = Subnet.fromString(it)!!
@@ -214,10 +211,7 @@ class VpnService : BaseVpnService(),
             if (DataStore.enableVPNInterfaceIPv6Address) {
                 val customIPv6Route = DataStore.tunIPv6RouteAddress.takeIf { it.isNotEmpty() }
                 if (customIPv6Route != null) {
-                    customIPv6Route.split(",").forEach {
-                        val subnet = Subnet.fromString(it)!!
-                        builder.addRoute(subnet.address.hostAddress!!, subnet.prefixSize)
-                    }
+                    addCustomRoutes(builder, customIPv6Route)
                 } else {
                     // https://issuetracker.google.com/issues/149636790
                     builder.addRoute("2000::", 3)
@@ -338,6 +332,21 @@ class VpnService : BaseVpnService(),
         } catch (e: Exception) {
             conn!!.close()
             throw e
+        }
+    }
+
+    /**
+     * round 47: the custom routes (comma separated CIDRs from the settings) were each force-unwrapped,
+     * so a blank entry ("10.0.0.0/8,") or a typo stopped the start with a bare NullPointerException.
+     * Blank entries are skipped now and an invalid one fails the start with the route it could not read.
+     */
+    private fun addCustomRoutes(builder: Builder, routes: String) {
+        for (entry in routes.split(",")) {
+            val route = entry.trim()
+            if (route.isEmpty()) continue
+            val subnet = Subnet.fromString(route) ?: error("invalid route: $route")
+            val host = subnet.address.hostAddress ?: error("invalid route: $route")
+            builder.addRoute(host, subnet.prefixSize)
         }
     }
 
