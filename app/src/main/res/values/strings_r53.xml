@@ -58,4 +58,9 @@
     <string name="danger_confirm_word">confirm</string>
     <string name="danger_type_hint">Type “%1$s” to continue</string>
     <string name="danger_countdown">%1$s (%2$d)</string>
+    <!-- round 53: 桌面小组件 latency and 切换 (widget/AeriWidget.kt) -->
+    <string name="widget_switch">Switch</string>
+    <string name="widget_latency">%1$d ms</string>
+    <string name="widget_latency_failed">Unavailable</string>
+    <string name="widget_latency_preview">120 ms</string>
 </resources>

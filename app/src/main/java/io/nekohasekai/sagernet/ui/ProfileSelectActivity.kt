@@ -27,6 +27,8 @@ import io.nekohasekai.sagernet.SagerNet
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.database.ProfileManager
 import io.nekohasekai.sagernet.database.ProxyEntity
+import io.nekohasekai.sagernet.widget.AeriWidget
+import io.nekohasekai.sagernet.ktx.app
 import io.nekohasekai.sagernet.ktx.onMainDispatcher
 import io.nekohasekai.sagernet.ktx.runOnDefaultDispatcher
 
@@ -83,6 +85,8 @@ class ProfileSelectActivity : ThemedActivity(R.layout.layout_empty),
                     onMainDispatcher {
                         SagerNet.reloadService()
                     }
+                    // round 53: the home widget shows the new node
+                    AeriWidget.requestUpdate(app)
                 }
             }
             finish()
