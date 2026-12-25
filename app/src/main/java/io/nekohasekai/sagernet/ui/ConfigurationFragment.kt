@@ -89,6 +89,7 @@ import java.util.zip.ZipInputStream
 import kotlin.concurrent.timerTask
 import io.nekohasekai.sagernet.database.SagerDatabase
 import io.nekohasekai.sagernet.fmt.internal.BalancerBean
+import io.nekohasekai.sagernet.fmt.internal.BalancerMembers
 import io.nekohasekai.sagernet.fmt.internal.ChainBean
 import io.nekohasekai.sagernet.utils.FormatFileSizeCompat
 
@@ -1824,6 +1825,10 @@ class ConfigurationFragment @JvmOverloads constructor(
                 if (profile.groupId != proxyGroup.id) return
                 val index = configurationIdList.indexOf(profile.id)
                 if (index < 0) return
+                // round 51: an edited balancer's members (its group or name filters may have changed)
+                if (profile.type == ProxyEntity.TYPE_BALANCER) {
+                    balancerMembers = HashMap(balancerMembers).apply { putAll(readBalancerMembers(listOf(profile))) }
+                }
                 configurationListView.post {
                     if (::undoManager.isInitialized) {
                         undoManager.flush()
@@ -1879,7 +1884,10 @@ class ConfigurationFragment @JvmOverloads constructor(
             }
 
             override suspend fun groupUpdated(groupId: Long) {
-                if (groupId != proxyGroup.id) return
+                if (groupId != proxyGroup.id) {
+                    refreshRunningBalancer() // round 51
+                    return
+                }
                 proxyGroup = SagerDatabase.groupDao.getById(groupId)!!
                 reloadProfiles()
             }
@@ -1892,7 +1900,58 @@ class ConfigurationFragment @JvmOverloads constructor(
                 override fun hashCode() = state.hashCode() * 31 + bean
             }
 
-            private fun cardSignature(profile: ProxyEntity): CardSignature {
+            /**
+             * round 51: the members of the load balancers of this page (null: a name filter is no
+             * valid regex), read with the page off the main thread, for the line on their cards
+             */
+            @Volatile
+            var balancerMembers: Map<Long, List<ProxyEntity>?> = emptyMap()
+
+            private fun readBalancerMembers(profiles: Collection<ProxyEntity>): Map<Long, List<ProxyEntity>?> =
+                profiles.filter { it.type == ProxyEntity.TYPE_BALANCER }.associate { profile ->
+                    profile.id to try {
+                        BalancerMembers.of(profile)
+                    } catch (_: Exception) {
+                        emptyList()
+                    }
+                }
+
+            /** round 51: what a balancer card's line depends on: its member count and fastest member */
+            private fun balancerKey(profile: ProxyEntity, members: Map<Long, List<ProxyEntity>?>): String? {
+                if (profile.type != ProxyEntity.TYPE_BALANCER) return null
+                val list = members[profile.id]
+                val fastest = list?.let { BalancerMembers.fastest(it) }
+                return "${list?.size}/${fastest?.id}/${fastest?.ping}"
+            }
+
+            /**
+             * round 51: the probe results of the running balancer's members came for another group
+             * (GroupManager.postReload of the members' group): rebind its card when its line changes
+             */
+            private fun refreshRunningBalancer() {
+                if (!activeStarted) return
+                val id = activeStartedProfile
+                val profile = configurationList[id] ?: return
+                if (profile.type != ProxyEntity.TYPE_BALANCER) return
+                val old = balancerKey(profile, balancerMembers)
+                val members = HashMap(balancerMembers)
+                members[id] = try {
+                    BalancerMembers.of(profile)
+                } catch (_: Exception) {
+                    emptyList()
+                }
+                if (balancerKey(profile, members) == old) return
+                balancerMembers = members
+                configurationListView.post {
+                    val index = configurationIdList.indexOf(id)
+                    if (index >= 0) notifyItemChanged(index, "PAYLOAD_STATE_UPDATE")
+                }
+            }
+
+            private fun cardSignature(
+                profile: ProxyEntity,
+                members: Map<Long, List<ProxyEntity>?> = balancerMembers,
+            ): CardSignature {
                 val bean = try {
                     io.nekohasekai.sagernet.fmt.KryoConverters.serialize(profile.requireBean()).contentHashCode()
                 } catch (_: Exception) {
@@ -1903,6 +1962,8 @@ class ConfigurationFragment @JvmOverloads constructor(
                     profile.userOrder,
                     // round 48: the stability line, so a card is rebound when only its history changed
                     LatencyHistory.summary(profile.groupId, profile.id)?.let { "${it.average}/${it.failurePercent}" },
+                    // round 51: the balancer line (no matching node / 当前 member)
+                    balancerKey(profile, members),
                 ).joinToString("|")
                 return CardSignature(state, bean)
             }
@@ -1944,9 +2005,12 @@ class ConfigurationFragment @JvmOverloads constructor(
                 if (oldCards != null) for (profile in newProfiles) {
                     if (profile.stats == null) profile.stats = oldCards[profile.id]?.second
                 }
+                // round 51: the balancers' members, before the cards are compared and bound
+                val newMembers = readBalancerMembers(newProfiles)
                 val newCards = if (oldCards != null && !selectionChanged) {
-                    newProfiles.associate { it.id to cardSignature(it) }
+                    newProfiles.associate { it.id to cardSignature(it, newMembers) }
                 } else null
+                balancerMembers = newMembers
                 configurationList.clear()
                 configurationList.putAll(newProfiles.associateBy { it.id })
                 val newProfileIds = newProfiles.map { it.id }
@@ -2182,6 +2246,10 @@ class ConfigurationFragment @JvmOverloads constructor(
                 profileName.setTextColor(if (isSelected) colors.selectedName else colors.name)
                 profileType.setTextColor(if (isSelected) colors.selectedName else colors.pillText)
                 profileType.alpha = if (isSelected) 0.8f else 1f
+                // round 51: a balancer that started or stopped running shows or drops its 当前 line
+                if (::entity.isInitialized && entity.id == entityId && entity.type == ProxyEntity.TYPE_BALANCER) {
+                    showAddress(entity)
+                }
             }
 
             /** Round 35: one corner size (20dp, all round) for list and grid cards. */
@@ -2243,13 +2311,48 @@ class ConfigurationFragment @JvmOverloads constructor(
                 }
             }
 
+            /** round 51: a balancer strategy's name, as the balancer settings list it */
+            private fun strategyLabel(strategy: String): String {
+                val res = view.resources
+                val index = res.getStringArray(R.array.balancer_strategy_value).indexOf(strategy)
+                val entries = res.getStringArray(R.array.balancer_strategy_entry)
+                return if (index in entries.indices) entries[index] else strategy
+            }
+
+            /**
+             * round 51: instead of the balancer's details, a warning when it has no member, and
+             * while it runs the member with the lowest latency of the latest probe results (the
+             * core does not tell which member it picks: 当前 for 最低延迟, which picks that one,
+             * 最快 for the other strategies)
+             */
+            private fun balancerLine(proxyEntity: ProxyEntity, bean: io.nekohasekai.sagernet.fmt.internal.BalancerBean): String? {
+                val members = adapter.balancerMembers
+                if (!members.containsKey(proxyEntity.id)) return null
+                val list = members[proxyEntity.id]
+                if (list.isNullOrEmpty()) {
+                    val warning = view.context.getString(
+                        if (bean.type == io.nekohasekai.sagernet.fmt.internal.BalancerBean.TYPE_GROUP) R.string.balancer_no_match
+                        else R.string.balancer_no_member
+                    )
+                    return proxyEntity.displayType() + " · ⚠ " + warning
+                }
+                if (!adapter.activeStarted || adapter.activeStartedProfile != proxyEntity.id) return null
+                val fastest = BalancerMembers.fastest(list) ?: return null
+                return view.context.getString(
+                    if (bean.strategy == "leastPing") R.string.balancer_current else R.string.balancer_fastest,
+                    fastest.displayName(), fastest.ping,
+                )
+            }
+
             /** Round 35: protocol · transport · port (VLESS · REALITY · 443) */
             private fun detailLine(proxyEntity: ProxyEntity): String {
                 val bean = proxyEntity.requireBean()
                 // round 37: a load balancer says what it balances (it showed only its type and dashes)
                 if (bean is io.nekohasekai.sagernet.fmt.internal.BalancerBean) {
+                    balancerLine(proxyEntity, bean)?.let { return it }
                     val parts = arrayListOf(proxyEntity.displayType())
-                    bean.strategy?.takeIf { it.isNotBlank() }?.let { parts.add(it) }
+                    // round 51: the strategy by its name (最低延迟), not its config value (leastPing)
+                    bean.strategy?.takeIf { it.isNotBlank() }?.let { parts.add(strategyLabel(it)) }
                     if (bean.type == io.nekohasekai.sagernet.fmt.internal.BalancerBean.TYPE_GROUP) {
                         // round 38: the group it balances, by name
                         val group = parent?.groupNames?.get(bean.groupId ?: -1L)

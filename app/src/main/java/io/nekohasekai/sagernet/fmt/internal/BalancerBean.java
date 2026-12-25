@@ -57,7 +57,8 @@ public class BalancerBean extends InternalBean {
         if (proxies == null) proxies = new ArrayList<>();
         if (groupId == null) groupId = 0L;
         if (probeUrl == null) probeUrl = "";
-        if (probeInterval == null) probeInterval = 300;
+        // round 51: 60 s for a new balancer (was 300 s; a saved one keeps the interval it has)
+        if (probeInterval == null) probeInterval = 60;
         if (nameFilter == null) nameFilter = "";
         if (nameFilter1 == null) nameFilter1 = "";
         if (useLandingProxy == null) useLandingProxy = false;
@@ -124,6 +125,9 @@ public class BalancerBean extends InternalBean {
         if (version >= 1) {
             probeUrl = input.readString();
             probeInterval = input.readInt();
+        } else {
+            // round 51: one saved before there was an interval keeps the 300 s it ran with
+            probeInterval = 300;
         }
         if (version >= 2 && type == TYPE_GROUP) {
             nameFilter = input.readString();

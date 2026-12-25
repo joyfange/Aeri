@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- round 51: 负载均衡 strategies (balancer_strategy_value in arrays.xml) -->
+    <string-array name="balancer_strategy_entry">
+        <item>隨機</item>
+        <item>最低延遲</item>
+        <item>最低負載</item>
+    </string-array>
+    <!-- round 51: a load balancer that would have no member -->
+    <string name="balancer_no_match">沒有符合的節點</string>
+    <string name="balancer_no_member">沒有成員節點</string>
+    <string name="balancer_no_match_sum">所選群組與名稱篩選沒有符合任何節點，此負載平衡將沒有節點可用，經過它的連線都會失敗。</string>
+    <string name="balancer_no_member_sum">此負載平衡沒有任何節點，經過它的連線都會失敗。</string>
+    <string name="balancer_invalid_filter">名稱篩選不是有效的規則運算式。</string>
+    <string name="balancer_save_anyway">仍要儲存</string>
+    <!-- round 51: the running load balancer's member on its card -->
+    <string name="balancer_current">目前：%1$s %2$d ms</string>
+    <string name="balancer_fastest">最快：%1$s %2$d ms</string>
+</resources>

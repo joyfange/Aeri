@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- round 51: 负载均衡 strategies (balancer_strategy_value in arrays.xml) -->
+    <string-array name="balancer_strategy_entry">
+        <item>随机</item>
+        <item>最低延迟</item>
+        <item>最低负载</item>
+    </string-array>
+    <!-- round 51: a load balancer that would have no member -->
+    <string name="balancer_no_match">没有匹配的节点</string>
+    <string name="balancer_no_member">没有成员节点</string>
+    <string name="balancer_no_match_sum">所选分组与名称过滤没有匹配到任何节点，此负载均衡将无节点可用，经过它的连接都会失败。</string>
+    <string name="balancer_no_member_sum">此负载均衡没有任何节点，经过它的连接都会失败。</string>
+    <string name="balancer_invalid_filter">名称过滤不是有效的正则表达式。</string>
+    <string name="balancer_save_anyway">仍然保存</string>
+    <!-- round 51: the running load balancer's member on its card -->
+    <string name="balancer_current">当前：%1$s %2$d ms</string>
+    <string name="balancer_fastest">最快：%1$s %2$d ms</string>
+</resources>

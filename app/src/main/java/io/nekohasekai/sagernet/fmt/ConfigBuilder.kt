@@ -2353,8 +2353,8 @@ fun buildV2RayConfig(
                     probeURL = balancerBean.probeUrl.ifEmpty {
                         DataStore.connectionTestURL
                     }
-                    // Round 25: as upstream again (a balancer's own interval, 300 s by default; 0 = the core's
-                    // default). Round 23 had turned 0 into 300 s.
+                    // Round 25: as upstream again (a balancer's own interval; 0 = the core's default).
+                    // Round 23 had turned 0 into 300 s. round 51: 60 s for a new balancer (was 300 s).
                     if (balancerBean.probeInterval > 0) {
                         probeInterval = "${balancerBean.probeInterval}s"
                     }

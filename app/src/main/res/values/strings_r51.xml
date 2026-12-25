@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- round 51: 负载均衡 strategies (balancer_strategy_value in arrays.xml) -->
+    <string-array name="balancer_strategy_entry">
+        <item>@string/random</item>
+        <item>Lowest latency</item>
+        <item>Lowest load</item>
+    </string-array>
+    <!-- round 51: 负载均衡 probe interval -->
+    <string-array name="balancer_probe_interval_entry" translatable="false">
+        <item>30 s</item>
+        <item>60 s</item>
+        <item>120 s</item>
+        <item>300 s</item>
+    </string-array>
+    <string-array name="balancer_probe_interval_value" translatable="false">
+        <item>30</item>
+        <item>60</item>
+        <item>120</item>
+        <item>300</item>
+    </string-array>
+    <!-- round 51: a load balancer that would have no member -->
+    <string name="balancer_no_match">No matching nodes</string>
+    <string name="balancer_no_member">No member nodes</string>
+    <string name="balancer_no_match_sum">The group and the name filters match no node, so this load balancer would have nothing to use and every connection through it would fail.</string>
+    <string name="balancer_no_member_sum">This load balancer has no node, so every connection through it would fail.</string>
+    <string name="balancer_invalid_filter">A name filter is not a valid regular expression.</string>
+    <string name="balancer_save_anyway">Save anyway</string>
+    <!-- round 51: the running load balancer's member on its card -->
+    <string name="balancer_current">Current: %1$s %2$d ms</string>
+    <string name="balancer_fastest">Fastest: %1$s %2$d ms</string>
+</resources>

@@ -510,7 +510,7 @@ object DataStore : OnPreferenceDataStoreChangeListener {
     var balancerGroup by profileCacheStore.stringToLong(Key.BALANCER_GROUP)
     var balancerStrategy by profileCacheStore.string(Key.BALANCER_STRATEGY)
     var balancerProbeUrl by profileCacheStore.string(Key.PROBE_URL)
-    var balancerProbeInterval by profileCacheStore.stringToInt(Key.PROBE_INTERVAL) { 300 }
+    var balancerProbeInterval by profileCacheStore.stringToInt(Key.PROBE_INTERVAL) { 60 } // round 51: was 300
     var balancerNameFilter by profileCacheStore.string(Key.BALANCER_NAME_FILTER)
     var balancerNameFilter1 by profileCacheStore.string(Key.BALANCER_NAME_FILTER1)
     var balancerUseLandingProxy by profileCacheStore.boolean(Key.BALANCER_USE_LANDING_PROXY)

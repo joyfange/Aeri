@@ -61,9 +61,13 @@
         app:key="probeUrl"
         app:title="@string/probe_url"
         app:useSimpleSummaryProvider="true" />
-    <EditTextPreference
+    <!-- round 51: 30 / 60 / 120 / 300 s (60 s for a new balancer) -->
+    <io.nekohasekai.sagernet.widget.SimpleMenuPreference
+        app:entries="@array/balancer_probe_interval_entry"
+        app:entryValues="@array/balancer_probe_interval_value"
         app:icon="@drawable/ic_baseline_local_bar_24"
         app:key="probeInterval"
+        app:singleLineTitle="false"
         app:title="@string/probe_interval"
         app:useSimpleSummaryProvider="true" />
 

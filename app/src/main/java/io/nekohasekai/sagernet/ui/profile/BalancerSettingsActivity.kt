@@ -48,14 +48,15 @@ import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.database.ProfileManager
 import io.nekohasekai.sagernet.database.ProxyEntity
-import io.nekohasekai.sagernet.database.preference.EditTextPreferenceModifiers
 import io.nekohasekai.sagernet.databinding.LayoutAddEntityBinding
 import io.nekohasekai.sagernet.databinding.LayoutProfileBinding
 import io.nekohasekai.sagernet.fmt.internal.BalancerBean
+import io.nekohasekai.sagernet.fmt.internal.BalancerMembers
 import io.nekohasekai.sagernet.ktx.*
 import io.nekohasekai.sagernet.ui.ProfileSelectActivity
 import io.nekohasekai.sagernet.utils.FormatFileSizeCompat
 import io.nekohasekai.sagernet.widget.GroupPreference
+import io.nekohasekai.sagernet.widget.SimpleMenuPreference
 
 class BalancerSettingsActivity : ProfileSettingsActivity<BalancerBean>(R.layout.layout_chain_settings) {
 
@@ -102,7 +103,7 @@ class BalancerSettingsActivity : ProfileSettingsActivity<BalancerBean>(R.layout.
     lateinit var balancerNameFilter1: EditTextPreference
     lateinit var balancerUseLandingProxy: SwitchPreference
     lateinit var balancerUseFrontProxy: SwitchPreference
-    lateinit var probeInterval: EditTextPreference
+    lateinit var probeInterval: SimpleMenuPreference
 
     override fun PreferenceFragmentCompat.createPreferences(
         savedInstanceState: Bundle?,
@@ -117,7 +118,13 @@ class BalancerSettingsActivity : ProfileSettingsActivity<BalancerBean>(R.layout.
         balancerUseLandingProxy = findPreference(Key.BALANCER_USE_LANDING_PROXY)!!
         balancerUseFrontProxy = findPreference(Key.BALANCER_USE_FRONT_PROXY)!!
         probeInterval = findPreference(Key.PROBE_INTERVAL)!!
-        probeInterval.setOnBindEditTextListener(EditTextPreferenceModifiers.Number)
+        // round 51: a balancer saved with another interval (an imported one, or typed before the
+        // choices) keeps it as one more choice
+        val interval = DataStore.balancerProbeInterval.toString()
+        if (probeInterval.findIndexOfValue(interval) < 0) {
+            probeInterval.entries = probeInterval.entries + "$interval s"
+            probeInterval.entryValues = probeInterval.entryValues + interval
+        }
 
         itemView = findViewById(R.id.list_cell)
 
@@ -149,6 +156,50 @@ class BalancerSettingsActivity : ProfileSettingsActivity<BalancerBean>(R.layout.
             }
         }
     }
+
+    /**
+     * round 51: a group balancer whose group and name filters match no node, or a list balancer
+     * without nodes, would close every connection through it: say so before saving it (an invalid
+     * regex can not be saved, building the config would fail on it)
+     */
+    override suspend fun saveAndExit() {
+        val isGroup = DataStore.balancerType == BalancerBean.TYPE_GROUP
+        var invalid = false
+        val empty = if (isGroup) {
+            val members = BalancerMembers.ofGroup(
+                DataStore.editingId, DataStore.balancerGroup,
+                DataStore.balancerNameFilter, DataStore.balancerNameFilter1,
+            )
+            invalid = members == null
+            members.isNullOrEmpty()
+        } else {
+            proxyList.isEmpty()
+        }
+        if (!empty) {
+            super.saveAndExit()
+            return
+        }
+        onMainDispatcher {
+            MaterialAlertDialogBuilder(this@BalancerSettingsActivity).apply {
+                setTitle(if (isGroup) R.string.balancer_no_match else R.string.balancer_no_member)
+                when {
+                    invalid -> {
+                        setMessage(R.string.balancer_invalid_filter)
+                        setPositiveButton(android.R.string.ok, null)
+                    }
+                    else -> {
+                        setMessage(if (isGroup) R.string.balancer_no_match_sum else R.string.balancer_no_member_sum)
+                        setPositiveButton(R.string.balancer_save_anyway) { _, _ ->
+                            runOnDefaultDispatcher { saveAnyway() }
+                        }
+                        setNegativeButton(android.R.string.cancel, null)
+                    }
+                }
+            }.show()
+        }
+    }
+
+    private suspend fun saveAnyway() = super.saveAndExit()
 
     lateinit var itemView: LinearLayout
     lateinit var configurationList: RecyclerView
