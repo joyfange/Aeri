@@ -51,4 +51,11 @@
     <string name="group_sort_manual">Manually (drag the cards)</string>
     <string name="group_sort_manual_hint">Long-press a group card and drag it, or use Move up / Move down in its menu</string>
     <string name="group_sorted">Groups sorted</string>
+    <!-- round 53: 搜索设置 (ui/SettingsSearch.kt) and confirming destructive actions (widget/DangerConfirm.kt) -->
+    <string name="settings_search">Search settings</string>
+    <string name="settings_search_hint">Setting name or description</string>
+    <string name="settings_search_empty">No matching settings</string>
+    <string name="danger_confirm_word">confirm</string>
+    <string name="danger_type_hint">Type “%1$s” to continue</string>
+    <string name="danger_countdown">%1$s (%2$d)</string>
 </resources>

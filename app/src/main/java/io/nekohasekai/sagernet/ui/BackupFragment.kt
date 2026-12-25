@@ -35,6 +35,7 @@ import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import androidx.core.widget.doAfterTextChanged
 import io.nekohasekai.sagernet.widget.MaterialAlertDialogBuilder
+import io.nekohasekai.sagernet.widget.DangerConfirm
 import com.google.gson.GsonBuilder
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
@@ -526,7 +527,10 @@ class BackupFragment : NamedFragment(R.layout.layout_backup) {
                 }
                 .setNegativeButton(android.R.string.cancel, null)
                 .show()
-            // round 53: keep the warning in step with the checked parts
+            // round 53: keep the warning in step with the checked parts; the red 导入 button waits
+            // 3 s (it overwrites what is checked) and needs something checked
+            var hasSelection = true
+            val refreshButton = DangerConfirm.arm(previewDialog, DangerConfirm.Level.COUNTDOWN) { hasSelection }
             fun updateWarning() {
                 val warning = current.overwriteWarning(
                     requireContext(),
@@ -535,7 +539,8 @@ class BackupFragment : NamedFragment(R.layout.layout_backup) {
                     setting = import.backupSettings.isVisible && import.backupSettings.isChecked,
                 )
                 import.importWarning.text = warning ?: getString(R.string.backup_preview_nothing)
-                previewDialog.getButton(AlertDialog.BUTTON_POSITIVE)?.isEnabled = warning != null
+                hasSelection = warning != null
+                refreshButton()
             }
             updateWarning()
             import.backupConfigurations.setOnCheckedChangeListener { _, _ -> updateWarning() }

@@ -49,6 +49,7 @@ import io.nekohasekai.sagernet.group.GroupUpdater
 import io.nekohasekai.sagernet.group.SubscriptionFailure
 import io.nekohasekai.sagernet.ktx.*
 import io.nekohasekai.sagernet.utils.FormatFileSizeCompat
+import io.nekohasekai.sagernet.widget.DangerConfirm
 import io.nekohasekai.sagernet.widget.QRCodeDialog
 import io.nekohasekai.sagernet.widget.UndoSnackbarManager
 import io.nekohasekai.sagernet.ui.appearance.Appearance
@@ -549,15 +550,19 @@ class GroupFragment : ToolbarFragment(R.layout.layout_group),
                     startFilesForResult(exportBackupOfAllProfiles, "profiles_${proxyGroup.displayName()}_backup.txt")
                 }
                 R.id.action_clear -> {
-                    MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.confirm)
-                        .setMessage(R.string.clear_profiles_message)
-                        .setPositiveButton(android.R.string.ok) { _, _ ->
-                            runOnDefaultDispatcher {
-                                GroupManager.clearGroup(proxyGroup.id)
-                            }
+                    // round 53: a subscription can be fetched again (3 s wait); a local group's
+                    // nodes are gone for good (type 确认)
+                    val group = proxyGroup
+                    DangerConfirm.show(
+                        requireContext(),
+                        getString(R.string.confirm),
+                        getString(R.string.clear_profiles_message),
+                        if (group.type == GroupType.SUBSCRIPTION) DangerConfirm.Level.COUNTDOWN else DangerConfirm.Level.TYPE,
+                    ) {
+                        runOnDefaultDispatcher {
+                            GroupManager.clearGroup(group.id)
                         }
-                        .setNegativeButton(android.R.string.cancel, null)
-                        .show()
+                    }
                 }
             }
 

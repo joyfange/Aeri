@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- round 53: 搜索设置 on the settings page (ui/SettingsFragment.kt) -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/action_search_settings"
+        android:icon="@drawable/ic_action_search"
+        android:title="@string/settings_search"
+        app:showAsAction="always" />
+</menu>

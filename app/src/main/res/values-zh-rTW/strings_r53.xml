@@ -51,4 +51,11 @@
     <string name="group_sort_manual">手動排序（拖曳卡片）</string>
     <string name="group_sort_manual_hint">長按群組卡片並拖曳即可排序，也可在卡片選單中上移 / 下移</string>
     <string name="group_sorted">群組已排序</string>
+    <!-- round 53: 搜索设置 (ui/SettingsSearch.kt) and confirming destructive actions (widget/DangerConfirm.kt) -->
+    <string name="settings_search">搜尋設定</string>
+    <string name="settings_search_hint">設定名稱或說明</string>
+    <string name="settings_search_empty">沒有符合的設定</string>
+    <string name="danger_confirm_word">確認</string>
+    <string name="danger_type_hint">輸入「%1$s」以繼續</string>
+    <string name="danger_countdown">%1$s（%2$d）</string>
 </resources>
