@@ -63,4 +63,6 @@
     <string name="widget_latency">%1$d ms</string>
     <string name="widget_latency_failed">無法使用</string>
     <string name="widget_latency_preview">120 ms</string>
+    <!-- round 53: 分享订阅链接二维码 in the group card menu (ui/GroupFragment.kt) -->
+    <string name="group_share_subscription_qr">分享訂閱連結 QR 碼</string>
 </resources>

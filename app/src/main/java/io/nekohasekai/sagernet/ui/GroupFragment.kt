@@ -495,6 +495,13 @@ class GroupFragment : ToolbarFragment(R.layout.layout_group),
                     moveBy(1)
                     return true
                 }
+                // round 53: 分享订阅链接二维码 right in the card menu (also under 分享 › 订阅链接)
+                R.id.action_subscription_qr -> {
+                    proxyGroup.subscription?.link?.takeIf { it.isNotBlank() }?.let {
+                        QRCodeDialog(it).showAllowingStateLoss(parentFragmentManager)
+                    }
+                    return true
+                }
             }
             fun showCode(link: String) {
                 QRCodeDialog(link).showAllowingStateLoss(parentFragmentManager)
@@ -618,6 +625,13 @@ class GroupFragment : ToolbarFragment(R.layout.layout_group),
                 if (position != RecyclerView.NO_POSITION && position < groupAdapter.groupList.size - 1) {
                     popup.menu.add(0, R.id.action_move_group_down, 0, R.string.group_move_down).setIcon(R.drawable.ic_round_sort)
                 }
+            }
+            // round 53: 分享订阅链接二维码 for a subscription with a web link
+            if (group.type == GroupType.SUBSCRIPTION &&
+                group.subscription?.link?.let { it.startsWith("http://", true) || it.startsWith("https://", true) } == true
+            ) {
+                popup.menu.add(0, R.id.action_subscription_qr, 0, R.string.group_share_subscription_qr)
+                    .setIcon(R.drawable.ic_round_qr_code)
             }
             if (group.type != GroupType.SUBSCRIPTION) {
                 popup.menu.findItem(R.id.action_share).subMenu?.removeItem(R.id.action_export_backup)
