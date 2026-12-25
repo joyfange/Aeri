@@ -22,7 +22,6 @@ package io.nekohasekai.sagernet.ui
 import android.content.Intent
 import android.os.Bundle
 import android.provider.OpenableColumns
-import android.text.format.DateFormat
 import android.view.Menu
 import android.view.MenuItem
 import android.view.ViewGroup
@@ -37,17 +36,13 @@ import io.nekohasekai.sagernet.widget.HapticItemTouchCallback
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.snackbar.Snackbar
 import io.nekohasekai.sagernet.R
-import io.nekohasekai.sagernet.SagerNet
-import io.nekohasekai.sagernet.database.DataStore
+import io.nekohasekai.sagernet.bg.AssetUpdater
 import io.nekohasekai.sagernet.database.SagerDatabase
 import io.nekohasekai.sagernet.databinding.LayoutAssetItemBinding
 import io.nekohasekai.sagernet.databinding.LayoutAssetsBinding
 import io.nekohasekai.sagernet.ktx.*
 import io.nekohasekai.sagernet.widget.UndoSnackbarManager
-import libexclavecore.Libexclavecore
 import java.io.File
-import java.security.MessageDigest
-import java.util.*
 import java.util.concurrent.atomic.AtomicInteger
 
 class AssetsActivity : ThemedActivity() {
@@ -125,7 +120,7 @@ class AssetsActivity : ThemedActivity() {
         return Snackbar.make(layout.coordinator, text, Snackbar.LENGTH_LONG)
     }
 
-    val internalFiles = arrayOf("geoip.dat", "geosite.dat")
+    val internalFiles = AssetUpdater.INTERNAL_FILES
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         menuInflater.inflate(R.menu.import_asset_menu, menu)
@@ -156,7 +151,7 @@ class AssetsActivity : ThemedActivity() {
 
                 try {
                     contentResolver.openInputStream(file)?.use(cacheFile.outputStream())
-                    installAsset(cacheFile, outFile)
+                    AssetUpdater.installAsset(cacheFile, outFile)
                 } catch (e: Exception) {
                     onMainDispatcher {
                         alert(e.readableMessage).show()
@@ -265,17 +260,9 @@ class AssetsActivity : ThemedActivity() {
             this.file = file
 
             binding.assetName.text = file.name
-            val versionFile = File(file.parentFile, "${file.nameWithoutExtension}.version.txt")
+            val versionFile = AssetUpdater.versionFile(file)
 
-            val localVersion = if (file.isFile) {
-                if (versionFile.isFile) {
-                    versionFile.readText().trim()
-                } else {
-                    DateFormat.getDateFormat(app).format(Date(file.lastModified()))
-                }
-            } else {
-                "<unknown>"
-            }
+            val localVersion = AssetUpdater.localVersion(file, versionFile)
 
             binding.assetStatus.text = getString(R.string.route_asset_status, localVersion)
 
@@ -321,213 +308,22 @@ class AssetsActivity : ThemedActivity() {
 
     }
 
+    // round 53: the update itself is AssetUpdater's, shared with 规则集自动更新
     suspend fun updateAsset(file: File, versionFile: File, localVersion: String) {
-        val repo: String
-        var fileName = file.name
-        when (DataStore.rulesProvider) {
-            3 -> return updateGeoAsset(file, versionFile)
-            0 -> {
-                if (file.name == internalFiles[0]) {
-                    repo = "v2fly/geoip"
-                } else {
-                    repo = "v2fly/domain-list-community"
-                    fileName = "dlc.dat"
-                }
-            }
-            1 -> repo = "Loyalsoldier/v2ray-rules-dat"
-            2 -> repo = "Chocolate4U/Iran-v2ray-rules"
-            4 -> repo = "runetfreedom/russia-v2ray-rules-dat"
-            5 -> {
-                repo = "XTLS/Xray-rules-dat"
-                if (file.name == internalFiles[0]) {
-                    fileName = "geoip-lite.dat"
-                }
-            }
-            else -> error("invalid asset provider")
-        }
-
-        val client = Libexclavecore.newHttpClient().apply {
-            keepAlive()
-            if (SagerNet.started && DataStore.startedProfile > 0) {
-                useUDS(SagerNet.deviceStorage.noBackupFilesDir.toString() + "/ipc.sock")
-            }
-        }
-
-        try {
-            // Round 24: the GitHub API allows 60 requests an hour per IP without a token, and a proxy
-            // node's exit IP is shared by many people, so the API often answered "HTTP 403 ... API
-            // rate limit exceeded" and the update failed. Then the release is read from github.com
-            // itself (not rate limited): releases/latest/download/<file>(.sha256sum), which every
-            // preset provider publishes, and the tag from the releases feed.
-            val release = try {
-                latestFromApi(client, repo, fileName)
-            } catch (e: Exception) {
-                if (e is kotlinx.coroutines.CancellationException) throw e
-                Logs.w("GitHub API failed for $repo, using github.com: ${e.readableMessage}")
-                latestFromWeb(client, repo, fileName)
-            }
-            val tagName = release.tag
-            val digest = release.digest
-            val browserDownloadUrl = release.url
-
-            // the API's tag is the release's own; from the web the file itself is compared
-            val upToDate = if (release.fromApi) {
-                tagName == localVersion
-            } else {
-                file.isFile && digest.contentEquals(file.sha256())
-            }
-            if (upToDate) {
-                onMainDispatcher {
-                    snackbar(R.string.route_asset_no_update).show()
-                }
-                return
-            }
-
-            val response = client.newRequest().apply {
-                setURL(browserDownloadUrl)
-            }.execute()
-
-            val cacheFile = File(file.parentFile, file.name + ".tmp")
-            cacheFile.parentFile?.mkdirs()
-
-            try {
-                response.writeTo(cacheFile.canonicalPath)
-                installAsset(cacheFile, file, digest)
-            } finally {
-                cacheFile.delete()
-            }
-
-            if (tagName != null) {
-                versionFile.writeText(tagName)
-            } else if (versionFile.isFile) {
-                versionFile.delete() // the file date stands for the version
-            }
-
-            adapter.reloadAssets()
-
-            onMainDispatcher {
-                snackbar(R.string.route_asset_updated).show()
-            }
-        } finally {
-            client.close()
-        }
-    }
-
-    private class LatestAsset(val tag: String?, val url: String, val digest: ByteArray, val fromApi: Boolean)
-
-    private fun latestFromApi(client: libexclavecore.HTTPClient, repo: String, fileName: String): LatestAsset {
-        val response = client.newRequest().apply {
-            setURL("https://api.github.com/repos/$repo/releases/latest")
-        }.execute()
-        val release = parseJson(response.contentString).asJsonObject
-        val tagName = release.getString("tag_name") ?: error("tag_name not found in release ${release["url"]}")
-        val releaseAssets = release.getArray("assets")
-        val assetToDownload = releaseAssets?.find { it.getString("name") == fileName }
-            ?: error("File $fileName not found in release ${release["url"]}")
-        val browserDownloadUrl = assetToDownload.getString("browser_download_url")
-            ?: error("browser_download_url not found for $fileName in release ${release["url"]}")
-        // Only the preset providers publish checksums; custom URLs (provider 3) are not checked.
-        val digest = assetToDownload.getString("digest")
-            ?.takeIf { it.startsWith("sha256:") }
-            ?.removePrefix("sha256:")?.hexToByteArray()
-            ?.takeIf { it.size == 32 } ?: error("invalid checksum for release ${release["url"]}")
-        return LatestAsset(tagName, browserDownloadUrl, digest, fromApi = true)
-    }
-
-    /** the latest release from github.com pages, which the API's rate limit does not cover */
-    private fun latestFromWeb(client: libexclavecore.HTTPClient, repo: String, fileName: String): LatestAsset {
-        val url = "https://github.com/$repo/releases/latest/download/$fileName"
-        val checksum = client.newRequest().apply {
-            setURL("$url.sha256sum")
-        }.execute().contentString
-        val digest = checksum.trim().split(Regex("\\s+")).firstOrNull()
-            ?.takeIf { it.length == 64 }?.hexToByteArray()
-            ?: error("invalid checksum file $url.sha256sum")
-        // the tag is only the version shown; without it the file's date is shown.
-        // Round 27: taken from where github.com/<repo>/releases/latest redirects to, i.e. the same
-        // release releases/latest/download serves (the newest one that is not a pre-release or a
-        // draft). The releases feed used before lists pre-releases too, so its newest entry could
-        // be a pre-release whose tag was then saved for the stable file.
-        val tag = try {
-            val response = client.newRequest().apply {
-                setURL("https://github.com/$repo/releases/latest")
-                setMethod("HEAD")
-            }.execute()
-            response.closeBody()
-            Regex("/releases/tag/([^/?#]+)/?$").find(response.getFinalURL().substringBefore('?').substringBefore('#'))
-                ?.groupValues?.get(1)?.let { android.net.Uri.decode(it) }?.takeIf { it.isNotBlank() }
-        } catch (e: Exception) {
-            if (e is kotlinx.coroutines.CancellationException) throw e
-            Logs.w(e)
-            null
-        }
-        return LatestAsset(tag, url, digest, fromApi = false)
-    }
-
-    private fun installAsset(cacheFile: File, file: File, digest: ByteArray? = null) {
-        if (digest != null && !digest.contentEquals(cacheFile.sha256())) {
-            error("checksum mismatch for ${file.name}")
-        }
-        if (file.name.endsWith(".dat")) {
-            try {
-                cacheFile.validateGeoData()
-            } catch (e: IllegalArgumentException) {
-                throw IllegalStateException("Invalid asset file: ${file.name} is not a valid geodata file", e)
-            }
-        }
-        if (!cacheFile.renameTo(file)) {
-            error("failed to rename ${cacheFile.name} to ${file.name}")
-        }
-    }
-
-    private fun File.sha256(): ByteArray {
-        val digest = MessageDigest.getInstance("SHA-256")
-        inputStream().use { input ->
-            val buffer = ByteArray(8192)
-            while (true) {
-                val read = input.read(buffer)
-                if (read < 0) break
-                digest.update(buffer, 0, read)
-            }
-        }
-        return digest.digest()
-    }
-
-    suspend fun updateGeoAsset(file: File, versionFile: File) {
-        try {
-            updateCustomAsset(file, if (file.name == internalFiles[0]) DataStore.rulesGeoipUrl else DataStore.rulesGeositeUrl)
-        } finally {
-            if (versionFile.isFile) {
-                versionFile.delete()
-            }
-        }
+        showResult(AssetUpdater.updateAsset(file, versionFile, localVersion))
     }
 
     suspend fun updateCustomAsset(file: File, url: String) {
-        val client = Libexclavecore.newHttpClient().apply {
-            keepAlive()
-            if (SagerNet.started && DataStore.startedProfile > 0) {
-                useUDS(SagerNet.deviceStorage.noBackupFilesDir.toString() + "/ipc.sock")
-            }
-        }
-        try {
-            val response = client.newRequest().apply {
-                setURL(url)
-            }.execute()
-            val cacheFile = File(file.parentFile, file.name + ".tmp")
-            cacheFile.parentFile?.mkdirs()
-            try {
-                response.writeTo(cacheFile.canonicalPath)
-                installAsset(cacheFile, file)
-            } finally {
-                cacheFile.delete()
-            }
-            adapter.reloadAssets()
-            onMainDispatcher {
-                snackbar(R.string.route_asset_updated).show()
-            }
-        } finally {
-            client.close()
+        showResult(AssetUpdater.updateCustomAsset(file, url))
+    }
+
+    private suspend fun showResult(outcome: AssetUpdater.Outcome) {
+        if (outcome == AssetUpdater.Outcome.UPDATED) adapter.reloadAssets()
+        onMainDispatcher {
+            snackbar(
+                if (outcome == AssetUpdater.Outcome.UPDATED) R.string.route_asset_updated
+                else R.string.route_asset_no_update
+            ).show()
         }
     }
 

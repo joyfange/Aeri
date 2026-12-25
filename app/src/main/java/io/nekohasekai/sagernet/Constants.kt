@@ -436,6 +436,8 @@ object Key {
     const val BACKUP_PASSWORD = "backupPassword"
     // round 53: the last update failure of each subscription group (group/SubscriptionFailure.kt)
     const val SUBSCRIPTION_UPDATE_FAILURES = "subscriptionUpdateFailures"
+    // round 53: 规则集自动更新 (bg/AssetUpdater.kt): 0 off, 1 daily, 2 weekly
+    const val RULES_AUTO_UPDATE = "rulesAutoUpdate"
 
 }
 

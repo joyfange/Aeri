@@ -65,4 +65,11 @@
     <string name="widget_latency_preview">120 ms</string>
     <!-- round 53: 分享订阅链接二维码 in the group card menu (ui/GroupFragment.kt) -->
     <string name="group_share_subscription_qr">Share subscription link as QR code</string>
+    <!-- round 53: 规则集自动更新 (bg/AssetUpdater.kt) -->
+    <string name="rules_auto_update">Rule set auto update</string>
+    <string-array name="rules_auto_update_entry">
+        <item>Off</item>
+        <item>Daily</item>
+        <item>Weekly</item>
+    </string-array>
 </resources>

@@ -623,6 +623,8 @@ object DataStore : OnPreferenceDataStoreChangeListener {
     var backupPassword by configurationStore.string(Key.BACKUP_PASSWORD) { "" }
     // round 53: JSON of group id to its last update failure, see SubscriptionFailure
     var subscriptionUpdateFailures by configurationStore.string(Key.SUBSCRIPTION_UPDATE_FAILURES) { "" }
+    // round 53: 规则集自动更新, AssetUpdater.AUTO_UPDATE_*
+    var rulesAutoUpdate by configurationStore.stringToInt(Key.RULES_AUTO_UPDATE)
 
     enum class ExperimentalFlags(val isBoolean: Boolean) {
         singuot(true),

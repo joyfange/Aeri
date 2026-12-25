@@ -44,6 +44,7 @@ import androidx.preference.SwitchPreference
 import io.nekohasekai.sagernet.widget.MaterialAlertDialogBuilder
 import io.nekohasekai.sagernet.*
 import io.nekohasekai.sagernet.Key.MODE_VPN
+import io.nekohasekai.sagernet.bg.AssetUpdater
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.database.DataStore.configureExperimentalFlags
 import io.nekohasekai.sagernet.database.preference.EditTextPreferenceModifiers
@@ -357,6 +358,15 @@ class SettingsPreferenceFragment : PreferenceFragmentCompat() {
         }
         rulesGeositeUrl.isVisible = DataStore.rulesProvider == 3
         rulesGeoipUrl.isVisible = DataStore.rulesProvider == 3
+        // round 53: 规则集自动更新, scheduled once the new value is saved
+        findPreference<ListPreference>(Key.RULES_AUTO_UPDATE)!!.setOnPreferenceChangeListener { _, _ ->
+            listView.post {
+                runOnDefaultDispatcher {
+                    runCatching { AssetUpdater.reschedule() }.onFailure { Logs.w(it) }
+                }
+            }
+            true
+        }
 
         // protocol settings
         findPreference<SwitchPreference>(Key.REALITY_DISABLE_X25519MLKEM768)!!.onPreferenceChangeListener = reloadListener

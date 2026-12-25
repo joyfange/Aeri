@@ -50,6 +50,7 @@ import go.Seq
 import io.nekohasekai.sagernet.bg.HealthWatcher
 import io.nekohasekai.sagernet.bg.SagerConnection
 import io.nekohasekai.sagernet.bg.SubscriptionReminder
+import io.nekohasekai.sagernet.bg.AssetUpdater
 import io.nekohasekai.sagernet.bg.SubscriptionUpdater
 import io.nekohasekai.sagernet.bg.test.DebugInstance
 import io.nekohasekai.sagernet.database.DataStore
@@ -199,6 +200,10 @@ class SagerNet : Application(),
         if (!isMainProcess) runOnDefaultDispatcher {
             runCatching {
                 SubscriptionUpdater.reconfigureUpdater()
+            }
+            // round 53: 规则集自动更新, also after a restore that turned it on
+            runCatching {
+                AssetUpdater.reschedule()
             }
         }
 
