@@ -32,18 +32,13 @@ import io.nekohasekai.sagernet.fmt.AbstractBean
 import io.nekohasekai.sagernet.fmt.shadowsocks.parseShadowsocksConfig
 import io.nekohasekai.sagernet.fmt.wireguard.parseWireGuardConfig
 import io.nekohasekai.sagernet.ktx.*
-import org.yaml.snakeyaml.DumperOptions
 import org.yaml.snakeyaml.LoaderOptions
-import org.yaml.snakeyaml.Yaml
 import org.yaml.snakeyaml.constructor.Constructor
 import org.yaml.snakeyaml.nodes.MappingNode
 import org.yaml.snakeyaml.nodes.Node
 import org.yaml.snakeyaml.nodes.ScalarNode
 import org.yaml.snakeyaml.nodes.SequenceNode
 import org.yaml.snakeyaml.nodes.Tag
-import org.yaml.snakeyaml.representer.Representer
-import org.yaml.snakeyaml.resolver.Resolver
-import java.util.regex.Pattern
 
 @Suppress("EXPERIMENTAL_API_USAGE")
 object RawUpdater : GroupUpdater() {
@@ -342,21 +337,11 @@ object RawUpdater : GroupUpdater() {
     @Suppress("UNCHECKED_CAST")
     fun parseRaw(text: String): List<AbstractBean>? {
         try {
-            val options = DumperOptions()
-            val yaml = Yaml(YAMLConstructor(LoaderOptions()), Representer(options), options, object : Resolver() {
-                override fun addImplicitResolver(tag: Tag, regexp: Pattern, first: String?, limit: Int) {
-                    when (tag) {
-                        Tag.FLOAT -> {}
-                        Tag.BOOL -> super.addImplicitResolver(tag, Pattern.compile("^(?:true|True|TRUE|false|False|FALSE)$"), "tTfF", limit)
-                        else -> super.addImplicitResolver(tag, regexp, first, limit)
-                    }
-                }
-            }).apply {
-                // https://github.com/SagerNet/SagerNet/blob/70e684bae81d4bb4203e860ab88c4319e88f944d/app/src/main/java/io/nekohasekai/sagernet/group/RawUpdater.kt#L229
-                // IDK why but `!<str>` is obviously widely used in Clash ecology
-                // https://github.com/search?q=!%3Cstr%3E&type=code
-                // addTypeDescription(TypeDescription(String::class.java, "str"))
-            }.loadAs(text, Map::class.java)
+            // round 50: the loader moved to FullConfigImporter (the full config import reads the same YAML)
+            // https://github.com/SagerNet/SagerNet/blob/70e684bae81d4bb4203e860ab88c4319e88f944d/app/src/main/java/io/nekohasekai/sagernet/group/RawUpdater.kt#L229
+            // IDK why but `!<str>` is obviously widely used in Clash ecology
+            // https://github.com/search?q=!%3Cstr%3E&type=code
+            val yaml = FullConfigImporter.loadClashYaml(text) ?: error("not a map")
             (yaml["proxies"] as? List<Map<String, Any?>>)?.let { proxies ->
                 parseClashProxies(proxies).takeIf { it.isNotEmpty() }?.let {
                     return it
