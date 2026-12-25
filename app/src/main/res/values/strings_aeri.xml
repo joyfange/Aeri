@@ -79,4 +79,29 @@
     <string name="route_presets_added">Added %1$d rules at the top</string>
     <string name="route_presets_added_skipped">Added %1$d rules at the top, %2$d presets already exist</string>
     <string name="route_presets_all_exist">These presets already exist</string>
+    <!-- round 49: 连接诊断 (ui/DiagnosticsActivity.kt) -->
+    <string name="diag_title">Connection diagnostics</string>
+    <string name="diag_summary">Check DNS, exit IP, IPv6, latency and the proxy in one run</string>
+    <string name="diag_start">Start diagnostics</string>
+    <string name="diag_note_direct">DNS, IPv6 and latency use this device's network (Aeri itself is not routed through its VPN); the exit IP goes through the proxy when connected.</string>
+    <string name="diag_note_vpn">Aeri is inside its own VPN (system TUN stack): every check goes through the proxy.</string>
+    <string name="diag_dns">DNS</string>
+    <string name="diag_exit_ip">Exit IP</string>
+    <string name="diag_ipv6">IPv6</string>
+    <string name="diag_latency">Latency · %1$s</string>
+    <string name="diag_proxy">Proxy status</string>
+    <string name="diag_not_run">Not run yet</string>
+    <string name="diag_waiting">Waiting</string>
+    <string name="diag_running">Testing…</string>
+    <string name="diag_timeout">Timed out</string>
+    <string name="diag_dns_line">%1$s: %2$s (%3$d ms)</string>
+    <string name="diag_failed_line">%1$s: failed (%2$s)</string>
+    <string name="diag_via_proxy">Through the proxy</string>
+    <string name="diag_via_direct">Direct (not connected)</string>
+    <string name="diag_ipv6_ok">Reachable: %1$s</string>
+    <string name="diag_ipv6_failed">Not reachable (%1$s)</string>
+    <string name="diag_latency_detail">DNS %1$d ms · TCP %2$d ms · TLS %3$d ms · first byte %4$d ms</string>
+    <string name="diag_proxy_off">Not connected</string>
+    <string name="diag_proxy_ok">Connected · %1$s · URL test %2$d ms</string>
+    <string name="diag_proxy_test_failed">Connected · %1$s · URL test failed: %2$s</string>
 </resources>

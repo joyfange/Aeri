@@ -46,6 +46,10 @@ class NetworkFragment : NamedFragment(R.layout.layout_network) {
             )
             insets
         }
+        // round 49: 连接诊断
+        binding.diagnostics.setOnClickListener {
+            startActivity(Intent(requireContext(), DiagnosticsActivity::class.java))
+        }
         binding.stunTest.setOnClickListener {
             startActivity(Intent(requireContext(), StunActivity::class.java))
         }

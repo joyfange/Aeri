@@ -77,4 +77,29 @@
     <string name="route_presets_added">已在最前添加 %1$d 条规则</string>
     <string name="route_presets_added_skipped">已在最前添加 %1$d 条规则，%2$d 个预设已存在</string>
     <string name="route_presets_all_exist">所选预设均已存在</string>
+    <!-- round 49: 连接诊断 (ui/DiagnosticsActivity.kt) -->
+    <string name="diag_title">连接诊断</string>
+    <string name="diag_summary">一键检查 DNS、出口 IP、IPv6、延迟和代理状态</string>
+    <string name="diag_start">开始诊断</string>
+    <string name="diag_note_direct">DNS、IPv6 和延迟使用本机网络（Aeri 自身不经过自己的 VPN）；已连接时出口 IP 经过代理。</string>
+    <string name="diag_note_vpn">Aeri 位于自己的 VPN 内（系统 TUN 栈）：所有检查都经过代理。</string>
+    <string name="diag_dns">DNS</string>
+    <string name="diag_exit_ip">出口 IP</string>
+    <string name="diag_ipv6">IPv6</string>
+    <string name="diag_latency">延迟分段 · %1$s</string>
+    <string name="diag_proxy">代理状态</string>
+    <string name="diag_not_run">尚未运行</string>
+    <string name="diag_waiting">等待中</string>
+    <string name="diag_running">检测中…</string>
+    <string name="diag_timeout">超时</string>
+    <string name="diag_dns_line">%1$s：%2$s（%3$d ms）</string>
+    <string name="diag_failed_line">%1$s：失败（%2$s）</string>
+    <string name="diag_via_proxy">经过代理</string>
+    <string name="diag_via_direct">直连（未连接）</string>
+    <string name="diag_ipv6_ok">可用：%1$s</string>
+    <string name="diag_ipv6_failed">不可用（%1$s）</string>
+    <string name="diag_latency_detail">DNS %1$d ms · TCP %2$d ms · TLS %3$d ms · 首字节 %4$d ms</string>
+    <string name="diag_proxy_off">未连接</string>
+    <string name="diag_proxy_ok">已连接 · %1$s · URL 测试 %2$d ms</string>
+    <string name="diag_proxy_test_failed">已连接 · %1$s · URL 测试失败：%2$s</string>
 </resources>
