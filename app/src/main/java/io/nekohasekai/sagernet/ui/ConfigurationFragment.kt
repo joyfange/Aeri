@@ -2371,6 +2371,18 @@ class ConfigurationFragment @JvmOverloads constructor(
                     val port = proxyEntity.requireBean().serverPort?.takeIf { it > 0 }
                     profileType.text = if (port == null) proxyEntity.displayType() else proxyEntity.displayType() + " · " + port
                 }
+                // round 47: the red share / ⋮ icon of an insecure node went with those buttons (round 37);
+                // a red ⚠ before the details line warns instead (here, as every refresh rewrites the line)
+                if (securityAdvisory && proxyEntity.requireBean().isInsecure) {
+                    val details = profileType.text
+                    profileType.text = android.text.SpannableStringBuilder("⚠ ").apply {
+                        setSpan(
+                            android.text.style.ForegroundColorSpan(view.context.getColour(R.color.material_red_500)),
+                            0, 1, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                        )
+                        append(details)
+                    }
+                }
             }
 
             /** one-line traffic for the status pill of a profile that was not tested */
