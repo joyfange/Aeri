@@ -107,6 +107,13 @@
             app:singleLineTitle="false"
             app:title="@string/health_latency_threshold"
             app:useSimpleSummaryProvider="true" />
+        <!-- round 48: 订阅到期与流量提醒 (bg/SubscriptionReminder.kt) -->
+        <SwitchPreference
+            app:defaultValue="true"
+            app:icon="@drawable/ic_baseline_update_24"
+            app:key="subscriptionReminder"
+            app:summary="@string/reminder_setting_sum"
+            app:title="@string/reminder_setting" />
         <io.nekohasekai.sagernet.widget.SimpleMenuPreference
             app:defaultValue="2"
             app:icon="@drawable/ic_baseline_bug_report_24"

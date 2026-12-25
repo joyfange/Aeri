@@ -14,4 +14,15 @@
     <string name="health_channel">节点自动切换</string>
     <string name="health_switch_title">已自动切换节点</string>
     <string name="health_switched_to">已切换到 %1$s（%2$d ms）</string>
+    <!-- round 48: 订阅到期与流量提醒 (bg/SubscriptionReminder.kt) -->
+    <string name="reminder_setting">订阅到期与流量提醒</string>
+    <string name="reminder_setting_sum" formatted="false">订阅 3 天内到期或流量已用 90% 时通知，每天最多一次</string>
+    <string name="reminder_channel">订阅提醒</string>
+    <string name="reminder_title">订阅提醒：%1$s</string>
+    <string name="reminder_expired">已到期</string>
+    <plurals name="reminder_expires_in">
+        <item quantity="other">%1$d 天内到期（%2$s）</item>
+    </plurals>
+    <string name="reminder_quota">流量已用 %1$d%%，剩余 %2$s</string>
+    <string name="reminder_separator">"；"</string>
 </resources>

@@ -40,6 +40,8 @@ import java.util.concurrent.TimeUnit
 object SubscriptionUpdater {
 
     private const val WORK_NAME = "SubscriptionUpdater"
+    // round 48: 订阅到期与流量提醒 once a day, also for subscriptions without automatic update
+    private const val REMINDER_WORK_NAME = "SubscriptionReminder"
 
     /**
      * round 47: an interval of 0 (or less) is no automatic update: it was raised to WorkManager's
@@ -50,6 +52,10 @@ object SubscriptionUpdater {
 
     suspend fun reconfigureUpdater() {
         RemoteWorkManager.getInstance(app).cancelUniqueWork(WORK_NAME)
+        RemoteWorkManager.getInstance(app).enqueueUniquePeriodicWork(
+            REMINDER_WORK_NAME, ExistingPeriodicWorkPolicy.KEEP,
+            PeriodicWorkRequest.Builder(ReminderTask::class.java, 1, TimeUnit.DAYS).build()
+        )
 
         val subscriptions = SagerDatabase.groupDao.subscriptions()
             .filter { autoUpdates(it.subscription) }
@@ -112,6 +118,27 @@ object SubscriptionUpdater {
 
             nm.cancel(2)
 
+            // round 48: the groups not updated in this run are checked too (once per group a day)
+            try {
+                SubscriptionReminder.checkAll()
+            } catch (e: Exception) {
+                Logs.w(e)
+            }
+
+            return Result.success()
+        }
+    }
+
+    /** round 48: the daily 订阅到期与流量提醒 (the setting is read by SubscriptionReminder) */
+    class ReminderTask(
+        appContext: Context, params: WorkerParameters
+    ) : CoroutineWorker(appContext, params) {
+        override suspend fun doWork(): Result {
+            try {
+                SubscriptionReminder.checkAll()
+            } catch (e: Exception) {
+                Logs.w(e)
+            }
             return Result.success()
         }
     }

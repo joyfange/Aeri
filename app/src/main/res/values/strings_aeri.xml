@@ -14,4 +14,16 @@
     <string name="health_channel">Node auto switch</string>
     <string name="health_switch_title">Node switched automatically</string>
     <string name="health_switched_to">Switched to %1$s (%2$d ms)</string>
+    <!-- round 48: 订阅到期与流量提醒 (bg/SubscriptionReminder.kt) -->
+    <string name="reminder_setting">Subscription expiry and data reminders</string>
+    <string name="reminder_setting_sum" formatted="false">Notify when a subscription expires within 3 days or has used 90% of its data, at most once a day</string>
+    <string name="reminder_channel">Subscription reminders</string>
+    <string name="reminder_title">Subscription: %1$s</string>
+    <string name="reminder_expired">Expired</string>
+    <plurals name="reminder_expires_in">
+        <item quantity="one">Expires within %1$d day (%2$s)</item>
+        <item quantity="other">Expires within %1$d days (%2$s)</item>
+    </plurals>
+    <string name="reminder_quota">%1$d%% of data used, %2$s left</string>
+    <string name="reminder_separator">" · "</string>
 </resources>

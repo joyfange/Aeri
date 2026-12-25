@@ -81,6 +81,9 @@ object Key {
     const val HEALTH_AUTO_SWITCH = "healthAutoSwitch"
     const val HEALTH_CHECK_INTERVAL = "healthCheckInterval"
     const val HEALTH_LATENCY_THRESHOLD = "healthLatencyThreshold"
+    // round 48: 订阅到期与流量提醒 (bg/SubscriptionReminder.kt); JSON of group id to the last day notified
+    const val SUBSCRIPTION_REMINDER = "subscriptionReminder"
+    const val SUBSCRIPTION_REMINDER_NOTIFIED = "subscriptionReminderNotified"
     const val APP_LANGUAGE = "appLanguage"
     const val SERVICE_MODE = "serviceMode"
     const val MODE_VPN = "vpn"

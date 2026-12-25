@@ -49,6 +49,7 @@ import androidx.core.content.pm.ShortcutManagerCompat
 import go.Seq
 import io.nekohasekai.sagernet.bg.HealthWatcher
 import io.nekohasekai.sagernet.bg.SagerConnection
+import io.nekohasekai.sagernet.bg.SubscriptionReminder
 import io.nekohasekai.sagernet.bg.SubscriptionUpdater
 import io.nekohasekai.sagernet.bg.test.DebugInstance
 import io.nekohasekai.sagernet.database.DataStore
@@ -387,6 +388,12 @@ class SagerNet : Application(),
                         NotificationChannel(
                             HealthWatcher.CHANNEL,
                             application.getText(R.string.health_channel),
+                            NotificationManager.IMPORTANCE_DEFAULT
+                        ),
+                        // round 48: 订阅到期与流量提醒
+                        NotificationChannel(
+                            SubscriptionReminder.CHANNEL,
+                            application.getText(R.string.reminder_channel),
                             NotificationManager.IMPORTANCE_DEFAULT
                         )
                     )

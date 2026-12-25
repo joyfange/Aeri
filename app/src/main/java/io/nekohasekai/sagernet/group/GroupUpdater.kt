@@ -22,6 +22,7 @@ package io.nekohasekai.sagernet.group
 import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.SagerNet
 import io.nekohasekai.sagernet.SubscriptionType
+import io.nekohasekai.sagernet.bg.SubscriptionReminder
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.database.GroupManager
 import io.nekohasekai.sagernet.database.ProxyGroup
@@ -181,6 +182,12 @@ abstract class GroupUpdater {
                         SubscriptionType.AGE -> AgeUpdater
                         else -> error("unsupported")
                     }.doUpdate(proxyGroup, subscription, userInterface, byUser)
+                    // round 48: 订阅到期与流量提醒 with the userinfo just fetched
+                    try {
+                        SubscriptionReminder.checkGroup(proxyGroup.id)
+                    } catch (e: Exception) {
+                        Logs.w(e)
+                    }
                     true
                 } catch (e: Throwable) {
                     Logs.w(e)
