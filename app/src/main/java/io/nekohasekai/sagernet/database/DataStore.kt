@@ -190,6 +190,8 @@ object DataStore : OnPreferenceDataStoreChangeListener {
     var uiWallpaperHistory by configurationStore.string(Key.UI_WALLPAPER_HISTORY) { "" }
     /** JSON object: image hash to its own settings (独立保存个性设置) */
     var uiWallpaperSaved by configurationStore.string(Key.UI_WALLPAPER_SAVED) { "" }
+    /** round 47: the pre-round 42 dim / card opacity were carried over to the wallpaper keys once */
+    var uiWallpaperMigrated by configurationStore.boolean(Key.UI_WALLPAPER_MIGRATED)
     var serviceMode by configurationStore.string(Key.SERVICE_MODE) { Key.MODE_VPN }
 
     var domainStrategy by configurationStore.string(Key.DOMAIN_STRATEGY) { "AsIs" }

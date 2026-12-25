@@ -57,6 +57,7 @@ import io.nekohasekai.sagernet.ktx.readableMessage
 import io.nekohasekai.sagernet.ktx.runOnDefaultDispatcher
 import io.nekohasekai.sagernet.ui.MainActivity
 import io.nekohasekai.sagernet.ui.ScannerActivity
+import io.nekohasekai.sagernet.ui.appearance.Wallpaper
 import io.nekohasekai.sagernet.utils.CrashHandler
 import io.nekohasekai.sagernet.utils.DefaultNetworkListener
 import io.nekohasekai.sagernet.utils.DeviceStorageApp
@@ -106,6 +107,11 @@ class SagerNet : Application(),
             }
         }
         val isMainProcess = processName == BuildConfig.APPLICATION_ID
+
+        // round 47: the wallpaper settings of before round 42, carried over once
+        if (isMainProcess) {
+            runCatching { Wallpaper.migrate() }.onFailure { Logs.w(it) }
+        }
 
         val lastStartupFailed = DataStore.lastStartupFailed
         if (isMainProcess) {

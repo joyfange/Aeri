@@ -19,6 +19,7 @@ import android.graphics.ColorMatrix
 import android.graphics.ColorMatrixColorFilter
 import android.graphics.Paint
 import androidx.annotation.StringRes
+import io.nekohasekai.sagernet.Key
 import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.ktx.Logs
@@ -145,6 +146,28 @@ object Wallpaper {
         DataStore.uiWallpaperTitle = -1
         DataStore.uiWallpaperCard = -1
         saveForCurrent()
+    }
+
+    /**
+     * round 47: before round 42 the image background had its own mask (uiBackgroundDim, 0..80, -1 =
+     * automatic) and card opacity (uiCardOpacity, 30..100, 100 by default). Once, on the first start
+     * after the upgrade, a value the user had set becomes the wallpaper mask / the card opacity, as
+     * long as the new slider is still on 自动.
+     */
+    fun migrate() {
+        if (DataStore.uiWallpaperMigrated) return
+        val store = DataStore.configurationStore
+        val dim = store.getInt(Key.UI_BACKGROUND_DIM)
+        if (dim != null && dim >= 0 && DataStore.uiWallpaperFade < 0) {
+            DataStore.uiWallpaperFade = dim.coerceIn(0, FADE_MAX)
+        }
+        // 100 was the default (opaque cards), so only a lowered opacity is carried over
+        val card = store.getInt(Key.UI_CARD_OPACITY)
+        if (card != null && card in 0 until 100 && DataStore.uiWallpaperCard < 0) {
+            DataStore.uiWallpaperCard = card.coerceIn(30, 100)
+        }
+        saveForCurrent()
+        DataStore.uiWallpaperMigrated = true
     }
 
     // ------------------------------------------------------------------ pages

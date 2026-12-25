@@ -76,6 +76,7 @@ object Key {
     const val UI_WALLPAPER_SEPARATE = "uiWallpaperSeparate"
     const val UI_WALLPAPER_HISTORY = "uiWallpaperHistory"
     const val UI_WALLPAPER_SAVED = "uiWallpaperSaved"
+    const val UI_WALLPAPER_MIGRATED = "uiWallpaperMigrated"
     const val APP_LANGUAGE = "appLanguage"
     const val SERVICE_MODE = "serviceMode"
     const val MODE_VPN = "vpn"
