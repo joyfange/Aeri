@@ -120,14 +120,6 @@
     <string name="ui_haptics">觸感反饋</string>
     <string name="ui_haptics_desc">點選按鈕、卡片、開關和滑塊時提供細膩震動反饋</string>
     <string name="ui_animated_background">動態背景</string>
-    <string name="ui_choose_background">選擇背景</string>
-    <string name="ui_random_interval">隨機切換間隔</string>
-    <string name="ui_background_parallax">背景視差</string>
-    <string name="ui_background_parallax_desc">隨手機傾斜角度輕微移動背景</string>
-    <string name="ui_background_pick_first">請先選擇一個動態背景</string>
-    <string name="ui_seasonal_themes">節日主題</string>
-    <string name="ui_seasonal_themes_active">%1$s主題生效中，專屬背景將持續至 %2$s</string>
-    <string name="ui_seasonal_themes_desc">在萬聖節、聖誕假期和新年期間顯示專屬背景</string>
     <string name="ui_scale_group">介面縮放</string>
     <string name="ui_auto_scale">自動縮放</string>
     <string name="ui_auto_scale_desc">根據裝置螢幕寬度自動適配介面大小</string>
@@ -176,9 +168,6 @@
     <string name="ui_appearance">外觀</string>
     <string name="ui_customization_desc">配色方案、調色盤風格、對比度、AMOLED 與觸感反饋</string>
     <string name="ui_scale_entry_desc">顯示 %1$d%% · 字型 %2$d%%</string>
-    <string name="ui_card_opacity">卡片不透明度</string>
-    <string name="ui_card_opacity_desc">%1$d%%，讓動態背景透過卡片和列表顯示</string>
-    <string name="ui_card_opacity_dialog_desc">顯示動態背景時節點卡片和列表行的不透明度</string>
 
     <!-- round 42: 個性背景 -->
     <string name="wallpaper_title">個性背景</string>

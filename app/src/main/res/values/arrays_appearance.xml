@@ -35,14 +35,4 @@
         <item>0.5</item>
         <item>1</item>
     </string-array>
-    <string-array name="ui_random_interval_entries">
-        <item>@string/ui_random_on_launch</item>
-        <item>@string/ui_random_daily</item>
-        <item>@string/ui_random_every_3_days</item>
-    </string-array>
-    <string-array name="ui_random_interval_values" translatable="false">
-        <item>ON_LAUNCH</item>
-        <item>DAILY</item>
-        <item>EVERY_3_DAYS</item>
-    </string-array>
 </resources>

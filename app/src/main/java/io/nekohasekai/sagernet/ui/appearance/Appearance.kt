@@ -346,7 +346,7 @@ object Appearance {
     // round 35: cards stay at least 92 % opaque over a background (text contrast); a lower value
     // saved before is kept in the settings and read as 92
     // round 39: the user may set 30-100 % again (round 17's range); 96 % is what presets and the
-    // image match panel write (BackgroundMatch.CARD_OPACITY), not the least allowed
+    // image match panel wrote (round 51: that panel is gone), not the least allowed
     const val CARD_OPACITY_MIN = 30
     const val CARD_OPACITY_MAX = 100
 

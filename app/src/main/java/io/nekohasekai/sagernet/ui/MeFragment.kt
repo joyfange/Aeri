@@ -63,7 +63,7 @@ class MeFragment : ToolbarFragment(R.layout.layout_me) {
     }
 
     /**
-     * Round 35: the rows, grouped: 外观 (皮肤 with the current skin's name, 外观自定义), 连接 (设置),
+     * Round 35: the rows, grouped: 外观 (个性背景, 外观自定义, 界面缩放), 常规 (设置),
      * 工具 (日志, 流量, 工具 with 备份 / 网络), 关于
      */
     private fun sections(): List<Pair<Int, List<Row>>> {

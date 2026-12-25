@@ -26,7 +26,9 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Matrix
 import android.net.Uri
+import android.util.Base64
 import android.util.LruCache
+import androidx.annotation.StringRes
 import android.media.ExifInterface
 import android.os.Build
 import io.nekohasekai.sagernet.R
@@ -39,15 +41,20 @@ import java.security.MessageDigest
 import kotlin.math.max
 import kotlin.math.roundToInt
 
+/** Round 31: an image that was refused, with the message shown to the user (round 51: moved here) */
+class SkinImportException(@StringRes val messageRes: Int, vararg val args: Any) : Exception() {
+    fun message(context: Context): String = context.getString(messageRes, *args)
+}
+
 /**
- * Round 32 (皮肤背景图): the background images of skins and of the current look, stored by content
- * (filesDir/skin_images/<hash>.jpg, hash = first 32 hex digits of the SHA-256 of the file) so a skin,
- * the current look and a backup all refer to an image by its hash and one image is stored once.
+ * Round 32 (皮肤背景图): the background images of the current look and of the 个性背景 gallery,
+ * stored by content (filesDir/skin_images/<hash>.jpg, hash = first 32 hex digits of the SHA-256 of
+ * the file) so the look, the gallery and a backup all refer to an image by its hash and one image is
+ * stored once. (round 51: the skins that also used them are gone.)
  *
  * Every image is a JPEG of at most [MAX_BYTES] whose long side is at most [MAX_SIDE]: a picked image
- * is scaled down and re-encoded; a packaged one (.exskin, backup) is checked against both limits and
- * its pixel count before it is decoded and re-encoded (or, from a backup, stored as is when its bytes
- * match its hash).
+ * is scaled down and re-encoded; one from a backup is checked against both limits and its pixel count
+ * and stored as is when its bytes match its hash.
  */
 object SkinImages {
 
@@ -218,17 +225,6 @@ object SkinImages {
     /** added to a rotation: also flip horizontally (after rotating) */
     private const val MIRROR = 1000
 
-    /**
-     * An image from a skin package: refused when larger than [MAX_BYTES], when its long side is over
-     * [MAX_SIDE] or its pixel count over [MAX_SIDE]², or when it does not decode; re-encoded.
-     */
-    fun importPackaged(bytes: ByteArray): String {
-        checkPackaged(bytes)
-        val decoded = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
-            ?: throw SkinImportException(R.string.skin_image_error_read)
-        return store(fit(decoded, 0))
-    }
-
     /** an image from a backup: kept as is when its bytes are the image of [hash] and pass the checks */
     fun restore(hash: String, bytes: ByteArray): Boolean {
         val file = fileOf(hash) ?: return false
@@ -389,66 +385,13 @@ object SkinImages {
         }
     }
 
-    /** Round 33: what the match panel proposes from an image */
-    class Analysis(val colors: List<Int>, val luminance: Double) {
-        /**
-         * Round 34: mean relative luminance 0.2 (about L* 52, grey #7C) and up counts as a bright
-         * image; 0.5 (grey #BC) left most daylight photos "dark"
-         */
-        val bright get() = luminance >= BRIGHT_LUMINANCE
-    }
-
-    const val BRIGHT_LUMINANCE = 0.2
-
-    /** 完整方案: a color with almost no hue (HCT chroma under 10), from a grey / black-and-white image */
-    @android.annotation.SuppressLint("RestrictedApi")
-    fun isNeutral(color: Int) = com.google.android.material.color.utilities.Hct.fromInt(color).chroma < 10.0
-
-    /**
-     * A color taken from an image as a seed (round 36, 完整方案):
-     * - a grey pick stays as it is (its hue is noise: raising its chroma turned grey images blue)
-     * - otherwise colorfulness is kept between 36 and 60 (HCT chroma) and the tone between 40 and 70
-     * - the brown / mustard / olive zone (hue 40-100) is left: hues under 70 move to 30 (a warm
-     *   coral), the others to 130 (a fresh green), at tone 60 or more, so the scheme never turns dirty
-     */
-    @android.annotation.SuppressLint("RestrictedApi")
-    fun cleanSeed(color: Int): Int {
-        val hct = com.google.android.material.color.utilities.Hct.fromInt(color)
-        if (hct.chroma < 10.0) return color
-        var hue = hct.hue
-        val chroma = hct.chroma.coerceIn(36.0, 60.0)
-        var tone = hct.tone.coerceIn(40.0, 70.0)
-        if (hue in 40.0..100.0) {
-            hue = if (hue < 70.0) 30.0 else 130.0
-            tone = tone.coerceAtLeast(60.0)
-        }
-        return com.google.android.material.color.utilities.Hct.from(hue, chroma, tone).toInt()
-    }
-
-    /** the seed color candidates (best first) and the mean relative luminance of an image */
-    fun analyze(hash: String): Analysis? {
-        val bitmap = decode(hash, 256) ?: return null
-        return try {
-            val pixels = IntArray(bitmap.width * bitmap.height)
-            bitmap.getPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
-            var sum = 0.0
-            for (pixel in pixels) sum += androidx.core.graphics.ColorUtils.calculateLuminance(pixel or 0xFF000000.toInt())
-            Analysis(ColorExtraction.fromPixels(pixels, 3).map { cleanSeed(it) }.distinct(), if (pixels.isEmpty()) 0.5 else sum / pixels.size)
-        } catch (e: Exception) {
-            Logs.w(e)
-            null
-        } finally {
-            bitmap.recycle()
-        }
-    }
-
     // ------------------------------------------------------------------ cleanup
 
-    /** deletes the images neither a user skin nor the current look refers to */
-    fun collectGarbage(userSkins: List<Skin>) {
+    /** deletes the images neither the current look nor the 个性背景 gallery refers to */
+    fun collectGarbage() {
         try {
-            val used = userSkins.map { it.backgroundImage }.toMutableSet()
-            used.add(DataStore.uiBackgroundImage)
+            // round 51: no skins any more (their images are no longer kept)
+            val used = mutableSetOf(DataStore.uiBackgroundImage)
             used.addAll(Wallpaper.keptImages()) // round 42: the 个性背景 gallery
             dir.listFiles()?.forEach { file ->
                 val hash = file.name.substringBefore('.')
@@ -459,7 +402,6 @@ object SkinImages {
         }
     }
 
-    /** reads an entry of a package, failing with [tooLarge] past [limit] bytes */
     /** [length] bytes (a provider that sends fewer gives what it sent; more is cut off) */
     private fun readExactly(input: java.io.InputStream, length: Int): ByteArray {
         val bytes = ByteArray(length)
@@ -472,6 +414,7 @@ object SkinImages {
         return if (offset == length) bytes else bytes.copyOf(offset)
     }
 
+    /** reads a stream, failing with [tooLarge] past [limit] bytes */
     fun readLimited(input: java.io.InputStream, limit: Int, tooLarge: SkinImportException): ByteArray {
         val buffer = ByteArrayOutputStream()
         val chunk = ByteArray(16 * 1024)
@@ -484,5 +427,43 @@ object SkinImages {
             buffer.write(chunk, 0, read)
         }
         return buffer.toByteArray()
+    }
+
+    // ------------------------------------------------------------------ backup (Round 32)
+
+    private const val BACKUP_IMAGES_MAX_BYTES = 32L * 1024 * 1024
+
+    /**
+     * The images of the current look and of the 个性背景 gallery, hash to Base64, for a backup; at
+     * most [BACKUP_IMAGES_MAX_BYTES] in all (the rest is left out). round 51: moved here from the
+     * skins (SkinManager), which are gone.
+     */
+    fun backupImages(): Map<String, String> {
+        val hashes = LinkedHashSet<String>()
+        Appearance.backgroundImage()?.let { hashes.add(it) }
+        // round 46: the whole 个性背景 gallery
+        Wallpaper.image()?.let { hashes.add(it) }
+        hashes.addAll(Wallpaper.keptImages().filter { exists(it) })
+        val images = LinkedHashMap<String, String>()
+        var total = 0L
+        for (hash in hashes) {
+            val bytes = bytes(hash) ?: continue
+            if (total + bytes.size > BACKUP_IMAGES_MAX_BYTES) continue
+            total += bytes.size
+            images[hash] = Base64.encodeToString(bytes, Base64.NO_WRAP)
+        }
+        return images
+    }
+
+    /** restores the images of a backup, each checked against its hash and the image limits */
+    fun restoreImages(images: Map<String, String>) {
+        for ((hash, data) in images) {
+            try {
+                if (data.length > MAX_BYTES * 2) continue
+                restore(hash, Base64.decode(data, Base64.DEFAULT))
+            } catch (e: Exception) {
+                Logs.w(e)
+            }
+        }
     }
 }

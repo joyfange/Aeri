@@ -61,7 +61,6 @@ import io.nekohasekai.sagernet.ui.appearance.Appearance
 import io.nekohasekai.sagernet.ui.appearance.Glass
 import io.nekohasekai.sagernet.ui.appearance.SkinImages
 import io.nekohasekai.sagernet.ui.appearance.SkinImportException
-import io.nekohasekai.sagernet.ui.appearance.SkinManager
 import io.nekohasekai.sagernet.ui.appearance.Wallpaper
 import io.nekohasekai.sagernet.utils.Theme
 import io.nekohasekai.sagernet.widget.MaterialAlertDialogBuilder
@@ -152,7 +151,7 @@ class WallpaperFragment : Fragment() {
     /** the change shown: the screen is recreated with it (the page comes back after the recreation) */
     private fun apply() {
         Wallpaper.saveForCurrent()
-        SkinImages.collectGarbage(SkinManager.listUserSkins())
+        SkinImages.collectGarbage()
         val activity = activity ?: return
         if (activity is ThemedActivity) activity.recreateSmoothly() else ActivityCompat.recreate(activity)
     }

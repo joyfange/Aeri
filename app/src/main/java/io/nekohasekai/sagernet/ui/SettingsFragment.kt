@@ -73,8 +73,8 @@ class SettingsFragment : ToolbarFragment(R.layout.layout_config_settings) {
         parentFragmentManager.beginTransaction()
             .replace(
                 R.id.settings,
-                // round 42: 个性背景 has its own page; the skins are gone (an old link opens 个性背景)
-                if (page == Key.UI_PAGE_BACKGROUND || page == Key.UI_PAGE_SKINS) WallpaperFragment()
+                // round 42: 个性背景 has its own page (round 51: the old 皮肤 page key is gone)
+                if (page == Key.UI_PAGE_BACKGROUND) WallpaperFragment()
                 else AppearanceSettingsFragment.newInstance(page),
             )
             .commitAllowingStateLoss()

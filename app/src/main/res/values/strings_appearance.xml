@@ -120,14 +120,6 @@
     <string name="ui_haptics">Haptics</string>
     <string name="ui_haptics_desc">Subtle tactile feedback when tapping buttons, cards, switches, and sliders</string>
     <string name="ui_animated_background">Background</string>
-    <string name="ui_choose_background">Choose background</string>
-    <string name="ui_random_interval">Random interval</string>
-    <string name="ui_background_parallax">Background parallax</string>
-    <string name="ui_background_parallax_desc">Gently shifts background as you tilt your phone</string>
-    <string name="ui_background_pick_first">Choose an animated background first</string>
-    <string name="ui_seasonal_themes">Seasonal themes</string>
-    <string name="ui_seasonal_themes_active">%1$s active, special background shown until %2$s</string>
-    <string name="ui_seasonal_themes_desc">Special backgrounds during Halloween, Winter Holidays, and New Year</string>
     <string name="ui_scale_group">UI scale</string>
     <string name="ui_auto_scale">Auto scale</string>
     <string name="ui_auto_scale_desc">Automatically match UI scale to your device screen width</string>
@@ -176,9 +168,6 @@
     <string name="ui_appearance">Appearance</string>
     <string name="ui_customization_desc">Color scheme, palette style, contrast, AMOLED and haptics</string>
     <string name="ui_scale_entry_desc">Display %1$d%% · Font %2$d%%</string>
-    <string name="ui_card_opacity">Card opacity</string>
-    <string name="ui_card_opacity_desc">%1$d%%, lets the background show through cards and lists</string>
-    <string name="ui_card_opacity_dialog_desc">Opacity of node cards and list rows while a dynamic background is shown</string>
 
     <!-- round 42: 个性背景 -->
     <string name="wallpaper_title">Wallpaper</string>

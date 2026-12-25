@@ -52,9 +52,6 @@ object Key {
     const val UI_PAGE_CUSTOMIZATION = "uiPageCustomization"
     const val UI_PAGE_BACKGROUND = "uiPageBackground"
     const val UI_PAGE_SCALE = "uiPageScale"
-    // round 31: 皮肤 (the skin last applied, only a marker) and its gallery page
-    const val UI_CURRENT_SKIN_ID = "uiCurrentSkinId"
-    const val UI_PAGE_SKINS = "uiPageSkins"
     // round 32: hash of the background image (ui/appearance/SkinImages.kt), "" = none
     const val UI_BACKGROUND_IMAGE = "uiBackgroundImage"
     // round 33: the scrim over the background image (-1 = by night mode) and its focus point

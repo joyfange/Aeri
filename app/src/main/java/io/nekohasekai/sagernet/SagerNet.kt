@@ -238,6 +238,9 @@ class SagerNet : Application(),
     private fun removeLeftoverSkin() {
         val dir = java.io.File(filesDir, "skin")
         if (dir.exists()) dir.deleteRecursively()
+        // round 51: the round 31 skins (filesDir/skins/<id>.json) have no page any more
+        val skins = java.io.File(filesDir, "skins")
+        if (skins.exists()) skins.deleteRecursively()
         val store = DataStore.configurationStore
         for (key in arrayOf(
             "skinImageVersion", "skinBlur", "skinDim", "skinCardAlpha", "skinScope", "skinBarAlpha",
