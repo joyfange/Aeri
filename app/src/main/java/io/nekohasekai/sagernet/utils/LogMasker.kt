@@ -16,7 +16,7 @@ import io.nekohasekai.sagernet.ktx.Logs
 
 /**
  * round 52: 日志脱敏. Masks what identifies the user or their servers in a log line:
- * - secrets in URLs: the user info ("vless://<uuid>@host" -> "vless://***@host") and the values of
+ * - secrets in URLs: the user info ("vless://<uuid>@host" -> "vless:// *** @host") and the values of
  *   token / password / key / secret / auth / uuid / psk query parameters ("?token=abc" -> "?token=***")
  * - UUIDs -> "xxxxxxxx-…"
  * - IPv4 1.2.3.4 -> 1.2.*.*, IPv6 2001:db8:1::2 -> 2001:db8:*:*
