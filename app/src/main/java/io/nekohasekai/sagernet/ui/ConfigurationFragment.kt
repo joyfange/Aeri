@@ -1955,8 +1955,9 @@ class ConfigurationFragment @JvmOverloads constructor(
             val profileSignal: ImageView? = null // round 40: no signal bars on the cards
             val profileTesting: View? = view.findViewById(R.id.profile_testing)
             val profileCheck: ImageView? = view.findViewById(R.id.profile_check)
-            // round 36: 使用中 on the connected node
-            val profileInUse: TextView? = null // round 40: no 使用中 tag
+            // round 36: 使用中 on the connected node; round 40 dropped it, round 47: 运行中 again, but
+            // only on the running node while another one is selected (see updateSelectionState)
+            val profileInUse: TextView? = view.findViewById(R.id.profile_in_use)
 
             fun bind(proxyEntity: ProxyEntity) {
                 val parent = parent ?: return
@@ -2098,7 +2099,9 @@ class ConfigurationFragment @JvmOverloads constructor(
                 // 完整方案: 使用中 is a primary pill with onPrimary text; in the grid it sits at the top
                 // end and the name keeps clear of it
                 profileInUse?.let { chip ->
-                    chip.isVisible = isStarted
+                    // round 47: the selected card already says it is the one in use; the chip only
+                    // marks the running node when the selection moved away from it
+                    chip.isVisible = isStarted && !isSelected
                     if (chip.background == null) chip.background = android.graphics.drawable.GradientDrawable().apply {
                         cornerRadius = 9 * chip.resources.displayMetrics.density
                         setColor(colors.selectedOutline)
