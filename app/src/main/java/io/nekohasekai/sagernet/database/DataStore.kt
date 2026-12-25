@@ -611,6 +611,12 @@ object DataStore : OnPreferenceDataStoreChangeListener {
     var unifiedDelay by configurationStore.boolean(ExperimentalFlags.unifiedDelay.name)
     var pluginNoPortForwarding by configurationStore.boolean(ExperimentalFlags.pluginNoPortForwarding.name)
 
+    // round 52: 日志脱敏 — off for the shown lines, on for 发送日志 unless turned off
+    var logMaskDisplay by configurationStore.boolean(Key.LOG_MASK_DISPLAY)
+    var logMaskExport by configurationStore.boolean(Key.LOG_MASK_EXPORT) { true }
+    // round 52: 流量 趋势 range (0 今天, 1 7 天, 2 30 天)
+    var trafficTrendRange by configurationStore.int(Key.TRAFFIC_TREND_RANGE) { 1 }
+
     enum class ExperimentalFlags(val isBoolean: Boolean) {
         singuot(true),
         singmux(true),

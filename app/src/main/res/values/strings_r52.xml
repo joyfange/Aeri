@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- round 52: 规则命中测试 -->
+    <string name="route_test">Rule match test</string>
+    <string name="route_test_target_hint">Domain or IP</string>
+    <string name="route_test_package_hint">App package or UID (optional)</string>
+    <string name="route_test_run">Test</string>
+    <string name="route_test_invalid">Enter a domain or an IP address</string>
+    <string name="route_test_testing">Testing…</string>
+    <string name="route_test_matched">Matched: %1$s</string>
+    <string name="route_test_outbound">Outbound: %1$s</string>
+    <string name="route_test_no_match">No rule matched, the default outbound is used</string>
+    <string name="route_test_core">Decided by the core: %1$s · %2$s</string>
+    <string name="route_test_skipped">Skipped: %1$s · %2$s</string>
+    <string name="route_test_reason_geo">geosite / geoip list</string>
+    <string name="route_test_reason_resolve">depends on the resolved IP</string>
+    <string name="route_test_reason_app">depends on the app</string>
+    <string name="route_test_reason_conditions">port, protocol or source conditions</string>
+    <string name="route_test_reason_network">depends on the current network</string>
+    <string name="route_test_reason_proxy_mode">app rules work in VPN mode only</string>
+    <string name="route_test_mode_global">Global mode: rules are not applied, everything goes through the proxy</string>
+    <string name="route_test_mode_direct">Direct mode: rules are not applied, everything connects directly</string>
+    <string name="route_test_note">Only the rules of this page are evaluated. Built-in rules and sniffed domains are decided by the core.</string>
+    <string name="route_outbound_invalid">Outbound no longer valid</string>
+    <!-- round 52: 出站已失效 -->
+    <string name="route_outbound_invalid_edit">Outbound no longer valid: the profile was deleted, pick another one</string>
+    <plurals name="route_invalid_banner">
+        <item quantity="one">%d rule sends to a deleted profile (outbound no longer valid)</item>
+        <item quantity="other">%d rules send to a deleted profile (outbound no longer valid)</item>
+    </plurals>
+    <!-- round 52: 日志 搜索 / 暂停 / 脱敏 -->
+    <string name="log_search">Search logs</string>
+    <string name="log_search_hint">Filter lines</string>
+    <string name="log_search_empty">No matching lines</string>
+    <string name="log_pause">Pause</string>
+    <string name="log_resume">Resume</string>
+    <string name="log_paused">Paused</string>
+    <string name="log_mask_display">Mask sensitive info on screen</string>
+    <string name="log_mask_export">Mask sensitive info when sending</string>
+    <!-- round 52: 流量 趋势 and 订阅流量 -->
+    <string name="traffic_trend">Trend</string>
+    <string name="traffic_range_today">Today</string>
+    <string name="traffic_range_week">7 days</string>
+    <string name="traffic_range_month">30 days</string>
+    <string name="traffic_trend_upload">↑ Upload %1$s</string>
+    <string name="traffic_trend_download">↓ Download %1$s</string>
+    <string name="traffic_trend_note">Proxied traffic only, saved every hour while connected and when disconnecting</string>
+    <string name="traffic_trend_note_saved">Proxied traffic only, saved every hour and when disconnecting · last saved %1$s</string>
+    <string name="traffic_quota_title">Subscription traffic</string>
+    <string name="traffic_quota_empty">No subscriptions</string>
+    <string name="traffic_quota_used_total">%1$s / %2$s used · %3$d%%</string>
+    <string name="traffic_quota_unknown">The subscription reports no traffic</string>
+    <string name="traffic_quota_expired">Expired on %1$s</string>
+    <plurals name="traffic_quota_expires_in">
+        <item quantity="one">Expires on %1$s, %2$d day left</item>
+        <item quantity="other">Expires on %1$s, %2$d days left</item>
+    </plurals>
+</resources>

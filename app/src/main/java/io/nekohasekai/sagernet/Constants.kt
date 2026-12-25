@@ -423,6 +423,12 @@ object Key {
     const val CERT_PROBER_PROTOCOL = "certProberProtocol"
     const val CERT_PROBER_CERT_HASH_TYPE = "certProberCertHashType"
 
+    // round 52: 日志脱敏 for the shown lines and for 发送日志
+    const val LOG_MASK_DISPLAY = "logMaskDisplay"
+    const val LOG_MASK_EXPORT = "logMaskExport"
+    // round 52: 流量 趋势 range: 0 今天, 1 7 天, 2 30 天
+    const val TRAFFIC_TREND_RANGE = "trafficTrendRange"
+
 }
 
 object TunImplementation {

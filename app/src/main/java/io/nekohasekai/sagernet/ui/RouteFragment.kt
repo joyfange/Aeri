@@ -20,7 +20,13 @@
 package io.nekohasekai.sagernet.ui
 
 import android.annotation.SuppressLint
+import android.content.Context
+import android.content.DialogInterface
 import android.content.Intent
+import android.graphics.Typeface
+import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.text.style.StyleSpan
 import android.os.Bundle
 import android.view.MenuItem
 import android.view.View
@@ -47,6 +53,7 @@ import io.nekohasekai.sagernet.database.RuleEntity
 import io.nekohasekai.sagernet.database.SagerDatabase
 import io.nekohasekai.sagernet.databinding.LayoutEmptyRouteBinding
 import io.nekohasekai.sagernet.databinding.LayoutRouteItemBinding
+import io.nekohasekai.sagernet.databinding.LayoutRouteTestBinding
 import io.nekohasekai.sagernet.ktx.*
 import io.nekohasekai.sagernet.widget.UndoSnackbarManager
 import io.nekohasekai.sagernet.ui.appearance.Appearance
@@ -144,6 +151,7 @@ class RouteFragment : ToolbarFragment(R.layout.layout_route), Toolbar.OnMenuItem
         ruleAdapter = RuleAdapter()
         ProfileManager.addListener(ruleAdapter)
         ruleListView.adapter = ruleAdapter
+        setupInvalidBanner(view.findViewById(R.id.route_invalid_banner))
         // round 35: independent glass rule cards
         setupRouteModes(view.findViewById(R.id.route_modes))
         undoManager = UndoSnackbarManager(requireActivity() as ThemedActivity, ruleAdapter)
@@ -198,6 +206,52 @@ class RouteFragment : ToolbarFragment(R.layout.layout_route), Toolbar.OnMenuItem
         (requireActivity() as? MainActivity)?.onBackPressedCallback?.isEnabled = true
     }
 
+    /**
+     * round 52: 出站已失效 — rules whose outbound is a profile that no longer exists (deleted, or
+     * renamed away by a subscription refresh) are skipped when the config is built. A one-line banner
+     * counts them; it follows every change of the list, and a tap scrolls to the first one.
+     */
+    private fun setupInvalidBanner(banner: android.widget.TextView) {
+        val context = banner.context
+        banner.background = android.graphics.drawable.GradientDrawable().apply {
+            cornerRadius = Glass.RADIUS_SMALL * resources.displayMetrics.density
+            setColor(Glass.tint(context.getColorAttr(androidx.appcompat.R.attr.colorError), 14))
+        }
+        var firstInvalid = -1L
+        banner.setOnClickListener {
+            val index = ruleAdapter.ruleList.indexOfFirst { it.id == firstInvalid }
+            if (index >= 0) ruleListView.smoothScrollToPosition(index + 1)
+        }
+        fun update() {
+            val rules = ruleAdapter.ruleList.toList()
+            runOnDefaultDispatcher {
+                val invalid = rules.filter { it.hasInvalidOutbound() }
+                onMainDispatcher {
+                    if (!isAdded || view == null) return@onMainDispatcher
+                    firstInvalid = invalid.firstOrNull()?.id ?: -1L
+                    banner.isVisible = invalid.isNotEmpty()
+                    if (invalid.isNotEmpty()) {
+                        banner.text = resources.getQuantityString(R.plurals.route_invalid_banner, invalid.size, invalid.size)
+                    }
+                }
+            }
+        }
+        ruleAdapter.registerAdapterDataObserver(object : RecyclerView.AdapterDataObserver() {
+            override fun onChanged() = update()
+            override fun onItemRangeChanged(positionStart: Int, itemCount: Int) = update()
+            override fun onItemRangeInserted(positionStart: Int, itemCount: Int) = update()
+            override fun onItemRangeRemoved(positionStart: Int, itemCount: Int) = update()
+        })
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // round 52: a profile may have been deleted on another page: rebind the warnings
+        if (::ruleAdapter.isInitialized && ruleAdapter.ruleList.isNotEmpty()) {
+            ruleAdapter.notifyItemRangeChanged(1, ruleAdapter.ruleList.size)
+        }
+    }
+
     override fun onDestroy() {
         if (::ruleAdapter.isInitialized) {
             ProfileManager.removeListener(ruleAdapter)
@@ -212,6 +266,7 @@ class RouteFragment : ToolbarFragment(R.layout.layout_route), Toolbar.OnMenuItem
                 startActivity(Intent(context, RouteSettingsActivity::class.java))
             }
             R.id.action_rule_presets -> showRulePresets()
+            R.id.action_route_test -> showRouteTest()
             R.id.action_disable_all -> {
                 runOnDefaultDispatcher {
                     SagerDatabase.rulesDao.enableAll(enabled = false)
@@ -411,6 +466,72 @@ class RouteFragment : ToolbarFragment(R.layout.layout_route), Toolbar.OnMenuItem
             }
         }
         return true
+    }
+
+    // round 52: 规则命中测试 — the first enabled rule that matches a domain / IP (and an optional app)
+    private fun showRouteTest() {
+        val binding = LayoutRouteTestBinding.inflate(layoutInflater)
+        val dialog = MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.route_test)
+            .setView(binding.root)
+            .setPositiveButton(R.string.route_test_run, null)
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+        // round 52: the dialog stays open so that several targets can be tried
+        dialog.getButton(DialogInterface.BUTTON_POSITIVE).setOnClickListener {
+            val result = binding.routeTestResult
+            result.isVisible = true
+            val target = RouteMatchTester.parseTarget(binding.routeTestTarget.text?.toString() ?: "")
+            if (target == null) {
+                result.setText(R.string.route_test_invalid)
+                return@setOnClickListener
+            }
+            result.setText(R.string.route_test_testing)
+            val packageInput = binding.routeTestPackage.text?.toString() ?: ""
+            val context = requireContext()
+            runOnDefaultDispatcher {
+                val text: CharSequence = try {
+                    formatRouteTest(context, RouteMatchTester.test(target, packageInput))
+                } catch (e: Exception) {
+                    Logs.w(e)
+                    e.readableMessage
+                }
+                onMainDispatcher {
+                    if (dialog.isShowing) result.text = text
+                }
+            }
+        }
+    }
+
+    /** round 52: the route mode note, the rules the core decides, then the match (bold) and its outbound */
+    private fun formatRouteTest(context: Context, result: RouteMatchTester.Result): CharSequence {
+        val text = SpannableStringBuilder()
+        when (DataStore.routeMode) {
+            RouteMode.GLOBAL -> text.append(context.getString(R.string.route_test_mode_global)).append("\n\n")
+            RouteMode.DIRECT -> text.append(context.getString(R.string.route_test_mode_direct)).append("\n\n")
+        }
+        for (step in result.steps) {
+            text.append(
+                context.getString(
+                    if (step.skipped) R.string.route_test_skipped else R.string.route_test_core,
+                    step.rule.displayName(), context.getString(step.reason)
+                )
+            ).append("\n")
+        }
+        val match = result.match
+        if (match == null) {
+            text.append(
+                context.getString(R.string.route_test_no_match),
+                StyleSpan(Typeface.BOLD), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+            )
+        } else {
+            text.append(
+                context.getString(R.string.route_test_matched, match.displayName()),
+                StyleSpan(Typeface.BOLD), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+            )
+            text.append("\n").append(context.getString(R.string.route_test_outbound, match.displayOutbound()))
+        }
+        return text
     }
 
     // round 49: 规则预设包 — pick packs, add them as enabled rules at the top
@@ -625,7 +746,14 @@ class RouteFragment : ToolbarFragment(R.layout.layout_route), Toolbar.OnMenuItem
                 rule = ruleEntity
                 profileName.text = rule.displayName()
                 profileType.text = rule.mkSummary().replace("\n", " · ") // round 37b: one line
-                routeOutbound.text = rule.displayOutbound()
+                // round 52: a rule sending to a deleted profile is marked in red (出站已失效)
+                val invalid = rule.hasInvalidOutbound()
+                routeOutbound.text = if (invalid) getString(R.string.route_outbound_invalid) else rule.displayOutbound()
+                routeOutbound.setTextColor(
+                    itemView.context.getColorAttr(
+                        if (invalid) androidx.appcompat.R.attr.colorError else androidx.appcompat.R.attr.colorPrimary
+                    )
+                )
                 // round 35: tap edits the rule, the switch turns it on / off
                 itemView.setOnClickListener { editButton.performClick() }
                 enableSwitch.setOnCheckedChangeListener(null)

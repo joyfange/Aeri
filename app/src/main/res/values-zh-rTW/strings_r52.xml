@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="route_test">規則命中測試</string>
+    <string name="route_test_target_hint">網域或 IP</string>
+    <string name="route_test_package_hint">應用程式套件名稱或 UID（選填）</string>
+    <string name="route_test_run">測試</string>
+    <string name="route_test_invalid">請輸入網域或 IP 位址</string>
+    <string name="route_test_testing">測試中…</string>
+    <string name="route_test_matched">命中：%1$s</string>
+    <string name="route_test_outbound">出站：%1$s</string>
+    <string name="route_test_no_match">未命中，走預設出站</string>
+    <string name="route_test_core">需核心判斷：%1$s · %2$s</string>
+    <string name="route_test_skipped">已略過：%1$s · %2$s</string>
+    <string name="route_test_reason_geo">geosite / geoip 清單</string>
+    <string name="route_test_reason_resolve">取決於解析後的 IP</string>
+    <string name="route_test_reason_app">取決於發起的應用程式</string>
+    <string name="route_test_reason_conditions">含連接埠、協定或來源條件</string>
+    <string name="route_test_reason_network">取決於目前網路</string>
+    <string name="route_test_reason_proxy_mode">應用程式規則僅在 VPN 模式下生效</string>
+    <string name="route_test_mode_global">目前為全域模式：規則不生效，全部走代理</string>
+    <string name="route_test_mode_direct">目前為直連模式：規則不生效，全部直連</string>
+    <string name="route_test_note">僅評估本頁的規則；內建規則與嗅探到的網域由核心判斷。</string>
+    <string name="route_outbound_invalid">出站已失效</string>
+    <string name="route_outbound_invalid_edit">出站已失效：原設定已被刪除，請重新選擇</string>
+    <plurals name="route_invalid_banner">
+        <item quantity="other">%d 條規則的出站已失效（設定已刪除）</item>
+    </plurals>
+    <string name="log_search">搜尋日誌</string>
+    <string name="log_search_hint">篩選日誌行</string>
+    <string name="log_search_empty">沒有符合的日誌</string>
+    <string name="log_pause">暫停</string>
+    <string name="log_resume">繼續</string>
+    <string name="log_paused">已暫停</string>
+    <string name="log_mask_display">顯示時去識別化</string>
+    <string name="log_mask_export">傳送時去識別化</string>
+    <string name="traffic_trend">趨勢</string>
+    <string name="traffic_range_today">今天</string>
+    <string name="traffic_range_week">7 天</string>
+    <string name="traffic_range_month">30 天</string>
+    <string name="traffic_trend_upload">↑ 上傳 %1$s</string>
+    <string name="traffic_trend_download">↓ 下載 %1$s</string>
+    <string name="traffic_trend_note">僅統計經代理的流量，連線時每小時及中斷時儲存</string>
+    <string name="traffic_trend_note_saved">僅統計經代理的流量，每小時及中斷時儲存 · 上次儲存 %1$s</string>
+    <string name="traffic_quota_title">訂閱流量</string>
+    <string name="traffic_quota_empty">尚無訂閱</string>
+    <string name="traffic_quota_used_total">已用 %1$s / 共 %2$s · %3$d%%</string>
+    <string name="traffic_quota_unknown">訂閱未提供流量資訊</string>
+    <string name="traffic_quota_expired">已於 %1$s 到期</string>
+    <plurals name="traffic_quota_expires_in">
+        <item quantity="other">%1$s 到期，剩餘 %2$d 天</item>
+    </plurals>
+</resources>

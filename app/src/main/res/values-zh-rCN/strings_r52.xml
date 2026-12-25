@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="route_test">规则命中测试</string>
+    <string name="route_test_target_hint">域名或 IP</string>
+    <string name="route_test_package_hint">应用包名或 UID（可选）</string>
+    <string name="route_test_run">测试</string>
+    <string name="route_test_invalid">请输入域名或 IP 地址</string>
+    <string name="route_test_testing">测试中…</string>
+    <string name="route_test_matched">命中：%1$s</string>
+    <string name="route_test_outbound">出站：%1$s</string>
+    <string name="route_test_no_match">未命中，走默认出站</string>
+    <string name="route_test_core">需核心判断：%1$s · %2$s</string>
+    <string name="route_test_skipped">已跳过：%1$s · %2$s</string>
+    <string name="route_test_reason_geo">geosite / geoip 列表</string>
+    <string name="route_test_reason_resolve">取决于解析后的 IP</string>
+    <string name="route_test_reason_app">取决于发起的应用</string>
+    <string name="route_test_reason_conditions">含端口、协议或来源条件</string>
+    <string name="route_test_reason_network">取决于当前网络</string>
+    <string name="route_test_reason_proxy_mode">应用规则仅在 VPN 模式下生效</string>
+    <string name="route_test_mode_global">当前为全局模式：规则不生效，全部走代理</string>
+    <string name="route_test_mode_direct">当前为直连模式：规则不生效，全部直连</string>
+    <string name="route_test_note">仅评估本页的规则；内置规则与嗅探到的域名由核心判断。</string>
+    <string name="route_outbound_invalid">出站已失效</string>
+    <string name="route_outbound_invalid_edit">出站已失效：原配置已被删除，请重新选择</string>
+    <plurals name="route_invalid_banner">
+        <item quantity="other">%d 条规则的出站已失效（配置已删除）</item>
+    </plurals>
+    <string name="log_search">搜索日志</string>
+    <string name="log_search_hint">筛选日志行</string>
+    <string name="log_search_empty">没有匹配的日志</string>
+    <string name="log_pause">暂停</string>
+    <string name="log_resume">继续</string>
+    <string name="log_paused">已暂停</string>
+    <string name="log_mask_display">显示时脱敏</string>
+    <string name="log_mask_export">发送时脱敏</string>
+    <string name="traffic_trend">趋势</string>
+    <string name="traffic_range_today">今天</string>
+    <string name="traffic_range_week">7 天</string>
+    <string name="traffic_range_month">30 天</string>
+    <string name="traffic_trend_upload">↑ 上传 %1$s</string>
+    <string name="traffic_trend_download">↓ 下载 %1$s</string>
+    <string name="traffic_trend_note">仅统计经代理的流量，连接时每小时及断开时保存</string>
+    <string name="traffic_trend_note_saved">仅统计经代理的流量，每小时及断开时保存 · 上次保存 %1$s</string>
+    <string name="traffic_quota_title">订阅流量</string>
+    <string name="traffic_quota_empty">暂无订阅</string>
+    <string name="traffic_quota_used_total">已用 %1$s / 共 %2$s · %3$d%%</string>
+    <string name="traffic_quota_unknown">订阅未提供流量信息</string>
+    <string name="traffic_quota_expired">已于 %1$s 到期</string>
+    <plurals name="traffic_quota_expires_in">
+        <item quantity="other">%1$s 到期，剩余 %2$d 天</item>
+    </plurals>
+</resources>
