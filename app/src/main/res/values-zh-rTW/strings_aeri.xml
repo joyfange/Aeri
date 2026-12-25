@@ -33,4 +33,11 @@
     <string name="widget_disconnected">未連線</string>
     <string name="widget_toggle">連線或中斷連線</string>
     <string name="widget_no_node">未選擇節點</string>
+    <!-- round 48: 测速历史与节点评分 (database/LatencyHistory.kt) -->
+    <string name="latency_stability">平均 %1$d ms · 失敗 %2$d%%</string>
+    <string name="latency_stability_failed">失敗 %1$d%%</string>
+    <string name="latency_history">測速紀錄</string>
+    <string name="latency_history_title">測速紀錄 · %1$s</string>
+    <string name="latency_history_empty">最近 7 天沒有測速紀錄</string>
+    <string name="latency_history_failed">失敗</string>
 </resources>

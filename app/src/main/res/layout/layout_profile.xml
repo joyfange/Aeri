@@ -148,6 +148,22 @@
                     app:trackThickness="2dp" />
             </LinearLayout>
 
+                <!-- round 48: 测速历史 stability line (均 123 ms · 失败 10%), at least 3 tests -->
+                <TextView
+                    android:id="@+id/profile_stability"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="1dp"
+                    android:fontFeatureSettings="tnum"
+                    android:includeFontPadding="false"
+                    android:maxLines="1"
+                    android:scrollbars="none"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textSize="11sp"
+                    android:visibility="gone"
+                    tools:text="均 123 ms · 失败 10%"
+                    tools:visibility="visible" />
+
                 <!-- round 37: the traffic back, under the latency -->
                 <TextView
                     android:id="@+id/traffic_text"

@@ -34,4 +34,11 @@
     <string name="widget_disconnected">Not connected</string>
     <string name="widget_toggle">Connect or disconnect</string>
     <string name="widget_no_node">No node selected</string>
+    <!-- round 48: 测速历史与节点评分 (database/LatencyHistory.kt) -->
+    <string name="latency_stability">avg %1$d ms · fail %2$d%%</string>
+    <string name="latency_stability_failed">fail %1$d%%</string>
+    <string name="latency_history">Latency history</string>
+    <string name="latency_history_title">Latency history · %1$s</string>
+    <string name="latency_history_empty">No test results in the last 7 days</string>
+    <string name="latency_history_failed">Failed</string>
 </resources>

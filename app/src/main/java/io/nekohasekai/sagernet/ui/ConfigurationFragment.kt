@@ -1065,6 +1065,10 @@ class ConfigurationFragment @JvmOverloads constructor(
 
                         test.update(profile)
                         testingIds.remove(profile.id)
+                        // round 48: 测速历史 (before the card is rebound with the new result)
+                        if (profile.status == 1 || profile.status == 3) {
+                            LatencyHistory.record(profile.groupId, profile.id, if (profile.status == 1) profile.ping else -1)
+                        }
                         ProfileManager.updateProfile(profile)
                     }
                 })
@@ -1845,6 +1849,8 @@ class ConfigurationFragment @JvmOverloads constructor(
                 val state = listOf(
                     profile.status, profile.ping, profile.error, profile.tx, profile.rx, profile.type,
                     profile.userOrder,
+                    // round 48: the stability line, so a card is rebound when only its history changed
+                    LatencyHistory.summary(profile.groupId, profile.id)?.let { "${it.average}/${it.failurePercent}" },
                 ).joinToString("|")
                 return CardSignature(state, bean)
             }
@@ -1868,6 +1874,8 @@ class ConfigurationFragment @JvmOverloads constructor(
                     null
                 }
 
+                // round 48: the stability line of the cards (测速历史), re-read when the file changed
+                LatencyHistory.preload(proxyGroup.id)
                 var newProfiles = SagerDatabase.proxyDao.getByGroup(proxyGroup.id)
                 newProfiles = newProfiles.filter { it.id !in pendingDeletedIds }
                 when (proxyGroup.order) {
@@ -1965,6 +1973,8 @@ class ConfigurationFragment @JvmOverloads constructor(
             // round 36: 使用中 on the connected node; round 40 dropped it, round 47: 运行中 again, but
             // only on the running node while another one is selected (see updateSelectionState)
             val profileInUse: TextView? = view.findViewById(R.id.profile_in_use)
+            // round 48: 均 123 ms · 失败 10% under the latency (list cards only, the grid has no room)
+            val profileStability: TextView? = view.findViewById(R.id.profile_stability)
 
             fun bind(proxyEntity: ProxyEntity) {
                 val parent = parent ?: return
@@ -2168,6 +2178,19 @@ class ConfigurationFragment @JvmOverloads constructor(
                 }
             }
 
+            /** round 48: average of the successful tests and the failure rate of the last 7 days */
+            private fun showStability(proxyEntity: ProxyEntity) {
+                val stability = profileStability ?: return
+                val summary = LatencyHistory.summary(proxyEntity.groupId, proxyEntity.id)
+                stability.isVisible = summary != null
+                if (summary == null) return
+                stability.text = if (summary.average != null) {
+                    view.context.getString(R.string.latency_stability, summary.average, summary.failurePercent)
+                } else {
+                    view.context.getString(R.string.latency_stability_failed, summary.failurePercent)
+                }
+            }
+
             /** Round 35: protocol · transport · port (VLESS · REALITY · 443) */
             private fun detailLine(proxyEntity: ProxyEntity): String {
                 val bean = proxyEntity.requireBean()
@@ -2247,6 +2270,7 @@ class ConfigurationFragment @JvmOverloads constructor(
                 }
 
                 styleLatency(proxyEntity)
+                showStability(proxyEntity)
 
                 profileStatus.isClickable = proxyEntity.status == 3
 
@@ -2294,16 +2318,54 @@ class ConfigurationFragment @JvmOverloads constructor(
                 // round 35: test this node only
                 popup.menu.add(0, 4, 3, R.string.connection_test_url_test).setIcon(R.drawable.ic_round_speed).isEnabled =
                     entity.id !in testingIds
+                // round 48: the last 20 URL test results of this node
+                popup.menu.add(0, 5, 4, R.string.latency_history).setIcon(R.drawable.ic_round_schedule)
                 popup.setOnMenuItemClickListener { item ->
                     when (item.itemId) {
                         1 -> editButton.performClick()
                         2 -> onShare(anchor)
                         3 -> deleteButton.performClick()
                         4 -> parent?.testProfile(entity.id)
+                        5 -> showLatencyHistory(entity)
                     }
                     true
                 }
                 popup.showWithIcons(anchor)
+            }
+
+            /** round 48: 测速历史, newest first, with the stability line of the card on top */
+            fun showLatencyHistory(profile: ProxyEntity) {
+                runOnDefaultDispatcher {
+                    val entries = LatencyHistory.entries(profile.groupId, profile.id).take(20)
+                    val summary = LatencyHistory.summary(profile.groupId, profile.id)
+                    onMainDispatcher {
+                        if (!isAdded) return@onMainDispatcher
+                        val context = requireContext()
+                        val format = java.text.SimpleDateFormat("MM-dd HH:mm", Locale.getDefault())
+                        val message = if (entries.isEmpty()) {
+                            context.getString(R.string.latency_history_empty)
+                        } else buildString {
+                            if (summary != null) {
+                                append(
+                                    if (summary.average != null) context.getString(R.string.latency_stability, summary.average, summary.failurePercent)
+                                    else context.getString(R.string.latency_stability_failed, summary.failurePercent)
+                                )
+                                append("\n\n")
+                            }
+                            for ((index, entry) in entries.withIndex()) {
+                                if (index > 0) append('\n')
+                                append(format.format(Date(entry.time)))
+                                append("    ")
+                                append(if (entry.ms > 0) "${entry.ms} ms" else context.getString(R.string.latency_history_failed))
+                            }
+                        }
+                        MaterialAlertDialogBuilder(context)
+                            .setTitle(context.getString(R.string.latency_history_title, profile.displayName()))
+                            .setMessage(message)
+                            .setPositiveButton(android.R.string.ok, null)
+                            .show()
+                    }
+                }
             }
 
             fun showShare(anchor: View) {

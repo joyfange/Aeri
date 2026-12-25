@@ -23,6 +23,7 @@ import io.nekohasekai.sagernet.SagerNet
 import io.nekohasekai.sagernet.TunImplementation
 import io.nekohasekai.sagernet.bg.test.V2RayTestInstance
 import io.nekohasekai.sagernet.database.DataStore
+import io.nekohasekai.sagernet.database.LatencyHistory
 import io.nekohasekai.sagernet.database.ProxyEntity
 import io.nekohasekai.sagernet.database.SagerDatabase
 import io.nekohasekai.sagernet.fmt.v2ray.StandardV2RayBean
@@ -205,6 +206,9 @@ class HealthWatcher(private val service: BaseService.Interface) {
                             profile.status = 3
                             profile.error = e.readableMessage
                         }
+                        // round 48: 测速历史 (the periodic check of the running node is not kept: at
+                        // a 1 minute interval it would push the URL test results out of the 50 kept)
+                        LatencyHistory.record(profile.groupId, profile.id, if (profile.status == 1) profile.ping else -1)
                         try {
                             SagerDatabase.proxyDao.updateProxy(profile)
                         } catch (e: Exception) {
