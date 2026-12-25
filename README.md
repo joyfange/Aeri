@@ -1,90 +1,47 @@
-# Exclave
+<p align="center">
+  <img src=".github/assets/aeri.png" width="128" alt="Aeri">
+</p>
 
-Exclave is a proxy client.
+<h1 align="center">Aeri</h1>
 
-<details>
+<p align="center">玻璃质感的 Android 代理客户端</p>
 
-Features:
+<p align="center">
+  <a href="https://github.com/joyfange/Aeri/releases/latest">下载</a> ·
+  <a href="#功能">功能</a> ·
+  <a href="#从源码构建">构建</a>
+</p>
 
-- Various proxy protocols
-- Group and subscription
-- Routing
-- Proxy chain
+## 功能
 
-Some supported protocols:
+- 个性背景：图库、六种效果与预览、取景、壁纸 / 顶部 / 页面遮罩、模糊、卡片与底栏不透明度，自适应底色按壁纸颜色保证文字可读，每张壁纸可单独保存设置
+- 配色：夜间模式、颜色主题、动态取色、自定义主色、调色板风格与对比度
+- 玻璃质感界面：卡片、底部导航、对话框与菜单跟随壁纸
+- 节点、分组与订阅管理，延迟测试，路由规则与代理链
+- 日志、流量统计、网络工具与备份恢复
 
-- Shadowsocks (with SIP003 plugin support)
-- Shadowsocks 2022 (with SIP003 plugin support)
-- Trojan
-- Hysteria 2
-- AnyTLS
-- mieru
-- NaïveProxy (as a standalone plugin)
-- TUIC
-- Juicity
-- VMess (with various optional sub-protocols)
-- VLESS (with various optional sub-protocols)
-- WireGuard (TCP and UDP only)
-- MASQUE (a.k.a. CONNECT-IP, TCP and UDP only)
-- TrustTunnel (no ICMP echo support)
-- Snell v4 and Snell v6
-- ShadowQUIC
-- SSH proxy ("dynamic port forwarding")
-- HTTP CONNECT tunnel (HTTP/1.1, HTTP/1.1 with TLS, HTTP/2 and HTTP/3, with CONNECT-UDP support)
-- SOCKS4, SOCKS4A and SOCKS5
+支持的协议：Shadowsocks / Shadowsocks 2022（含 SIP003 插件）、Trojan、Hysteria 2、AnyTLS、mieru、NaïveProxy（独立插件）、TUIC、Juicity、VMess、VLESS、WireGuard、MASQUE、TrustTunnel、Snell v4 / v6、ShadowQUIC、SSH、HTTP CONNECT（HTTP/1.1、HTTP/2、HTTP/3，支持 CONNECT-UDP）、SOCKS4 / 4A / 5。
 
-</details>
+## 下载
 
-## Download
+在 [Releases](https://github.com/joyfange/Aeri/releases) 下载对应架构的 APK：
 
-- Exclave
+| 文件 | 适用设备 |
+| --- | --- |
+| `Aeri-版本-arm64-v8a.apk` | 绝大多数手机（推荐） |
+| `Aeri-版本-armeabi-v7a.apk` | 较旧的 32 位手机 |
+| `Aeri-版本-x86_64.apk` / `x86.apk` | 模拟器、x86 设备 |
+| 带 `-legacy` 后缀的文件 | Android 5.0 – 6.0 的旧设备 |
 
-  [Download from GitHub releases](https://github.com/ExclaveNetwork/Exclave/releases)
+默认版本支持 Android 7.0 及以上；`-legacy` 版本支持 Android 5.0 及以上，仅建议旧设备使用。
 
-  [Download from F-Droid](https://f-droid.org/packages/com.github.dyhkwong.sagernet)
+## 来源与许可
 
-  SHA-256 hash of the signing certificate: `e9fe39e1ce254c50c2f9470a757b378c0b7cc536119867f7691405b592e6994b`
+Aeri 基于 [Exclave](https://github.com/ExclaveNetwork/Exclave)（dyhkwong）开发，Exclave 源自 [SagerNet](https://github.com/SagerNet/SagerNet)（nekohasekai），代理核心为 [exclave-core](https://github.com/ExclaveNetwork/exclave-core)。个性背景的交互参考了 [Bettbox](https://github.com/appshubcc/Bettbox) 的设计，代码为原生重新实现。Aeri 沿用 GNU 通用公共许可证第 3 版（GPL-3.0）。
 
-  The default flavor (versions without `-legacy` suffix) supports Android 7.0+. The legacy flavor (versions with `-legacy` suffix, with some Gradle dependencies pinned to old versions) supports Android 5.0+. The legacy flavor is for old devices only and using it on new devices may lead to [unexpected behaviors](https://issuetracker.google.com/issues/519796838). The support for the legacy flavor is on a best-efforts basis and may be ended at any time.
+## License / 许可证
 
-- NaïveProxy Plugin
-
-  [Download from GitHub releases](https://github.com/klzgrad/naiveproxy/releases)
-
-  It is distributed and signed by the upstream author.
-
-Starting in 2027, Google will [block apps from "sideloading"](https://developer.android.com/developer-verification) on [certified Android devices](https://www.android.com/certified/partners/). If you are a user who values digital freedom, we need your voice to [express opposition](https://keepandroidopen.org/). Your support will not only help save this app, but also help defend software freedom and open distribution.
-
-## Explanation of terms
-
-[Exclave wiki](https://github.com/ExclaveNetwork/Exclave/wiki). It contains some subjective comments. Viewer discretion is advised.
-
-## Translation
-
-Is Exclave not in your language, or the translation is incorrect or incomplete? Get involved in the translations on [Hosted Weblate](https://hosted.weblate.org/projects/exclave/).
-
-## Issue tracker
-
-Please report bugs and submit feature requests [here](https://github.com/ExclaveNetwork/Exclave/issues).
-
-- Before creating a new issue, please search for existing ones. Do not create duplicate issues.
-- Old versions are not supported. Please ensure that you are using the latest version.
-- For crashes, log file using "debug" log level is required. The log file may contain the secret keys used to connect to your servers. Please remove potential sensitive information before posting them publicly.
-- For memory leak and high system resource usage, pprof profile is required. Long press "About" - "Version" to enable pprof HTTP server settings and kill and restart the app to take effect.
-- Encrypt with [this GPG public key](https://github.com/dyhkwong.gpg) if the issue contains sensitive information or you are reporting a vulnerability.
-- Because of the legacy codebase, feature requests are likely not accepted.
-
-## Discussion
-
-- Public [discussions](https://github.com/ExclaveNetwork/Exclave/discussions) are always preferred because they can be viewed by everyone.
-- Private [chat group](https://t.me/s/exclavian).
-
-## Code contribution
-
-- Create a [pull request](https://github.com/ExclaveNetwork/Exclave/pulls) to contribute code. New features needs prior communications in the issue tracker, while bug fixes does not.
-
-## License
-
+    Copyright (C) 2026  Aeri contributors
     Copyright (C) 2023  dyhkwong
     Copyright (C) 2021 by nekohasekai <contact-sagernet@sekai.icu>
 
@@ -105,7 +62,7 @@ Please report bugs and submit feature requests [here](https://github.com/Exclave
 
 Exclave is licensed under the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. However, Exclave optionally incorporates code covered by the GNU General Public License as published by the Free Software Foundation, version 3. If `github.com/exclavenetwork/libexclavecore` is compiled with `with_clash` tag, the GNU General Public License as published by the Free Software Foundation, version 3, applies to all of Exclave.
 
-## Build from source
+## 从源码构建
 
 - Install and configure JDK 21 or 25, Go 1.27 and Go Mobile.
 - Install and configure Android SDK Platform 37.2, Android SDK Build-Tools 37.0.0, Android SDK Platform-Tools and Android NDK r30 through Android Studio or Android SDK Command-line Tools.
@@ -126,7 +83,7 @@ Exclave is licensed under the GNU General Public License as published by the Fre
   popd
   ```
   - Download assets: `./gradlew :app:downloadAssets`, or update assets to the latest version: `./gradlew :app:updateAssets`
-  - Build Exclave: `./gradlew :app:assembleOssRelease` (default flavor) or `./gradlew :app:assembleLegacyRelease` (legacy flavor)
+  - Build Aeri: `./gradlew :app:assembleOssRelease` (default flavor) or `./gradlew :app:assembleLegacyRelease` (legacy flavor)
 
 - Windows (x64):
 
@@ -137,7 +94,7 @@ Exclave is licensed under the GNU General Public License as published by the Fre
   popd
   ```
   - Download assets: `.\gradlew.bat :app:downloadAssets`, or update assets to the latest version: `.\gradlew.bat :app:updateAssets`
-  - Build Exclave: `.\gradlew.bat :app:assembleOssRelease` (default flavor) or `.\gradlew.bat :app:assembleLegacyRelease` (legacy flavor)
+  - Build Aeri: `.\gradlew.bat :app:assembleOssRelease` (default flavor) or `.\gradlew.bat :app:assembleLegacyRelease` (legacy flavor)
 
 - APK files are located in `.\app\build\outputs\apk\oss\release` (default flavor) or `.\app\build\outputs\apk\legacy\release` (legacy flavor).
 
