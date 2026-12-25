@@ -194,10 +194,6 @@ object DataStore : OnPreferenceDataStoreChangeListener {
     var uiWallpaperMigrated by configurationStore.boolean(Key.UI_WALLPAPER_MIGRATED)
     var serviceMode by configurationStore.string(Key.SERVICE_MODE) { Key.MODE_VPN }
 
-    /** round 48: 自动切换节点 while connected; the interval in minutes, the threshold in ms */
-    var healthAutoSwitch by configurationStore.boolean(Key.HEALTH_AUTO_SWITCH)
-    var healthCheckInterval by configurationStore.stringToInt(Key.HEALTH_CHECK_INTERVAL) { 3 }
-    var healthLatencyThreshold by configurationStore.stringToInt(Key.HEALTH_LATENCY_THRESHOLD) { 1500 }
     /** round 48: 订阅到期与流量提醒, and when each group was last notified ({"<group id>": "yyyy-MM-dd"}) */
     var subscriptionReminder by configurationStore.boolean(Key.SUBSCRIPTION_REMINDER) { true }
     var subscriptionReminderNotified by configurationStore.string(Key.SUBSCRIPTION_REMINDER_NOTIFIED) { "" }

@@ -77,10 +77,6 @@ object Key {
     const val UI_WALLPAPER_HISTORY = "uiWallpaperHistory"
     const val UI_WALLPAPER_SAVED = "uiWallpaperSaved"
     const val UI_WALLPAPER_MIGRATED = "uiWallpaperMigrated"
-    // round 48: 自动切换节点 (bg/HealthWatcher.kt)
-    const val HEALTH_AUTO_SWITCH = "healthAutoSwitch"
-    const val HEALTH_CHECK_INTERVAL = "healthCheckInterval"
-    const val HEALTH_LATENCY_THRESHOLD = "healthLatencyThreshold"
     // round 48: 订阅到期与流量提醒 (bg/SubscriptionReminder.kt); JSON of group id to the last day notified
     const val SUBSCRIPTION_REMINDER = "subscriptionReminder"
     const val SUBSCRIPTION_REMINDER_NOTIFIED = "subscriptionReminderNotified"

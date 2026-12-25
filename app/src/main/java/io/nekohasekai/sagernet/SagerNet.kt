@@ -47,7 +47,6 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.getSystemService
 import androidx.core.content.pm.ShortcutManagerCompat
 import go.Seq
-import io.nekohasekai.sagernet.bg.HealthWatcher
 import io.nekohasekai.sagernet.bg.SagerConnection
 import io.nekohasekai.sagernet.bg.SubscriptionReminder
 import io.nekohasekai.sagernet.bg.SubscriptionUpdater
@@ -384,12 +383,6 @@ class SagerNet : Application(),
                             application.getText(R.string.service_subscription),
                             NotificationManager.IMPORTANCE_DEFAULT
                         ),
-                        // round 48: 自动切换节点
-                        NotificationChannel(
-                            HealthWatcher.CHANNEL,
-                            application.getText(R.string.health_channel),
-                            NotificationManager.IMPORTANCE_DEFAULT
-                        ),
                         // round 48: 订阅到期与流量提醒
                         NotificationChannel(
                             SubscriptionReminder.CHANNEL,
@@ -398,6 +391,8 @@ class SagerNet : Application(),
                         )
                     )
                 )
+                // round 51: the round 48 node auto switch is gone, so is its channel
+                notification.deleteNotificationChannel("service-health")
             }
         }
 

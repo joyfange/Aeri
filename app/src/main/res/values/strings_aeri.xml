@@ -1,19 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- round 48: 自动切换节点 (bg/HealthWatcher.kt) -->
-    <string name="health_auto_switch">Auto switch node</string>
-    <string name="health_auto_switch_sum">While connected, test the current node regularly and switch to the fastest node of its group when it fails or is too slow</string>
-    <string name="health_check_interval">Check interval</string>
-    <string name="health_latency_threshold">Latency threshold</string>
-    <string-array name="health_interval_entry">
-        <item>1 min</item>
-        <item>3 min</item>
-        <item>5 min</item>
-        <item>10 min</item>
-    </string-array>
-    <string name="health_channel">Node auto switch</string>
-    <string name="health_switch_title">Node switched automatically</string>
-    <string name="health_switched_to">Switched to %1$s (%2$d ms)</string>
     <!-- round 48: 订阅到期与流量提醒 (bg/SubscriptionReminder.kt) -->
     <string name="reminder_setting">Subscription expiry and data reminders</string>
     <string name="reminder_setting_sum" formatted="false">Notify when a subscription expires within 3 days or has used 90% of its data, at most once a day</string>
