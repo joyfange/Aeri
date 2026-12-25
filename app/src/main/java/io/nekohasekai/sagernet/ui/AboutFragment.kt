@@ -19,6 +19,7 @@
 
 package io.nekohasekai.sagernet.ui
 
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.graphics.Typeface
@@ -129,10 +130,13 @@ class AboutFragment : ToolbarFragment(R.layout.layout_about) {
                             .text(R.string.app_version)
                             .subText(BuildConfig.VERSION_NAME)
                             .setOnClickAction {
-                                startActivity(Intent(
-                                    Intent.ACTION_VIEW,
-                                    "https://github.com/joyfange/Aeri/releases".toUri()
-                                ))
+                                // round 51: the newest release, in the browser
+                                val releases = "https://github.com/joyfange/Aeri/releases/latest"
+                                try {
+                                    startActivity(Intent(Intent.ACTION_VIEW, releases.toUri()))
+                                } catch (_: ActivityNotFoundException) {
+                                    snackbar(releases).show()
+                                }
                             }
                             .setOnLongClickAction {
                                 DataStore.enableDebug = !DataStore.enableDebug
