@@ -88,7 +88,7 @@
                         android:textSize="11sp"
                         tools:text="VLESS · REALITY · 443" />
 
-                    <!-- round 47: 运行中 on the node actually running while another one is selected -->
+                    <!-- round 47: 运行中 (round 51: 使用中) on the node actually running while another one is selected -->
                     <TextView
                         android:id="@+id/profile_in_use"
                         android:layout_width="wrap_content"
@@ -101,7 +101,7 @@
                         android:paddingTop="2dp"
                         android:paddingRight="6dp"
                         android:paddingBottom="2dp"
-                        android:text="@string/node_running"
+                        android:text="@string/node_in_use"
                         android:textColor="?attr/colorOnPrimary"
                         android:ellipsize="end"
                         android:textSize="11sp"

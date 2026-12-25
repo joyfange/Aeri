@@ -15,7 +15,6 @@
     <string name="me_tools_summary">網路測試與實用工具</string>
     <string name="node_in_use">使用中</string>
     <!-- round 47: the running node while another one is selected -->
-    <string name="node_running">執行中</string>
     <string name="status_connected">已連線</string>
     <string name="status_mode_auto">自動</string>
     <string name="group_fallback_name">分組 %1$d</string>

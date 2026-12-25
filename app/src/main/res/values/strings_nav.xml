@@ -16,7 +16,6 @@
     <string name="me_tools_summary">Network tests and utilities</string>
     <string name="node_in_use">In use</string>
     <!-- round 47: the running node while another one is selected -->
-    <string name="node_running">Running</string>
     <string name="status_connected">Connected</string>
     <string name="status_mode_auto">Auto</string>
     <string name="group_fallback_name">Group %1$d</string>

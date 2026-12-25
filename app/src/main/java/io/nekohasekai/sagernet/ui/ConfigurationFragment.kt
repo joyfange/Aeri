@@ -2086,7 +2086,8 @@ class ConfigurationFragment @JvmOverloads constructor(
             val profileSignal: ImageView? = null // round 40: no signal bars on the cards
             val profileTesting: View? = view.findViewById(R.id.profile_testing)
             val profileCheck: ImageView? = view.findViewById(R.id.profile_check)
-            // round 36: 使用中 on the connected node; round 40 dropped it, round 47: 运行中 again, but
+            // round 36: 使用中 on the connected node; round 40 dropped it, round 47: 运行中 again (round 51:
+            // named 使用中 again), but
             // only on the running node while another one is selected (see updateSelectionState)
             val profileInUse: TextView? = view.findViewById(R.id.profile_in_use)
             // round 48: 均 123 ms · 失败 10% under the latency (list cards only, the grid has no room)
