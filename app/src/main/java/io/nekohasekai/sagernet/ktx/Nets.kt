@@ -186,7 +186,9 @@ fun String.toHysteriaPort(disallowFromGreaterThanTo: Boolean = false): Int {
     error("invalid port range")
 }
 
-const val USER_AGENT = "Exclave/${BuildConfig.VERSION_NAME}"
+// round 47: Aeri's own version first; "Exclave/0.17.86" kept for providers that key on the Exclave
+// client (VERSION_NAME is Aeri's, 1.0.x, a version Exclave never had)
+const val USER_AGENT = "Aeri/${BuildConfig.VERSION_NAME} Exclave/0.17.86"
 
 val PUBLIC_STUN_SERVERS = arrayOf(
     "stunserver2025.stunprotocol.org:3478",
