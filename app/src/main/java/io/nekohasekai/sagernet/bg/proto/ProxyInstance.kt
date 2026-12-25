@@ -23,6 +23,7 @@ import com.github.exclavenetwork.exclave.core.app.observatory.OutboundStatus
 import io.nekohasekai.sagernet.LogLevel
 import io.nekohasekai.sagernet.SagerNet
 import io.nekohasekai.sagernet.bg.BaseService
+import io.nekohasekai.sagernet.bg.DailyTraffic
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.database.ProxyEntity
 import io.nekohasekai.sagernet.database.SagerDatabase
@@ -31,7 +32,10 @@ import io.nekohasekai.sagernet.fmt.parseBalancerMemberTag
 import io.nekohasekai.sagernet.fmt.profileIdOfOutboundTag
 import io.nekohasekai.sagernet.ktx.Logs
 import io.nekohasekai.sagernet.ktx.runOnDefaultDispatcher
+import io.nekohasekai.sagernet.ktx.runOnMainDispatcher
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.runBlocking
 import libexclavecore.ObservatoryStatusUpdateListener
 import java.io.IOException
@@ -45,6 +49,13 @@ class ProxyInstance(profile: ProxyEntity, val service: BaseService.Interface) : 
     ObservatoryStatusUpdateListener {
 
     lateinit var observatoryJob: Job
+
+    /** round 52: reads the core's counters every 10 min while nothing else does (每日流量) */
+    private var dailyTrafficJob: Job? = null
+
+    /** round 52: when [outboundStats] last read the core's counters */
+    @Volatile
+    private var lastStatsRead = 0L
 
     override suspend fun init() {
         super.init()
@@ -60,6 +71,22 @@ class ProxyInstance(profile: ProxyEntity, val service: BaseService.Interface) : 
 
     override fun launch() {
         super.launch()
+
+        // round 52: without the speed display (no bandwidth listener) the counters were read only when
+        // the proxy stopped, which put a whole session on the day it ended. Read on the main thread,
+        // like BaseService's loop, so the two never read at the same time.
+        dailyTrafficJob = runOnMainDispatcher {
+            while (isActive) {
+                delay(DAILY_TRAFFIC_TICK)
+                if (System.currentTimeMillis() - lastStatsRead >= DAILY_TRAFFIC_TICK / 2) {
+                    try {
+                        outboundStats()
+                    } catch (e: Exception) {
+                        Logs.w(e)
+                    }
+                }
+            }
+        }
 
         if (config.observerTag.isNotEmpty()) {
             v2rayPoint.setStatusUpdateListener(config.observerTag, this)
@@ -197,6 +224,8 @@ class ProxyInstance(profile: ProxyEntity, val service: BaseService.Interface) : 
     override fun close() {
         SagerNet.started = false
 
+        dailyTrafficJob?.cancel()
+        dailyTrafficJob = null
         persistStats()
         super.close()
 
@@ -328,6 +357,9 @@ class ProxyInstance(profile: ProxyEntity, val service: BaseService.Interface) : 
 
         uplinkTotalProxy += uplinkProxy
         downlinkTotalProxy += downlinkProxy
+        // round 52: 每日流量, the proxied bytes since the previous read
+        lastStatsRead = System.currentTimeMillis()
+        DailyTraffic.add(uplinkProxy, downlinkProxy)
 
         if (interTags.isNotEmpty()) {
             interTags.map { (tag, profile) ->
@@ -380,8 +412,15 @@ class ProxyInstance(profile: ProxyEntity, val service: BaseService.Interface) : 
                 }
             } catch (e: IOException) {
                 throw e
+            } finally {
+                // round 52: the day's traffic is written when the proxy stops
+                DailyTraffic.flush()
             }
         }
+    }
+
+    private companion object {
+        const val DAILY_TRAFFIC_TICK = 10 * 60 * 1000L
     }
 
 }

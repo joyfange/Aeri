@@ -37,4 +37,22 @@
     <string name="log_paused">Paused</string>
     <string name="log_mask_display">Mask sensitive info on screen</string>
     <string name="log_mask_export">Mask sensitive info when sending</string>
+    <!-- round 52: 流量 趋势 and 订阅流量 -->
+    <string name="traffic_trend">Trend</string>
+    <string name="traffic_range_today">Today</string>
+    <string name="traffic_range_week">7 days</string>
+    <string name="traffic_range_month">30 days</string>
+    <string name="traffic_trend_upload">↑ Upload %1$s</string>
+    <string name="traffic_trend_download">↓ Download %1$s</string>
+    <string name="traffic_trend_note">Proxied traffic only, saved every hour while connected and when disconnecting</string>
+    <string name="traffic_trend_note_saved">Proxied traffic only, saved every hour and when disconnecting · last saved %1$s</string>
+    <string name="traffic_quota_title">Subscription traffic</string>
+    <string name="traffic_quota_empty">No subscriptions</string>
+    <string name="traffic_quota_used_total">%1$s / %2$s used · %3$d%%</string>
+    <string name="traffic_quota_unknown">The subscription reports no traffic</string>
+    <string name="traffic_quota_expired">Expired on %1$s</string>
+    <plurals name="traffic_quota_expires_in">
+        <item quantity="one">Expires on %1$s, %2$d day left</item>
+        <item quantity="other">Expires on %1$s, %2$d days left</item>
+    </plurals>
 </resources>

@@ -33,4 +33,20 @@
     <string name="log_paused">已暂停</string>
     <string name="log_mask_display">显示时脱敏</string>
     <string name="log_mask_export">发送时脱敏</string>
+    <string name="traffic_trend">趋势</string>
+    <string name="traffic_range_today">今天</string>
+    <string name="traffic_range_week">7 天</string>
+    <string name="traffic_range_month">30 天</string>
+    <string name="traffic_trend_upload">↑ 上传 %1$s</string>
+    <string name="traffic_trend_download">↓ 下载 %1$s</string>
+    <string name="traffic_trend_note">仅统计经代理的流量，连接时每小时及断开时保存</string>
+    <string name="traffic_trend_note_saved">仅统计经代理的流量，每小时及断开时保存 · 上次保存 %1$s</string>
+    <string name="traffic_quota_title">订阅流量</string>
+    <string name="traffic_quota_empty">暂无订阅</string>
+    <string name="traffic_quota_used_total">已用 %1$s / 共 %2$s · %3$d%%</string>
+    <string name="traffic_quota_unknown">订阅未提供流量信息</string>
+    <string name="traffic_quota_expired">已于 %1$s 到期</string>
+    <plurals name="traffic_quota_expires_in">
+        <item quantity="other">%1$s 到期，剩余 %2$d 天</item>
+    </plurals>
 </resources>

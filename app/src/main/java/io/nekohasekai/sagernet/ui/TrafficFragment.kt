@@ -147,7 +147,9 @@ class TrafficFragment : ToolbarFragment(R.layout.layout_traffic),
         TabLayoutMediator(binding.trafficTab, binding.trafficPager) { tab, position ->
             tab.text = when (position) {
                 0 -> getString(R.string.traffic_active)
-                else -> getString(R.string.traffic_stats)
+                1 -> getString(R.string.traffic_stats)
+                // round 52: 趋势 (今天 / 7 天 / 30 天, subscription quotas)
+                else -> getString(R.string.traffic_trend)
             }
             tab.view.setOnLongClickListener { // clear toast
                 true
@@ -178,13 +180,14 @@ class TrafficFragment : ToolbarFragment(R.layout.layout_traffic),
     inner class TrafficAdapter() : FragmentStateAdapter(this) {
 
         override fun getItemCount(): Int {
-            return 2
+            return 3
         }
 
         override fun createFragment(position: Int): Fragment {
             return when (position) {
                 0 -> ActiveFragment()
-                else -> StatsFragment()
+                1 -> StatsFragment()
+                else -> TrafficTrendFragment() // round 52
             }
         }
 
