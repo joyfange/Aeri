@@ -92,6 +92,10 @@ class AnimatedBackgroundView(
     private val veilPaint = Paint().apply { color = wallpaper?.pageColor ?: 0 }
     private var veil = false
 
+    /** round 55: 0..1, how much of the page mask is drawn (eased in and out with the page change) */
+    private var veilAmount = 0f
+    private var veilAnimator: ValueAnimator? = null
+
     /** round 43: the wallpaper as this view draws it, for the backdrop of dialogs and menus */
     val wallpaperFrame: Wallpaper.Frame? get() = wallpaper
 
@@ -106,17 +110,33 @@ class AnimatedBackgroundView(
             imagePaint,
         )
         canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), maskPaint)
-        if (veil && frame.veilAlpha > 0) {
-            veilPaint.alpha = frame.veilAlpha
+        if (veilAmount > 0f && frame.veilAlpha > 0) {
+            veilPaint.alpha = (frame.veilAlpha * veilAmount).toInt().coerceIn(0, 255)
             canvas.drawPaint(veilPaint)
         }
     }
 
     /** round 42: the page mask of the pages other than the four tabs (页面遮罩) */
-    fun setVeil(on: Boolean) {
+    fun setVeil(on: Boolean, animate: Boolean = false) {
         if (veil == on) return
         veil = on
-        invalidate()
+        veilAnimator?.cancel()
+        veilAnimator = null
+        val target = if (on) 1f else 0f
+        // round 55: eased over the page fade instead of a cut (the wallpaper seemed to be redrawn)
+        if (!animate || !isAttachedToWindow || (wallpaper?.veilAlpha ?: 0) <= 0) {
+            veilAmount = target
+            invalidate()
+            return
+        }
+        veilAnimator = ValueAnimator.ofFloat(veilAmount, target).apply {
+            duration = VEIL_DURATION_MS
+            addUpdateListener {
+                veilAmount = it.animatedValue as Float
+                invalidate()
+            }
+            start()
+        }
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
@@ -191,18 +211,20 @@ class AnimatedBackgroundView(
         isClickable = false
         isFocusable = false
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
-        alpha = 0f
     }
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
-        animate().alpha(1f).setDuration(400L).start()
+        // round 55: drawn at once (it faded in from nothing over 400 ms on every screen and every
+        // recreation: the window color flashed before the wallpaper)
         updateRunning()
     }
 
     override fun onDetachedFromWindow() {
         quietAnimator?.cancel()
         quietAnimator = null
+        veilAnimator?.cancel()
+        veilAnimator = null
         running = false
         stopSensor()
         super.onDetachedFromWindow()
@@ -329,6 +351,7 @@ class AnimatedBackgroundView(
         private const val ANIMATED_TIME_WRAP_MS = 3_600_000f
         // round 33: connected = quieter
         private const val QUIET_DURATION_MS = 900L
+        private const val VEIL_DURATION_MS = 180L
         private const val QUIET_STRENGTH_CUT = 0.5f
         private const val QUIET_SPEED_CUT = 0.5f
         private const val QUIET_DIM_EXTRA = 10f

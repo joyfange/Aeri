@@ -252,6 +252,20 @@ class RouteFragment : ToolbarFragment(R.layout.layout_route), Toolbar.OnMenuItem
         }
     }
 
+    /**
+     * Round 55: MainActivity keeps this page (hidden) while another tab is shown: a pending swipe
+     * delete is committed when it is left, the warnings are rebound when it is shown again.
+     */
+    override fun onHiddenChanged(hidden: Boolean) {
+        super.onHiddenChanged(hidden)
+        if (hidden) {
+            if (::undoManager.isInitialized) undoManager.flush()
+        } else if (::ruleAdapter.isInitialized && ruleAdapter.ruleList.isNotEmpty()) {
+            // a payload: rebound in place, without the change cross-fade
+            ruleAdapter.notifyItemRangeChanged(1, ruleAdapter.ruleList.size, "refresh")
+        }
+    }
+
     override fun onDestroy() {
         if (::ruleAdapter.isInitialized) {
             ProfileManager.removeListener(ruleAdapter)

@@ -96,10 +96,27 @@ abstract class ThemedActivity : AppCompatActivity {
     open val wallpaperPage get() = io.nekohasekai.sagernet.ui.appearance.Wallpaper.Page.OTHER
 
     /** round 42: the wallpaper shown or not on [page], with the page mask on the other pages */
-    fun showWallpaperOn(page: io.nekohasekai.sagernet.ui.appearance.Wallpaper.Page) {
+    fun showWallpaperOn(page: io.nekohasekai.sagernet.ui.appearance.Wallpaper.Page, animate: Boolean = false) {
         val view = backgroundView ?: return
-        view.visibility = if (page in io.nekohasekai.sagernet.ui.appearance.Wallpaper.hiddenPages) View.INVISIBLE else View.VISIBLE
-        view.setVeil(page == io.nekohasekai.sagernet.ui.appearance.Wallpaper.Page.OTHER)
+        val shown = page !in io.nekohasekai.sagernet.ui.appearance.Wallpaper.hiddenPages
+        view.animate().cancel()
+        // round 55: a page change fades the wallpaper in or out with the page (it was cut on or off)
+        if (animate && view.isAttachedToWindow && shown != (view.visibility == View.VISIBLE && view.alpha > 0f)) {
+            if (shown) {
+                if (view.visibility != View.VISIBLE) view.alpha = 0f
+                view.visibility = View.VISIBLE
+                view.animate().alpha(1f).setDuration(WALLPAPER_FADE_MS).start()
+            } else {
+                view.animate().alpha(0f).setDuration(WALLPAPER_FADE_MS).withEndAction {
+                    view.visibility = View.INVISIBLE
+                    view.alpha = 1f
+                }.start()
+            }
+        } else {
+            view.alpha = 1f
+            view.visibility = if (shown) View.VISIBLE else View.INVISIBLE
+        }
+        view.setVeil(page == io.nekohasekai.sagernet.ui.appearance.Wallpaper.Page.OTHER, animate)
     }
 
     override fun attachBaseContext(newBase: Context) {
@@ -359,6 +376,7 @@ abstract class ThemedActivity : AppCompatActivity {
         private const val CROSSFADE_MAX_AGE_MS = 5_000L
         private const val CROSSFADE_DELAY_MS = 60L
         private const val CROSSFADE_DURATION_MS = 320L
+        private const val WALLPAPER_FADE_MS = 180L
 
         /**
          * Round 18: the top bar pads itself for the status bar (and side cutouts). The activity-wide

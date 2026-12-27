@@ -76,7 +76,9 @@ class AboutFragment : ToolbarFragment(R.layout.layout_about) {
             insets
         }
 
-        parentFragmentManager.beginTransaction()
+        // round 55: in this page's own fragment manager, so the rows are there on its first frame
+        // (added to the activity's, they came a frame after the page)
+        childFragmentManager.beginTransaction()
             .replace(R.id.about_fragment_holder, AboutContent())
             .commitAllowingStateLoss()
 

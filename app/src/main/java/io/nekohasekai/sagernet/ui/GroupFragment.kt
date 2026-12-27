@@ -61,6 +61,9 @@ import android.text.style.ForegroundColorSpan
 import java.text.Collator
 import java.util.*
 
+/** round 55: a card rebound in place (no change animation) when the kept page is shown again */
+private const val PAYLOAD_REFRESH = "refresh"
+
 class GroupFragment : ToolbarFragment(R.layout.layout_group),
     Toolbar.OnMenuItemClickListener {
 
@@ -314,13 +317,41 @@ class GroupFragment : ToolbarFragment(R.layout.layout_group),
 
         val groupList = ArrayList<ProxyGroup>()
 
-        fun reload() {
+        private fun loadGroups(): List<ProxyGroup> {
             val groups = SagerDatabase.groupDao.allGroups().toMutableList()
             groups.find { it.ungrouped }?.let {
                 if (SagerDatabase.proxyDao.countByGroup(it.id) == 0L) {
                     groups.remove(it)
                 }
             }
+            return groups
+        }
+
+        /**
+         * Round 55: the kept page shown again: the groups are read again and replace the list on the
+         * main thread once read (the cards stay on screen meanwhile; the same groups are rebound for
+         * their counts and traffic)
+         */
+        fun refresh() {
+            runOnDefaultDispatcher {
+                val groups = loadGroups()
+                onMainDispatcher {
+                    if (view == null) return@onMainDispatcher
+                    if (groups.map { it.id } == groupList.map { it.id }) {
+                        groups.forEachIndexed { index, group -> groupList[index] = group }
+                        // a payload: rebound in place, without the change cross-fade
+                        notifyItemRangeChanged(0, groups.size, PAYLOAD_REFRESH)
+                    } else {
+                        groupList.clear()
+                        groupList.addAll(groups)
+                        notifyDataSetChanged()
+                    }
+                }
+            }
+        }
+
+        fun reload() {
+            val groups = loadGroups()
 
             groupList.clear()
             groupList.addAll(groups)
@@ -450,6 +481,16 @@ class GroupFragment : ToolbarFragment(R.layout.layout_group),
             }
         }
 
+    }
+
+    /** round 55: MainActivity keeps this page (hidden) while another tab is shown */
+    override fun onHiddenChanged(hidden: Boolean) {
+        super.onHiddenChanged(hidden)
+        if (hidden) {
+            if (::undoManager.isInitialized) undoManager.flush()
+        } else if (::groupAdapter.isInitialized) {
+            groupAdapter.refresh()
+        }
     }
 
     override fun onDestroy() {

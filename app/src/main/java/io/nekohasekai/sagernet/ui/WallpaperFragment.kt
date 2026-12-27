@@ -160,8 +160,8 @@ class WallpaperFragment : Fragment() {
 
     private var resetItem: MenuItem? = null
 
-    private fun hostToolbar() = (parentFragmentManager.fragments.firstOrNull { it is SettingsFragment } as? SettingsFragment)
-        ?.takeIf { it.view != null }?.toolbar
+    // round 55: the settings page is the parent fragment (its rows are in its own fragment manager)
+    private fun hostToolbar() = (parentFragment as? SettingsFragment)?.takeIf { it.view != null }?.toolbar
 
     private fun showReset() {
         if (view == null) return

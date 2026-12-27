@@ -53,7 +53,7 @@ class SettingsFragment : ToolbarFragment(R.layout.layout_config_settings) {
 
         // an appearance change recreates the activity: a sub page that was open is restored with it
         val restoredPage = if (savedInstanceState != null) {
-            when (val page = parentFragmentManager.findFragmentById(R.id.settings)) {
+            when (val page = childFragmentManager.findFragmentById(R.id.settings)) {
                 is AppearanceSettingsFragment -> page.page
                 is WallpaperFragment -> Key.UI_PAGE_BACKGROUND // round 42
                 else -> null
@@ -62,14 +62,19 @@ class SettingsFragment : ToolbarFragment(R.layout.layout_config_settings) {
         if (restoredPage != null) {
             showChrome(restoredPage)
         } else {
-            showChrome(null)
-            parentFragmentManager.beginTransaction()
-                .replace(R.id.settings, SettingsPreferenceFragment())
-                .commitAllowingStateLoss()
-            // round 35: opened from a row of 我的 straight on its sub page (皮肤, 外观自定义)
-            arguments?.getString(ARG_OPEN_PAGE)?.let { page ->
-                arguments?.remove(ARG_OPEN_PAGE)
-                openPage(page)
+            // round 35: opened from a row of 我的 straight on its sub page (皮肤, 外观自定义).
+            // Round 55: the page's rows are in this page's own fragment manager (they were in the
+            // activity's, added after the page had been drawn: the page showed its top bar over an
+            // empty screen for a frame), added only once (not the settings first, then the sub page)
+            val startPage = arguments?.getString(ARG_OPEN_PAGE)
+            arguments?.remove(ARG_OPEN_PAGE)
+            if (startPage != null) {
+                openPage(startPage)
+            } else {
+                showChrome(null)
+                childFragmentManager.beginTransaction()
+                    .replace(R.id.settings, SettingsPreferenceFragment())
+                    .commitAllowingStateLoss()
             }
         }
 
@@ -79,7 +84,7 @@ class SettingsFragment : ToolbarFragment(R.layout.layout_config_settings) {
     /** round 17: shows the sub page of an entry row of the settings */
     fun openPage(page: String) {
         if (!isAdded || view == null) return
-        parentFragmentManager.beginTransaction()
+        childFragmentManager.beginTransaction()
             .replace(
                 R.id.settings,
                 // round 42: 个性背景 has its own page (round 51: the old 皮肤 page key is gone)
@@ -92,7 +97,7 @@ class SettingsFragment : ToolbarFragment(R.layout.layout_config_settings) {
 
     /** round 53: 搜索设置 over the rows of the settings and its appearance pages */
     private fun openSearch() {
-        val current = parentFragmentManager.findFragmentById(R.id.settings) as? SettingsPreferenceFragment ?: return
+        val current = childFragmentManager.findFragmentById(R.id.settings) as? SettingsPreferenceFragment ?: return
         val screen = current.preferenceScreen ?: return
         SettingsSearch.show(requireContext(), SettingsSearch.collect(requireContext(), screen)) {
             openSearchResult(it)
@@ -104,14 +109,14 @@ class SettingsFragment : ToolbarFragment(R.layout.layout_config_settings) {
         if (!isAdded || view == null) return
         val page = entry.page
         if (page == null) {
-            val current = parentFragmentManager.findFragmentById(R.id.settings) as? SettingsPreferenceFragment ?: return
+            val current = childFragmentManager.findFragmentById(R.id.settings) as? SettingsPreferenceFragment ?: return
             val preference = entry.preference
             if (preference != null) current.scrollToPreference(preference)
             else entry.key?.let { current.scrollToPreference(it) }
             return
         }
         val fragment = AppearanceSettingsFragment.newInstance(page)
-        parentFragmentManager.beginTransaction()
+        childFragmentManager.beginTransaction()
             .replace(R.id.settings, fragment)
             .commitNowAllowingStateLoss()
         showChrome(page)
@@ -128,7 +133,7 @@ class SettingsFragment : ToolbarFragment(R.layout.layout_config_settings) {
             (activity as? MainActivity)?.displayFragmentWithId(R.id.nav_me)
             return
         }
-        parentFragmentManager.beginTransaction()
+        childFragmentManager.beginTransaction()
             .replace(R.id.settings, SettingsPreferenceFragment())
             .commitAllowingStateLoss()
         showChrome(null)
