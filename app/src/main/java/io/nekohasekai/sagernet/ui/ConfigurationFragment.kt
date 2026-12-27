@@ -113,6 +113,17 @@ class ConfigurationFragment @JvmOverloads constructor(
 
     companion object {
         const val ARG_DISPLAY_SETTINGS = "displaySettings"
+
+        /**
+         * Round 55: the groups and each group's nodes as the node page last showed them (while the
+         * process lives). A page built again (the screen recreated after a while in the background,
+         * a system setting or a 配色 change) starts with them on its first frame instead of showing
+         * the group tabs first and the node cards only once read from the database; the database
+         * is still read right after and only what changed is rebound.
+         */
+        private val shownGroups = java.util.concurrent.atomic.AtomicReference<List<ProxyGroup>?>(null)
+        private val shownProfiles = java.util.concurrent.ConcurrentHashMap<Long, List<ProxyEntity>>()
+        private val shownMembers = java.util.concurrent.ConcurrentHashMap<Long, Map<Long, List<ProxyEntity>?>>()
     }
 
     val onBackPressedCallback = object : OnBackPressedCallback(enabled = false) {
@@ -209,7 +220,10 @@ class ConfigurationFragment @JvmOverloads constructor(
     }
 
     // round 35: "49 个节点 · 默认分组" under the title, for the group on screen
-    private val nodeCounts = HashMap<Long, Int>()
+    private val nodeCounts = HashMap<Long, Int>().apply {
+        // round 55: the counts of the tabs known from the last page (no "· 12" popping in)
+        if (!select) shownProfiles.forEach { (id, profiles) -> put(id, profiles.size) }
+    }
 
     /**
      * Round 36: a group tab's text: its name, or 分组 N when the name is empty or only emoji (a tab
@@ -366,6 +380,14 @@ class ConfigurationFragment @JvmOverloads constructor(
         // round 15: the selected group tab follows the page after every swipe, also one the system
         // back gesture cut short at the screen edge (tapping a tab still switches the page)
         tabLayout.followPager(groupPager)
+        // round 55: the groups known at once: the selected group's page and the tabs on the first
+        // frame (the page change callback is registered by the reload, as before)
+        if (adapter.groupList.isNotEmpty()) {
+            val hideTab = adapter.groupList.size < 2
+            tabLayout.isGone = hideTab
+            toolbar.elevation = if (hideTab) 0F else dp2px(4).toFloat()
+            groupPager.setCurrentItem(adapter.selectedGroupIndex, false)
+        }
 
         toolbar.setOnClickListener {
 
@@ -1174,6 +1196,24 @@ class ConfigurationFragment @JvmOverloads constructor(
         var groupList: ArrayList<ProxyGroup> = ArrayList()
         var groupFragments: HashMap<Long, GroupFragment> = HashMap()
 
+        private fun loadGroups(): ArrayList<ProxyGroup> {
+            var newGroupList = ArrayList(SagerDatabase.groupDao.allGroups())
+            if (newGroupList.isEmpty()) {
+                SagerDatabase.groupDao.createGroup(ProxyGroup(ungrouped = true))
+                newGroupList = ArrayList(SagerDatabase.groupDao.allGroups())
+            }
+            newGroupList.find { it.ungrouped }?.let {
+                if (SagerDatabase.proxyDao.countByGroup(it.id) == 0L) {
+                    newGroupList.remove(it)
+                }
+            }
+            return newGroupList
+        }
+
+        /** round 55: the same groups with the same names (nothing for the pager and the tabs to redo) */
+        private fun sameGroups(a: List<ProxyGroup>, b: List<ProxyGroup>) = a.size == b.size &&
+            a.indices.all { a[it].id == b[it].id && a[it].displayName() == b[it].displayName() }
+
         fun reload(now: Boolean = false) {
 
             if (!select) {
@@ -1181,16 +1221,7 @@ class ConfigurationFragment @JvmOverloads constructor(
             }
 
             runOnDefaultDispatcher {
-                var newGroupList = ArrayList(SagerDatabase.groupDao.allGroups())
-                if (newGroupList.isEmpty()) {
-                    SagerDatabase.groupDao.createGroup(ProxyGroup(ungrouped = true))
-                    newGroupList = ArrayList(SagerDatabase.groupDao.allGroups())
-                }
-                newGroupList.find { it.ungrouped }?.let {
-                    if (SagerDatabase.proxyDao.countByGroup(it.id) == 0L) {
-                        newGroupList.remove(it)
-                    }
-                }
+                val newGroupList = loadGroups()
 
                 var selectedGroup = selectedItem?.groupId ?: DataStore.currentGroupId()
                 var set = false
@@ -1207,9 +1238,15 @@ class ConfigurationFragment @JvmOverloads constructor(
                 try {
                     val runFunc = if (now) requireActivity()::runOnUiThread else groupPager::post
                     runFunc {
+                        // round 55: the groups shown already (kept from the last page): no rebuild
+                        // of the pages and the tabs
+                        val same = groupList.isNotEmpty() && sameGroups(groupList, newGroupList)
                         groupList = newGroupList
-                        notifyDataSetChanged()
-                        if (set) groupPager.setCurrentItem(selectedGroupIndex, false)
+                        if (!select) shownGroups.set(ArrayList(newGroupList))
+                        if (!same) notifyDataSetChanged()
+                        if (set && (!same || groupPager.currentItem != selectedGroupIndex.coerceAtLeast(0))) {
+                            groupPager.setCurrentItem(selectedGroupIndex, false)
+                        }
                         val hideTab = groupList.size < 2
                         tabLayout.isGone = hideTab
                         toolbar.elevation = if (hideTab) 0F else dp2px(4).toFloat()
@@ -1225,6 +1262,13 @@ class ConfigurationFragment @JvmOverloads constructor(
         }
 
         init {
+            // round 55: the groups at once (the last page's, or read now: a few rows), so the pager
+            // has its pages from the first frame; the reload below catches up with any change
+            if (!select) {
+                groupList = ArrayList(shownGroups.get() ?: loadGroups().also { shownGroups.set(ArrayList(it)) })
+                val selectedGroup = selectedItem?.groupId ?: DataStore.currentGroupId()
+                selectedGroupIndex = groupList.indexOfFirst { it.id == selectedGroup }.coerceAtLeast(0)
+            }
             reload(true)
         }
 
@@ -1259,6 +1303,7 @@ class ConfigurationFragment @JvmOverloads constructor(
                 }
 
                 notifyItemInserted(groupList.size - 1)
+                if (!select) shownGroups.set(ArrayList(groupList)) // round 55
                 tabLayout.getTabAt(groupList.size - 1)?.select()
             }
         }
@@ -1269,6 +1314,9 @@ class ConfigurationFragment @JvmOverloads constructor(
                 if (index == -1) return@post
                 groupList.removeAt(index)
                 notifyItemRemoved(index)
+                if (!select) shownGroups.set(ArrayList(groupList)) // round 55
+                shownProfiles.remove(groupId)
+                shownMembers.remove(groupId)
             }
         }
 
@@ -1332,6 +1380,10 @@ class ConfigurationFragment @JvmOverloads constructor(
 
         override fun onSaveInstanceState(outState: Bundle) {
             super.onSaveInstanceState(outState)
+            // round 55: the cards as they are now (moved, deleted) for the page built again
+            if (::adapter.isInitialized && ::proxyGroup.isInitialized && parent?.select == false) {
+                adapter.keepShown()
+            }
 
             if (::proxyGroup.isInitialized) {
                 outState.putParcelable("proxyGroup", proxyGroup)
@@ -1544,6 +1596,8 @@ class ConfigurationFragment @JvmOverloads constructor(
             // seemed to overlap while scrolling
             (configurationListView.itemAnimator as? androidx.recyclerview.widget.SimpleItemAnimator)?.supportsChangeAnimations = false
             configurationListView.setHasFixedSize(true)
+            // round 55: the cards as last shown at once, then read again (only changes are rebound)
+            if (!parent.select) shownProfiles[proxyGroup.id]?.let { adapter.prefill(it) }
             initialLoad = runOnDefaultDispatcher { adapter.reloadProfiles() }
 
             if (!parent.select) {
@@ -1688,6 +1742,32 @@ class ConfigurationFragment @JvmOverloads constructor(
             var activeSelectionId: Long = -1
             var activeStarted: Boolean = false
             var activeStartedProfile: Long = -1
+
+            /** round 55: the cards the last page of this group showed, before the database is read */
+            fun prefill(profiles: List<ProxyEntity>) {
+                if (configurationIdList.isNotEmpty() || profiles.isEmpty()) return
+                shownMembers[proxyGroup.id]?.let { balancerMembers = it }
+                configurationList.putAll(profiles.associateBy { it.id })
+                configurationIdList.addAll(profiles.map { it.id })
+                activeSelectionId = DataStore.selectedProxy
+                activeStarted = SagerNet.started
+                activeStartedProfile = DataStore.startedProfile
+                notifyDataSetChanged()
+                parent?.updateNodeCount(proxyGroup.id, profiles.size)
+                if (!scrolled) {
+                    val index = if (selected) configurationIdList.indexOf(activeSelectionId) else -1
+                    layoutManager.scrollToPositionWithOffset(index.coerceAtLeast(0), 0)
+                    scrolled = true
+                }
+            }
+
+            /** round 55: remembers the cards as shown now (see shownProfiles) */
+            fun keepShown() {
+                val profiles = configurationIdList.mapNotNull { configurationList[it] }
+                if (profiles.isEmpty()) return
+                shownProfiles[proxyGroup.id] = profiles
+                shownMembers[proxyGroup.id] = balancerMembers
+            }
 
             fun refreshSelection() {
                 val newId = DataStore.selectedProxy
@@ -2053,6 +2133,12 @@ class ConfigurationFragment @JvmOverloads constructor(
                     }
 
                     parent?.updateNodeCount(proxyGroup.id, newProfiles.size) // round 35: the subtitle
+                    // round 55: for a page built again (see shownProfiles)
+                    if (parent?.select == false) {
+                        if (newProfiles.isEmpty()) shownProfiles.remove(proxyGroup.id)
+                        else shownProfiles[proxyGroup.id] = newProfiles
+                        shownMembers[proxyGroup.id] = newMembers
+                    }
                     if (selectedProfileIndex != -1 && !scrolled) {
                         layoutManager.scrollToPositionWithOffset(selectedProfileIndex, 0)
                         scrolled = true
