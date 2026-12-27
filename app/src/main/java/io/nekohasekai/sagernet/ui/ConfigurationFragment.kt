@@ -253,8 +253,11 @@ class ConfigurationFragment @JvmOverloads constructor(
             val index = adapter.groupList.indexOfFirst { it.id == groupId }
             if (index >= 0) groupTitle(adapter.groupList[index], index) else null
         } else null
-        toolbar.subtitle = if (name.isNullOrBlank()) getString(R.string.nodes_count, count)
+        // round 55: on its own line under the bar, so the title sits where the other tabs' titles do
+        val line = view?.findViewById<TextView>(R.id.node_subtitle) ?: return
+        line.text = if (name.isNullOrBlank()) getString(R.string.nodes_count, count)
         else getString(R.string.nodes_subtitle, count, name)
+        line.isVisible = true
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -265,6 +268,7 @@ class ConfigurationFragment @JvmOverloads constructor(
             toolbar.inflateMenu(R.menu.add_profile_menu)
             toolbar.setOnMenuItemClickListener(this)
         } else {
+            view.findViewById<View>(R.id.node_subtitle)?.isGone = true // picking a node: no count line
             toolbar.setTitle(titleRes)
             toolbar.setNavigationIcon(R.drawable.ic_navigation_close)
             toolbar.setNavigationOnClickListener {
@@ -416,6 +420,8 @@ class ConfigurationFragment @JvmOverloads constructor(
         // round 22: only while this page is shown: restored hidden behind another page (the screen
         // was recreated on 设置), it switched back off there and back closed the app
         (requireActivity() as? MainActivity)?.updatePageBack()
+        // round 55: the count line of a rebuilt page at once when the count is known already
+        showSubtitle(DataStore.selectedGroup)
     }
 
     override fun onDestroy() {

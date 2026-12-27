@@ -12,6 +12,24 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content" />
 
+    <!-- Round 55: the group's node count (2 个节点 · 未分组) under the bar instead of as the bar's
+         subtitle, which lifted the 节点 title above the titles of 分组 / 路由 / 我的. Its room is
+         kept while the count is not known yet (invisible), so the page does not move when it comes. -->
+    <TextView
+        android:id="@+id/node_subtitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="20dp"
+        android:layout_marginLeft="20dp"
+        android:layout_marginTop="-8dp"
+        android:layout_marginEnd="20dp"
+        android:layout_marginRight="20dp"
+        android:layout_marginBottom="2dp"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textAppearance="@style/TextAppearance.SagerNet.TopBarSubtitle"
+        android:visibility="invisible" />
+
     <!-- round 15: one connected-button-group tab style (SegmentedTabs) on 配置 and 流量 -->
     <io.nekohasekai.sagernet.widget.SegmentedTabLayout
         android:id="@+id/group_tab"
